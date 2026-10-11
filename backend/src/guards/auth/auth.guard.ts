@@ -5,7 +5,7 @@ import {
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
-import { ExpressRequestInterface } from 'src/types/express-request.interface';
+import { ExpressRequestInterface } from '#app/types/express-request.interface.js';
 
 @Injectable()
 export class AuthGuard implements CanActivate {

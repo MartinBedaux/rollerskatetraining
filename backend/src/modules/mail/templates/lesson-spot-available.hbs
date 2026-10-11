@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Lesson spot available</title>
+</head>
+
+<body>
+  <p>Hi {{firstName}},</p>
+
+  <p>
+    You're receiving this email because you're on the waiting list for this lesson:
+  </p>
+
+  <p>
+    {{lesson.title}} <br>
+    {{lesson.startDateTime}} - {{lesson.endDateTime}}
+  </p>
+    
+  <p>
+    A spot just became available. You can join the lesson!
+  </p>
+
+  <p>
+    <a href="{{lessonUrl}}">
+      Go to the lesson to claim the spot.
+    </a>
+  </p>
+
+  <p>
+    <strong>Important:</strong>
+    The spot is not reserved for you. It might be that someone else took the spot first.
+  </p>
+
+  <p>
+    Met vriendelijke groet,<br>
+    Rollerskatetraining
+  </p>
+</body>
+</html>

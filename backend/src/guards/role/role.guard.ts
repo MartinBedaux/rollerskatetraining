@@ -5,8 +5,8 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ExpressRequestInterface } from 'src/types/express-request.interface';
-import { Role } from 'src/enums/role.enum';
+import { ExpressRequestInterface } from '#app/types/express-request.interface.js';
+import { Role } from '#app/enums/role.enum.js';
 
 @Injectable()
 export class RoleGuard implements CanActivate {

@@ -1,12 +1,15 @@
 import { MiddlewareConsumer, Module, RequestMethod } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { UserModule } from './user/user.module';
+import { UserModule } from './modules/user/user.module.js';
 import { ConfigModule } from '@nestjs/config';
-import ormconfig from './ormconfig';
-import { AuthMiddleware } from './middlewares/auth.middleware';
-import { AdminModule } from './admin/admin.module';
+import ormconfig from './ormconfig.js';
+import { AuthMiddleware } from './middlewares/auth.middleware.js';
+import { AdminModule } from './modules/admin/admin.module.js';
+import { LessonModule } from './modules/lesson/lesson.module.js';
+import { LocationModule } from './modules/location/location.module.js';
+import { LessonAttendeesModule } from './modules/lesson-attendees/lesson-attendees.module.js';
 
 @Module({
   imports: [
@@ -14,11 +17,13 @@ import { AdminModule } from './admin/admin.module';
     TypeOrmModule.forRoot(ormconfig.options),
     UserModule,
     AdminModule,
+    LessonModule,
+    LocationModule,
+    LessonAttendeesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {
     consumer

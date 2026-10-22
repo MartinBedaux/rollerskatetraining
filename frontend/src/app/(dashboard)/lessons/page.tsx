@@ -1,20 +1,18 @@
-import { getCurrentUser } from '@/lib/api/server/users';
+import { getAuthenticatedUser } from "@/lib/auth/auth";
 import { getLessons } from '@/lib/api/server/lessons';
 import { LessonCard } from '@/ui/components/lessons/lesson-card';
 import { Lesson } from '@/types/lesson';
+import { getTranslations } from 'next-intl/server';
 
 export default async function LessonsPage() {
-  const user = await getCurrentUser();
+  const user = await getAuthenticatedUser();
   const lessons = await getLessons();
-  console.log('LessonsPage');
-
-  console.log('user', user);
-
-
+  
+  const t = await getTranslations('LessonsPage');
 
   return (
     <>
-      <h1>Lessons</h1>
+      <h1>{t('title')}</h1>
         <div className="space-y-4">
         {lessons.map((lesson: Lesson) => (
           <LessonCard

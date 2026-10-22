@@ -1,3 +1,10 @@
+export enum Role {
+  ADMIN = 'admin',
+  TRAINER = 'trainer',
+  USER = 'user',
+  GUEST = 'guest',
+}
+
 export interface User {
   id: number;
   email: string;
@@ -8,4 +15,6 @@ export interface User {
   phoneNumber: string | null;
   birthDate: string | null;
   emailVerified: boolean;
+  role: Role;
+  preferredLocale: string | null;
 }

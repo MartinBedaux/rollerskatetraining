@@ -7,37 +7,37 @@ import Input from '@/ui/components/input';
 import Button from '@/ui/components/button';
 import type { SubmitEvent } from 'react';
 import Link from 'next/link';
-
-// TODO: move to i18n when translations are implemented
-const textValues = {
-  login: 'Login',
-  email: 'Email',
-  password: 'Password',
-  loginFailed: 'Login failed',
-  registrationSuccess: 'Registration successful. You can now log in with your new account.',
-  passwordResetSucces: 'Password reset successful. You can now log in with your new password.',
-  forgotPassword: 'Forgot Password',
-};
+import { getSafeReturnUrl } from '@/lib/auth/return-url';
+import { useTranslations } from 'next-intl';
+import { useFeedback } from '@/ui/components/feedback/use-feedback';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { showToast, runWithLoading } = useFeedback();
+
+  const t = useTranslations('LoginPage');
+  const tUser = useTranslations('CommonUser');
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
 
-    setMessage('');
     setLoading(true);
 
     try {
-      await login(email, password);
-      router.push('/dashboard');
+      await runWithLoading(() => login(email, password));
+
+      const returnUrl = getSafeReturnUrl(
+        searchParams.get('returnUrl'),
+      );
+
+      router.replace(returnUrl);
     } catch {
-      setMessage(textValues.loginFailed);
+      showToast({type: 'error', message: t('loginFailed'),
+      })
     } finally {
       setLoading(false);
     }
@@ -45,20 +45,20 @@ export default function LoginPage() {
 
   return (
     <>
-      <h1>{textValues.login}</h1>
+      <h1>{t('title')}</h1>
 
       {searchParams.get('passwordReset') === 'true' && (
-        <p>{textValues.passwordResetSucces}</p>
+        <p>{t('passwordResetSuccess')}</p>
       )}
 
       {searchParams.get('registrationSuccess') === 'true' && (
-        <p>{textValues.registrationSuccess}</p>
+        <p>{t('registrationSuccess')}</p>
       )}
 
       <form onSubmit={handleSubmit}>
         <Input 
           id="email" 
-          label={textValues.email} 
+          label={tUser('email')} 
           type="email" 
           value={email} 
           onChange={setEmail} 
@@ -66,23 +66,21 @@ export default function LoginPage() {
 
         <Input 
           id="password" 
-          label={textValues.password} 
+          label={tUser('password')} 
           type="password" 
           value={password} 
           onChange={setPassword} 
           required />
 
         <Button
-          label={loading ? '...' : textValues.login}
+          label={loading ? '...' : t('title')}
           type="submit"
           disabled={loading}>
         </Button>
 
         <p>
-          <Link href="/forgot-password">{textValues.forgotPassword}?</Link>
+          <Link href="/forgot-password">{t('forgotPassword')}?</Link>
         </p>
-
-        {message && <p>{message}</p>}
       </form>
     </>
   );

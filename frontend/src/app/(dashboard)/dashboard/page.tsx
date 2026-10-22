@@ -1,12 +1,24 @@
-import { getCurrentUser } from '@/lib/api/server/users';
+import { getAuthenticatedUser } from '@/lib/auth/auth';
 import EmailVerificationNotice from '@/ui/components/email-verification/email-verification-notice';
+import { getTranslations } from 'next-intl/server';
 
 export default async function DashboardPage() {
-  const user = await getCurrentUser();
-  console.log('user', user);
+  const user = await getAuthenticatedUser();
+
+  const t = await getTranslations('DashboardPage');
+
+  if (!user) {
+    return (
+      <div>
+        <h1>{t('title')}</h1>
+        <p>{t('notLoggedIn')}</p>
+      </div>
+    );
+  }
+  
   return (
     <>
-      <h1>Dashboard</h1>
+      <h1>{t('title')}</h1>
 
       <EmailVerificationNotice emailVerified={user.emailVerified} />
 

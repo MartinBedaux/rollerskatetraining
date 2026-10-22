@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Patch,
   Post,
   Put,
   Res,
@@ -21,6 +22,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import type { ActionResponse } from '#app/types/action-response.interface.js';
 import type { UserType } from '#app/types/user.types.js';
+import { UpdatePreferredLocaleDto } from './dto/update-preferred-locale.dto.js';
 
 @Controller()
 export class UserController {
@@ -93,13 +95,13 @@ export class UserController {
     return this.userService.resetPassword(resetPasswordDto);
   }
 
-  @Get('user')
+  @Get('users')
   @UseGuards(AuthGuard)
   getcurrentUser(@User() user: UserEntity): UserType {
     return this.userService.mapToUserType(user);
   }
 
-  @Put('user')
+  @Put('users')
   @UseGuards(AuthGuard)
   async updateCurrentUser(
     @User('id') currentUserId: number,
@@ -110,5 +112,24 @@ export class UserController {
       updateUserDto,
     );
     return this.userService.mapToUserType(user);
+  }
+
+  @Patch('users/preferred-locale')
+  @UseGuards(AuthGuard)
+  @UsePipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    }),
+  )
+  async updateCurrentUserPreferredLocale(
+    @User('id') currentUserId: number,
+    @Body() updatePreferredLocaleDto: UpdatePreferredLocaleDto,
+  ): Promise<ActionResponse> {
+    const result = await this.userService.updateCurrentUserPreferredLocale(
+      currentUserId,
+      updatePreferredLocaleDto.locale,
+    );
+    return result;
   }
 }

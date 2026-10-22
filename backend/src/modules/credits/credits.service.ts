@@ -24,7 +24,6 @@ export class CreditsService {
     const balance = await this.creditBalanceRepository.findOne({
       where: { userId },
     });
-    console.log('getBalance', balance);
 
     return balance?.credits ?? 0;
   }

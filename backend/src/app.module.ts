@@ -10,6 +10,7 @@ import { AdminModule } from './modules/admin/admin.module.js';
 import { LessonModule } from './modules/lesson/lesson.module.js';
 import { LocationModule } from './modules/location/location.module.js';
 import { LessonAttendeesModule } from './modules/lesson-attendees/lesson-attendees.module.js';
+import { AdminLessonModule } from './modules/admin/admin-lesson/admin-lesson.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { LessonAttendeesModule } from './modules/lesson-attendees/lesson-attende
     LessonModule,
     LocationModule,
     LessonAttendeesModule,
+    AdminLessonModule,
   ],
   controllers: [AppController],
   providers: [AppService],

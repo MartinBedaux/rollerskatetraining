@@ -15,6 +15,7 @@ export interface Lesson {
   title: string;
   description: string;
   location: Location;
+  capacity: number | null;
   attendeeCount: number;
   attendeeIds: number[];
   waitingListIds: number[];

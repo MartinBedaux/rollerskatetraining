@@ -12,4 +12,5 @@ export class LessonResponseDto {
   attendeeCount!: number;
   attendeeIds!: number[];
   waitingListIds!: number[];
+  capacity?: number | null;
 }

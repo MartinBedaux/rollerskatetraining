@@ -3,14 +3,18 @@ import {
   Controller,
   Get,
   Param,
+  ParseIntPipe,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import { LessonService } from './lesson.service.js';
 import { CreateLessonDto } from '#app/modules/lesson/dto/create-lesson.dto.js';
+import { UpdateLessonDto } from '#app/modules/lesson/dto/update-lesson.dto.js';
 import { LessonLevel } from '#app/enums/lesson-level.enum.js';
 import { AuthGuard } from '#app/guards/auth/auth.guard.js';
+import { ActionResponse } from '#app/types/action-response.interface.js';
 
 @Controller()
 @UseGuards(AuthGuard)
@@ -25,17 +29,20 @@ export class LessonController {
   }
 
   @Get('lessons')
-  async getLessons(
-    @Query('page') page = 1,
-    @Query('limit') limit = 20,
-    @Query('level') level: LessonLevel = LessonLevel.ALL,
-  ) {
-    return this.lessonService.getLessons(Number(page), Number(limit), level);
+  async getLessons(@Query('level') level: LessonLevel = LessonLevel.ALL) {
+    return this.lessonService.getLessons(level);
   }
 
   @Get('lessons/:id')
   async getLesson(@Param('id') id: number) {
-    console.log('getLesson id', id);
     return this.lessonService.getLesson(id);
+  }
+
+  @Put('lesson/:id')
+  async updateLesson(
+    @Param('id', ParseIntPipe) id: number,
+    @Body('lesson') lesson: UpdateLessonDto,
+  ): Promise<ActionResponse> {
+    return this.lessonService.updateLesson(id, lesson);
   }
 }

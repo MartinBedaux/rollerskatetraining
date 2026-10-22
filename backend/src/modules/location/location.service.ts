@@ -16,4 +16,8 @@ export class LocationService {
   ): Promise<LocationEntity> {
     return await this.locationRepository.save(createLocationDto);
   }
+
+  async getLocations(): Promise<LocationEntity[]> {
+    return await this.locationRepository.find();
+  }
 }

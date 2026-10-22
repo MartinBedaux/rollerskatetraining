@@ -3,17 +3,21 @@ type ButtonProps = {
   type?: "button" | "submit" | "reset";
   onClick?: () => void;
   disabled?: boolean;
+  className?: string;
 }
 
 export default function Button({
   label = "Button",
   type = "button",
   onClick,
-  disabled = false
+  disabled = false,
+  className = "",
 }: ButtonProps) {
+  const buttonClassName = className ? className : "bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline cursor-pointer";
+  
   return (
     <button 
-      className="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline cursor-pointer"
+      className={buttonClassName}
       type={type}
       onClick={onClick}
       disabled={disabled}>

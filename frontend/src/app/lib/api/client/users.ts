@@ -1,6 +1,7 @@
 import { apiClient } from '@/lib/api/client';
 import type { User } from '@/types/user';
 import type { ActionResponse } from '@/types/action-response.interface';
+import type { Locale } from '@/types/locale';
 
 export async function login(email: string, password: string): Promise<ActionResponse> {
   const response = await apiClient('/users/login', {
@@ -10,6 +11,17 @@ export async function login(email: string, password: string): Promise<ActionResp
         email,
         password,
       },
+    }),
+  });
+
+  return response.json();
+}
+
+export async function savePreferredLocale(locale: Locale): Promise<ActionResponse> {
+  const response = await apiClient('/users/preferred-locale', {
+    method: 'PATCH',
+    body: JSON.stringify({
+      locale,
     }),
   });
 
@@ -65,7 +77,6 @@ export async function resendVerificationEmail(): Promise<ActionResponse> {
 }
 
 export async function forgotPassword(email: string): Promise<ActionResponse> {
-  console.log('forgot password', email);
   const response = await apiClient('/users/forgot-password', {
     method: 'POST',
     body: JSON.stringify({
@@ -77,7 +88,6 @@ export async function forgotPassword(email: string): Promise<ActionResponse> {
 }
 
 export async function resetPassword(token: string, password: string): Promise<ActionResponse> {
-  console.log('reset token:', token);
   const response = await apiClient('/users/reset-password', {
     method: 'POST',
     body: JSON.stringify({
@@ -90,7 +100,7 @@ export async function resetPassword(token: string, password: string): Promise<Ac
 }
 
 export async function getCurrentUser(): Promise<User> {
-  const response = await apiClient('/user');
+  const response = await apiClient('/users');
 
   return response.json();
 }

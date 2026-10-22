@@ -1,14 +1,5 @@
 import { verifyEmail } from "@/lib/api/client/users";
-import Button from "@/ui/components/button";
-
-// TODO: move to i18n when translations are implemented
-const textValues = {
-  emailVerification: 'Email Verification',
-  email_verified: 'Your email address has been verified successfully.',
-  verification_token_expired: 'Your verification link has expired.',
-  verification_token_invalid: 'Your verification link is invalid.',
-  resendVerificationEmail: 'Resend verification email',
-};
+import { getTranslations } from 'next-intl/server';
 
 interface VerifyEmailPageProps {
   params: Promise<{
@@ -18,21 +9,25 @@ interface VerifyEmailPageProps {
 
 export default async function VerifyEmailPage({ params }: VerifyEmailPageProps) {
   const { token } = await params;
-  console.log(token);
   
   const response = await verifyEmail(token);
-  console.log(response);
+
+  const t = await getTranslations('VerifyEmailPage');
+
+  const messages: Record<string, string> = {
+    email_verified: t('email_verified'),
+    verification_token_expired: t('verification_token_expired'),
+    verification_token_invalid: t('verification_token_invalid'),
+  };
+
+  const message = response.code
+    ? messages[response.code] ?? t('somethingWentWrong')
+    : t('somethingWentWrong');
 
   return (
     <>
-      <h1>{textValues.emailVerification}</h1>
-      <p>
-        {response.code
-          ? textValues[response.code as keyof typeof textValues]
-          : 'Something went wrong.'}
-      </p>
-      
-      
+      <h1>{t('title')}</h1>
+      <p>{message}</p>
     </>
   );
 }

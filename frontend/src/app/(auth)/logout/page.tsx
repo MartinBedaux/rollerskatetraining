@@ -5,24 +5,27 @@ import { logout } from '@/lib/api/client/users';
 import { useRouter } from 'next/navigation';
 import Button from '@/ui/components/button';
 import type { SubmitEvent } from 'react';
+import { useTranslations } from 'next-intl';
+import { useFeedback } from '@/ui/components/feedback/use-feedback';
 
 export default function LogoutPage() {
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { showToast, runWithLoading } = useFeedback();
+  
+  const t = useTranslations('LogoutPage');
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
 
-    setError('');
     setLoading(true);
 
     try {
-      await logout();
+      await runWithLoading(() => logout());
       router.push('/');  
     } catch (error) {
       console.error(error);
-      setError('Logout failed');
+      showToast({ type: 'error', message: t('logoutFailed') });
     } finally {
       setLoading(false);
     }
@@ -30,11 +33,11 @@ export default function LogoutPage() {
 
   return (
     <>
-      <h1>Logout</h1>
+      <h1>{t('title')}</h1>
 
       <form onSubmit={handleSubmit}>
         <Button
-          label="Logout" 
+          label={t('logout')}
           type="submit"
           disabled={loading}>
         </Button>

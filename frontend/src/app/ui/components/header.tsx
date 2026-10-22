@@ -1,11 +1,12 @@
-import { getAuthenticatedUser } from '@/lib/auth';
-import Link from 'next/link';
+// import { getAuthenticatedUser } from '@/lib/auth/auth';
+// import Link from 'next/link';
+import LanguageSwitcher from '@/ui/components/language-switcher';
 
 export default async function Header() {
-  const user = await getAuthenticatedUser();
+  // const user = await getAuthenticatedUser();
 
   return (
-    <header className="flex justify-center items-center p-2 bg-gray-200">
+    <header className="flex justify-center items-center p-2 bg-gray-200 *:mx-2">
       {/* <nav>
         <section className="flex lg:hidden">
           <div className="HAMBURGER-ICON space-y-2">
@@ -23,6 +24,7 @@ export default async function Header() {
           <Link href="/login">Login</Link>
         )}
       </div> */}
+      <LanguageSwitcher />
     </header>
   );
 }

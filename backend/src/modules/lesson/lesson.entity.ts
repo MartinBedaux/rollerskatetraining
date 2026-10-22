@@ -37,4 +37,7 @@ export class LessonEntity {
   @ManyToOne(() => LocationEntity)
   @JoinColumn({ name: 'location_id' })
   location!: LocationEntity;
+
+  @Column({ type: 'int', nullable: true })
+  capacity!: number | null;
 }

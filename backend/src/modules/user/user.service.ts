@@ -24,6 +24,7 @@ import { EmailVerificationEntity } from './entities/email-verification.entity.js
 import { ActionResponse } from '#app/types/action-response.interface.js';
 import { VerifyEmailResult } from './enums/verify-email-result.enum.js';
 import { UserType } from '#app/types/user.types.js';
+import { Locale } from '#app/types/locale.types.js';
 
 @Injectable()
 export class UserService {
@@ -205,6 +206,17 @@ export class UserService {
     return await this.userRepository.save(user);
   }
 
+  async updateCurrentUserPreferredLocale(
+    userId: number,
+    locale: Locale,
+  ): Promise<ActionResponse> {
+    const user = await this.getById(userId);
+    user.preferredLocale = locale;
+    const result = await this.userRepository.save(user);
+
+    return { success: !!result };
+  }
+
   async loginUser(loginUserDto: LoginUserDto): Promise<UserEntity> {
     const userByEmail = await this.userRepository.findOne({
       where: {
@@ -362,6 +374,7 @@ export class UserService {
       birthDate: user.birthDate,
       role: user.role,
       emailVerified: user.emailVerified,
+      preferredLocale: user.preferredLocale,
     };
   }
 }

@@ -1,0 +1,228 @@
+
+{
+  "Common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading..."
+  },
+  "CommonUser": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "middleName": "Middle name",
+    "nickname": "Nick name",
+    "email": "Email",
+    "password": "Password",
+    "passwordConfirmation": "Password Confirmation",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "phoneNumber": "Phone number",
+    "birthDate": "Birth date"
+  },
+  "Navigation": {
+    "dashboard": "Dashboard",
+    "lessons": "Lessons",
+    "tutorials": "Tutorials",
+    "shop": "Shop",
+    "profile": "Profile",
+    "logout": "Log out"
+  },
+  "PublicNavigation": {
+    "home": "Home",
+    "contact": "Contact",
+    "login": "Log in",
+    "register": "Register"
+  },
+  "LanguageSwitcher": {
+    "label": "Language",
+    "changingLanguage": "Changing language",
+    "error": "Could not change language. Please try again."
+  },
+  "LoadingOverlay": {
+    "loading": "Loading"
+  },
+  "HomePage": {
+    "title": "Welcome skaters!"
+  },
+  "RegisterPage": {
+    "title": "Register",
+    "register": "Register",
+    "registrationFailed": "Registration failed",
+    "alreadyHaveAccount": "Already have an account? ",
+    "goToLogin": "Go to login"
+  },
+  "LoginPage": {
+    "title": "Log in",
+    "loginFailed": "Login failed",
+    "registrationSuccess": "Registration successful. You can now log in with your new account.",
+    "passwordResetSuccess": "Password reset successful. You can now log in with your new password.",
+    "forgotPassword": "Forgot password"
+  },
+  "LogoutPage": {
+    "title": "Log out",
+    "logout": "Log out",
+    "logoutFailed": "Logout failed"
+  },
+  "ForgotPasswordPage": {
+    "title": "Forgot password",
+    "resetPassword": "Reset password",
+    "passwordResetSent": "If an account with that email exists, a password reset link has been sent.",
+    "passwordResetFailed": "Password reset failed"
+  },
+  "ResetPasswordPage": {
+    "title": "Reset password",
+    "passwordResetFailed": "Password reset failed",
+    "invalidResetToken": "Your reset token is invalid or expired, please go to forgot password and try again.",
+    "resetPassword": "Reset password",
+    "goToLogin": "Go to login",
+    "forgotPassword": "Forgot password"
+  },
+  "VerifyEmailPage": {
+    "title": "Email verification",
+    "email_verified": "Your email address has been verified successfully.",
+    "verification_token_expired": "Your verification link has expired.",
+    "verification_token_invalid": "Your verification link is invalid.",
+    "resendVerificationEmail": "Resend verification email",
+    "somethingWentWrong": "Something went wrong."
+  },
+  "EmailVerificationNotice": {
+    "title": "Email verification",
+    "description": "Your email address needs to be verified.",
+    "button": "Resend verification email",
+    "newVerfificationMailSent": "A new verification email has been sent.",
+    "somethingWentWrong": "Something went wrong. Please try again."
+  },
+  "DashboardPage": {
+    "title": "Dashboard",
+    "notLoggedIn": "You are not logged in."
+  },
+  "LessonsPage": {
+    "title": "Lessons"
+  },
+  "LessonPage": {
+    "title": "Lesson",
+    "backToAllLessons": "Back to all lessons"
+  },
+  "LessonCard": {
+    "title": "Title",
+    "description": "Description",
+    "location": "Location",
+    "level": "Level",
+    "attendeesList": "Attendees list",
+    "waitingList": "Waiting list",
+    "attendees": "Attendees"
+  },
+  "LessonButton": {
+    "actions": {
+      "attend": "Attend lesson",
+      "cancel": "Cancel lesson",
+      "waitingList": "Add to waiting list",
+      "cancelWaitingList": "Cancel waiting list"
+    },
+    "results": {
+      "attend": {
+        "added": "You are now attending this lesson.",
+        "already_attending": "You're already attending this lesson.",
+        "lesson_started": "This lesson has already started.",
+        "lesson_full": "This lesson is full. You can join the waiting list.",
+        "insufficient_credits": "You do not have enough credits to attend this lesson."
+      },
+      "cancel": {
+        "cancelled": "You have successfully cancelled your attendance for this lesson.",
+        "cancellation_deadline_passed": "The cancellation deadline has passed.",
+        "attendee_not_found": "You are not attending this lesson."
+      },
+      "waitingList": {
+        "added": "You have been added to the waiting list.",
+        "already_on_waiting_list": "You are already on the waiting list.",
+        "lesson_started": "This lesson has already started.",
+        "spot_available": "A spot is now available. Join the lesson before someone else takes it."
+      },
+      "cancelWaitingList": {
+        "cancelled": "You have been removed from the waiting list.",
+        "already_cancelled": "You have already been removed from the waiting list.",
+        "not_on_waiting_list": "You are not on the waiting list.",
+        "spot_available": "A spot is now available. You can join the lesson."
+      }
+    },
+    "dialogs": {
+      "insufficientCredits": {
+        "title": "Not enough credits",
+        "actionLabel": "Go to shop"
+      }
+    }
+  },
+  "LessonLevel": {
+    "all": "All",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "Admin" : {
+    "Navigation": {
+      "admin": "Admin",
+      "users": "Users",
+      "lessons": "Lessons",
+      "tutorials": "Tutorials",
+      "shop": "Shop",
+      "profile": "Profile",
+      "logout": "Log out"
+    },
+    "AdminPage": {
+      "title": "Admin"
+    },
+    "Lessons": {
+      "Navigation": {
+        "lessons": "Lessons",
+        "add": "Add lesson(s)",
+        "edit": "Edit lesson(s)",
+        "past": "Past lesson(s)"
+      },
+      "AdminLessonsPage": {
+        "title": "Lessons admin"
+      },
+      "AdminLessonsAddPage": {
+        "title": "Add lesson"
+      },
+      "AdminLessonsEditPage": {
+        "title": "Edit lesson"
+      },
+      "AdminPastLessonsPage": {
+        "title": "Past lessons"
+      },
+      "LessonCard": {
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "LessonForm": {
+        "addLessons": "Add lesson(s)",
+        "editLesson": "Edit lesson",
+        "startTime": "Start time",
+        "endTime": "End time",
+        "level": "Level",
+        "location": "Location",
+        "title": "Title",
+        "description": "Description",
+        "capacity": "Capacity",
+        "capacityOptionalDescription": "(optional, will override location capacity)",
+        "save": "Save",
+        "addDate": "Add date",
+        "selectedDates": "Selected dates",
+        "removeDate": "Remove",
+        "date": "Date",
+        "noDatesSelected": "No dates selected",
+        "repeatWeekly": "Repeat weekly",
+        "repeatUntil": "Repeat until",
+        "generateDates": "Generate dates",
+        "noStartDate": "Please select a start date.",
+        "noRepeatUntil": "Please select a date to repeat until.",
+        "repeatUntilBeforeStartDate": "The repeat until date must be after the start date.",
+        "saving": "Saving...",
+        "successCreate": "Lessons created successfully.",
+        "successUpdate": "Lesson updated successfully.",
+        "error": "Error",
+        "errorSave": "Could not save the lessons.",
+        "missingRequiredFields": "Please fill in all required fields.",
+        "capacityMustBePositive": "Capacity must be a positive whole number."
+      }
+    }
+  }
+}

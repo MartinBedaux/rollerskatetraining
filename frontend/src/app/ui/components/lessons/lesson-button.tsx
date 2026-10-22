@@ -7,78 +7,11 @@ import { CancelAttendeeResult } from '@/types/cancel-attendee.result';
 import { AddToWaitingListResult } from '@/types/add-to-wating-list-result';
 import { CancelWaitingListResult } from '@/types/cancel-wating-list';
 import Button from '../button';
+import { useFeedback } from '@/ui/components/feedback/use-feedback';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 type LessonAction = 'attend' | 'cancel' | 'waiting-list' | 'cancel-waiting-list';
-
-// TODO: move to i18n when translations are implemented
-const attendMessages: Record<AddAttendeeResult, string> = {
-  [AddAttendeeResult.ADDED]:
-    'You are now attending this lesson.',
-
-  [AddAttendeeResult.ALREADY_ATTENDING]:
-    "You're already attending this lesson.",
-
-  [AddAttendeeResult.LESSON_STARTED]:
-    'This lesson has already started.',
-
-  [AddAttendeeResult.LESSON_FULL]:
-    'This lesson is full. You can join the waiting list.',
-
-  [AddAttendeeResult.INSUFFICIENT_CREDITS]:
-    'You do not have enough credits to attend this lesson.',
-};
-
-// TODO: move to i18n when translations are implemented
-const cancelMessages: Record<CancelAttendeeResult, string> = {
-  [CancelAttendeeResult.CANCELLED]:
-    'You have succesfully cancelled your attendance for this lesson.',
-
-  [CancelAttendeeResult.CANCELLATION_DEADLINE_PASSED]:
-    'The cancellation deadline has passed.',
-
-  [CancelAttendeeResult.ATTENDEE_NOT_FOUND]:
-    'You are not attending this lesson.',
-};
-
-// TODO: move to i18n when translations are implemented
-const addToWaitingListMessages: Record<AddToWaitingListResult, string> = {
-  [AddToWaitingListResult.ADDED]:
-    'You have been added to the waiting list.',
-
-  [AddToWaitingListResult.ALREADY_ON_WAITING_LIST]:
-    'You are already on the waiting list.',
-  
-  [AddToWaitingListResult.LESSON_STARTED]:
-    'This lesson has already started.',
-
-  [AddToWaitingListResult.SPOT_AVAILABLE]:
-    'A spot just came available, click below to join the lesson (be quick, someone else might take the spot).',
-};
-
-// TODO: move to i18n when translations are implemented
-const cancelWaitingListMessages: Record<CancelWaitingListResult, string> = {
-  [CancelWaitingListResult.CANCELLED]:
-    'You have been removed from the waiting list.',
-
-  [CancelWaitingListResult.ALREADY_CANCELLED]:
-    'You already have been removed from the waiting list.',
-
-  [CancelWaitingListResult.NOT_ON_WAITING_LIST]:
-    'You are not on the waiting list.',
-
-  [CancelWaitingListResult.SPOT_AVAILABLE]: 
-    '',
-};
-
-
-
-// TODO: move to i18n when translations are implemented
-const labels: Record<LessonAction, string> = {
-    'attend': 'Attend lesson',
-    'cancel': 'Cancel lesson',
-    'waiting-list': 'Add to waiting list',
-    'cancel-waiting-list': 'Cancel waiting list',
-  };
 
 type LessonButtonProps = {
   lessonId: number;
@@ -89,120 +22,216 @@ export function LessonButton({
   lessonId,
   action: initialAction,
 }: LessonButtonProps) {
-  console.log('LessonButton lessonId', lessonId, 'action', initialAction);
-
   const [action, setAction] = useState<LessonAction>(initialAction);
-
   const [disabled, setDisabled] = useState(false);
+  const router = useRouter();
 
-  const [message, setMessage] = useState<string | null>(null);
+  const { showToast, showDialog, runWithLoading } = useFeedback();
+  
+  const t = useTranslations('LessonButton');
 
-  console.log('render', {
-  action,
-  disabled,
-  message,
-});
+  const attendMessages: Record<AddAttendeeResult, string> = {
+    [AddAttendeeResult.ADDED]: t('results.attend.added'),
+    [AddAttendeeResult.ALREADY_ATTENDING]: t(
+      'results.attend.already_attending',
+    ),
+    [AddAttendeeResult.LESSON_STARTED]: t(
+      'results.attend.lesson_started',
+    ),
+    [AddAttendeeResult.LESSON_FULL]: t('results.attend.lesson_full'),
+    [AddAttendeeResult.INSUFFICIENT_CREDITS]: t(
+      'results.attend.insufficient_credits',
+    ),
+  };
 
+  const cancelMessages: Record<CancelAttendeeResult, string> = {
+    [CancelAttendeeResult.CANCELLED]: t('results.cancel.cancelled'),
+    [CancelAttendeeResult.CANCELLATION_DEADLINE_PASSED]: t(
+      'results.cancel.cancellation_deadline_passed',
+    ),
+    [CancelAttendeeResult.ATTENDEE_NOT_FOUND]: t(
+      'results.cancel.attendee_not_found',
+    ),
+  };
+
+  const addToWaitingListMessages: Record<AddToWaitingListResult, string> = {
+    [AddToWaitingListResult.ADDED]: t('results.waitingList.added'),
+    [AddToWaitingListResult.ALREADY_ON_WAITING_LIST]: t(
+      'results.waitingList.already_on_waiting_list',
+    ),
+    [AddToWaitingListResult.LESSON_STARTED]: t(
+      'results.waitingList.lesson_started',
+    ),
+    [AddToWaitingListResult.SPOT_AVAILABLE]: t(
+      'results.waitingList.spot_available',
+    ),
+  };
+
+  const cancelWaitingListMessages: Record<CancelWaitingListResult, string> = {
+    [CancelWaitingListResult.CANCELLED]: t(
+      'results.cancelWaitingList.cancelled',
+    ),
+    [CancelWaitingListResult.ALREADY_CANCELLED]: t(
+      'results.cancelWaitingList.already_cancelled',
+    ),
+    [CancelWaitingListResult.NOT_ON_WAITING_LIST]: t(
+      'results.cancelWaitingList.not_on_waiting_list',
+    ),
+    [CancelWaitingListResult.SPOT_AVAILABLE]: t(
+      'results.cancelWaitingList.spot_available',
+    ),
+  };
+
+  const labels: Record<LessonAction, string> = {
+    attend: t('actions.attend'),
+    cancel: t('actions.cancel'),
+    'waiting-list': t('actions.waitingList'),
+    'cancel-waiting-list': t('actions.cancelWaitingList'),
+  };
 
   async function handleClick() {
-    console.log('handleClick action', action, 'disabled', disabled);
-    setMessage(null);
-
     switch (action) {
       // case in {} to be able to use const result in every case
       case 'attend': {
-        const result = await attendLesson(lessonId);
-
-        console.log('attendLesson result', result);
+        const result = await runWithLoading(() => attendLesson(lessonId));
 
         switch (result) {
           case AddAttendeeResult.ADDED:
           case AddAttendeeResult.ALREADY_ATTENDING:
             setAction('cancel');
-            setMessage(attendMessages[result] ?? null);
+            showToast({
+              type: result === AddAttendeeResult.ADDED ? 'success' : 'info',
+              message: attendMessages[result],
+            });
             break;
 
           case AddAttendeeResult.LESSON_FULL:
             setAction('waiting-list');
-            setMessage(attendMessages[result] ?? null);
+            showToast({
+              type: 'info',
+              message: attendMessages[result],
+            })            
             break;
 
           case AddAttendeeResult.LESSON_STARTED:
             setDisabled(true);
-            setMessage(attendMessages[result] ?? null);
+            showToast({
+              type: 'error',
+              message: attendMessages[result],
+            })
             break;
 
           case AddAttendeeResult.INSUFFICIENT_CREDITS:
-            setMessage(attendMessages[result] ?? null);
+            showDialog({
+              type: 'warning',
+              title: t('dialogs.insufficientCredits.title'),
+              message: attendMessages[result],
+              actionLabel: t('dialogs.insufficientCredits.actionLabel'),
+              onAction: () => {
+                router.push('/shop');
+              },
+            });
             break;
         }
       }
       break;
 
       case 'cancel': {
-        const result = await cancelAttendee(lessonId);
-
-        console.log('cancelAttendee result', result);
+        const result = await runWithLoading(() => cancelAttendee(lessonId));
 
         switch (result) {
           case CancelAttendeeResult.CANCELLED:
             setAction('attend');
-            setMessage(cancelMessages[result] ?? null);
+            showToast({
+              type: 'success',
+              message: cancelMessages[result],
+            })
             break;
 
           case CancelAttendeeResult.CANCELLATION_DEADLINE_PASSED:
             setDisabled(true);
-            setMessage(cancelMessages[result] ?? null);
+            showToast({
+              type: 'warning',
+              message: cancelMessages[result],
+            })
             break;
 
           case CancelAttendeeResult.ATTENDEE_NOT_FOUND:
-            setMessage(cancelMessages[result] ?? null);
+            showToast({
+              type: 'info',
+              message: cancelMessages[result],
+            })
             break;
         }
       }
       break;
 
       case 'waiting-list': {
-        const result = await addToWaitingList(lessonId);
-
-        console.log('addToWaitingList result', result);
-
+        const result = await runWithLoading(() => addToWaitingList(lessonId));
+        
         switch (result) {
           case AddToWaitingListResult.ADDED:
+            setAction('cancel-waiting-list');
+            showToast({
+              type: 'success',
+              message: addToWaitingListMessages[result],
+            })
+            break;
+
           case AddToWaitingListResult.ALREADY_ON_WAITING_LIST:
             setAction('cancel-waiting-list');
-            setMessage(addToWaitingListMessages[result] ?? null);
+            showToast({
+              type: 'info',
+              message: addToWaitingListMessages[result],
+            })
             break;
 
           case AddToWaitingListResult.LESSON_STARTED:
             setDisabled(true);
-            setMessage(addToWaitingListMessages[result] ?? null);
+            showToast({
+              type: 'error',
+              message: addToWaitingListMessages[result],
+            })
             break;
 
           case AddToWaitingListResult.SPOT_AVAILABLE:
             setAction('attend');
-            setMessage(addToWaitingListMessages[result] ?? null);
+            showToast({
+              type: 'success',
+              message: addToWaitingListMessages[result],
+            })
             break;
         }
       }
       break;
 
       case 'cancel-waiting-list': {
-        const result = await cancelWaitingList(lessonId);
-
-        console.log('cancelWaitingList result', result);
+        const result = await runWithLoading(() => cancelWaitingList(lessonId));
 
         switch (result) {
           case CancelWaitingListResult.CANCELLED:
+            setAction('waiting-list');
+            showToast({
+              type: 'success',
+              message: cancelWaitingListMessages[result],
+            })
+            break;
+
           case CancelWaitingListResult.ALREADY_CANCELLED:
           case CancelWaitingListResult.NOT_ON_WAITING_LIST:
             setAction('waiting-list');
-            setMessage(cancelWaitingListMessages[result] ?? null);
+            showToast({
+              type: 'info',
+              message: cancelWaitingListMessages[result],
+            })
             break;
 
           case CancelWaitingListResult.SPOT_AVAILABLE:
             setAction('attend');
-            setMessage(cancelWaitingListMessages[result] ?? null);
+            showToast({
+              type: 'success',
+              message: cancelWaitingListMessages[result],
+            })
             break;
         }
       }
@@ -211,14 +240,10 @@ export function LessonButton({
   }
 
   return (
-    <>
-      <Button
-        label={labels[action]}
-        onClick={handleClick}
-        disabled={disabled}
-      /> 
-      
-      {message && <p>{message}</p>}
-    </>
+    <Button
+      label={labels[action]}
+      onClick={handleClick}
+      disabled={disabled}
+    /> 
   );
 }

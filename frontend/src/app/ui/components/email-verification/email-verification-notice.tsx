@@ -3,46 +3,44 @@
 import { useState } from 'react';
 import Button from '../button';
 import { resendVerificationEmail } from '@/lib/api/client/users';
+import { useTranslations } from 'next-intl';
+import { useFeedback } from '@/ui/components/feedback/use-feedback';
 
 interface EmailVerificationNoticeProps {
   emailVerified: boolean;
 }
 
-
-
 export default function EmailVerificationNotice({ emailVerified }: EmailVerificationNoticeProps) {
-  console.log('EmailVerificationNotice emailVerified', emailVerified);
   const [disabled, setDisabled] = useState(false);
 
-  const [message, setMessage] = useState<string | null>(null);
+  const { showToast, runWithLoading } = useFeedback();
+
+  const t = useTranslations('EmailVerificationNotice');
 
   if (emailVerified) {
     return null;
   }
   
   async function handleClick() {
-    setMessage(null);
-
-    const result = await resendVerificationEmail();
+    const result = await runWithLoading(() => resendVerificationEmail());
 
     if (result.success) {
-      setMessage('A new verification email has been sent.');
+      showToast({ type: 'success', message: t('newVerfificationMailSent') });
       setDisabled(true);
     } else {
-      setMessage('Something went wrong. Please try again.');
+      showToast({ type: 'error', message: t('somethingWentWrong') });
     }
   }
 
   return (
     <section className="bg-gray-100 p-4 border border-gray-300">
-      <h2>Email verification</h2>
-      <p>Your email address needs to be verified.</p>
+      <h2>{t('title')}</h2>
+      <p>{t('description')}</p>
       <Button 
-        label="Resend verification email"
+        label={t('button')}
         onClick={handleClick}
         disabled={disabled}
       />
-      {message && <p>{message}</p>}
     </section>
   );
 }

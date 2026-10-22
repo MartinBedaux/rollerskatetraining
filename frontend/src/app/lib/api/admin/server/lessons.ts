@@ -1,0 +1,23 @@
+import 'server-only';
+import { apiServer } from '@/lib/api/server';
+import type { AdminLesson } from '@/types/admin/admin-lesson';
+
+export async function getAdminLessons(): Promise<AdminLesson[]> {
+  const response = await apiServer('/admin/lessons', {
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch lessons');
+  }
+
+  return response.json();
+}
+
+export async function getAdminPastLessons(): Promise<AdminLesson[]> {
+  const response = await apiServer('/admin/past-lessons', {
+    cache: 'no-store',
+  });
+
+  return response.json();
+}

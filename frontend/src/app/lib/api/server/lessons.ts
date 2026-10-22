@@ -2,11 +2,7 @@ import 'server-only';
 import { apiServer } from '@/lib/api/server';
 import type { Lesson } from '@/types/lesson';
 
-export async function getLessons(
-  page = 1,
-  limit = 20,
-  level = '',
-): Promise<Lesson[]> {
+export async function getLessons(): Promise<Lesson[]> {
   const response = await apiServer('/lessons', {
     cache: 'no-store',
   });

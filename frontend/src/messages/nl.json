@@ -1,0 +1,227 @@
+{
+  "Common": {
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "loading": "Laden..."
+  },
+  "CommonUser": {
+    "firstName": "Voornaam",
+    "lastName": "Achternaam",
+    "middleName": "Tussenvoegsel",
+    "nickname": "Bijnaam",
+    "email": "E-mailadres",
+    "password": "Wachtwoord",
+    "passwordConfirmation": "Wachtwoord bevestigen",
+    "passwordsDoNotMatch": "Wachtwoorden komen niet overeen",
+    "phoneNumber": "Telefoonnummer",
+    "birthDate": "Geboortedatum"
+  },
+  "Navigation": {
+    "dashboard": "Dashboard",
+    "lessons": "Lessen",
+    "tutorials": "Tutorials",
+    "shop": "Winkel",
+    "profile": "Profiel",
+    "logout": "Uitloggen"
+  },
+  "PublicNavigation": {
+    "home": "Home",
+    "contact": "Contact",
+    "login": "Inloggen",
+    "register": "Registreren"
+  },
+  "LanguageSwitcher": {
+    "label": "Taal",
+    "changingLanguage": "Taal wijzigen",
+    "error": "De taal kon niet worden gewijzigd. Probeer het opnieuw."
+  },
+  "LoadingOverlay": {
+    "loading": "Laden"
+  },
+  "HomePage": {
+    "title": "Welkom skaters!"
+  },
+  "RegisterPage": {
+    "title": "Registreren",
+    "register": "Registreren",
+    "registrationFailed": "Registratie mislukt. Probeer het opnieuw.",
+    "alreadyHaveAccount": "Heb je al een account? ",
+    "goToLogin": "Ga naar inloggen"
+  },
+  "LoginPage": {
+    "title": "Inloggen",
+    "loginFailed": "Inloggen mislukt. Probeer het opnieuw.",
+    "registrationSuccess": "Registratie geslaagd. Je kunt nu inloggen met je nieuwe account.",
+    "passwordResetSuccess": "Je wachtwoord is opnieuw ingesteld. Je kunt nu inloggen met je nieuwe wachtwoord.",
+    "forgotPassword": "Wachtwoord vergeten"
+  },
+  "LogoutPage": {
+    "title": "Uitloggen",
+    "logout": "Uitloggen",
+    "logoutFailed": "Uitloggen mislukt. Probeer het opnieuw."
+  },
+  "ForgotPasswordPage": {
+    "title": "Wachtwoord vergeten",
+    "resetPassword": "Wachtwoord opnieuw instellen",
+    "passwordResetSent": "Als er een account met dit e-mailadres bestaat, is er een e-mail verstuurd met een link om het wachtwoord opnieuw in te stellen.",
+    "passwordResetFailed": "Het wachtwoord kon niet opnieuw worden ingesteld. Probeer het opnieuw."
+  },
+  "ResetPasswordPage": {
+    "title": "Wachtwoord opnieuw instellen",
+    "passwordResetFailed": "Het wachtwoord kon niet opnieuw worden ingesteld. Probeer het opnieuw.",
+    "invalidResetToken": "Je link om je wachtwoord opnieuw in te stellen is ongeldig of verlopen. Ga naar 'Wachtwoord vergeten' en probeer het opnieuw.",
+    "resetPassword": "Wachtwoord opnieuw instellen",
+    "goToLogin": "Ga naar inloggen",
+    "forgotPassword": "Wachtwoord vergeten"
+  },
+  "VerifyEmailPage": {
+    "title": "E-mailadres verifiëren",
+    "email_verified": "Je e-mailadres is succesvol geverifieerd.",
+    "verification_token_expired": "Je verificatielink is verlopen.",
+    "verification_token_invalid": "Je verificatielink is ongeldig.",
+    "resendVerificationEmail": "Verificatie-e-mail opnieuw versturen",
+    "somethingWentWrong": "Er is iets misgegaan."
+  },
+  "EmailVerificationNotice": {
+    "title": "E-mailverificatie",
+    "description": "Je e-mailadres moet nog worden geverifieerd.",
+    "button": "Verificatie-e-mail opnieuw versturen",
+    "newVerfificationMailSent": "Er is een nieuwe verificatie-e-mail verstuurd.",
+    "somethingWentWrong": "Er is iets misgegaan. Probeer het opnieuw."
+  },
+  "DashboardPage": {
+    "title": "Dashboard",
+    "notLoggedIn": "Je bent niet ingelogd."
+  },
+  "LessonsPage": {
+    "title": "Lessen"
+  },
+  "LessonPage": {
+    "title": "Les",
+    "backToAllLessons": "Terug naar alle lessen"
+  },
+  "LessonCard": {
+    "title": "Titel",
+    "description": "Beschrijving",
+    "location": "Locatie",
+    "level": "Niveau",
+    "attendeesList": "Deelnemerslijst",
+    "waitingList": "Wachtlijst",
+    "attendees": "Deelnemers"
+  },
+  "LessonButton": {
+    "actions": {
+      "attend": "Deelnemen aan les",
+      "cancel": "Deelname annuleren",
+      "waitingList": "Op de wachtlijst plaatsen",
+      "cancelWaitingList": "Van de wachtlijst verwijderen"
+    },
+    "results": {
+      "attend": {
+        "added": "Je neemt nu deel aan deze les.",
+        "already_attending": "Je neemt al deel aan deze les.",
+        "lesson_started": "Deze les is al begonnen.",
+        "lesson_full": "Deze les zit vol. Je kunt je aanmelden voor de wachtlijst.",
+        "insufficient_credits": "Je hebt niet genoeg credits om aan deze les deel te nemen."
+      },
+      "cancel": {
+        "cancelled": "Je deelname aan deze les is geannuleerd.",
+        "cancellation_deadline_passed": "De uiterste annuleringsdatum is verstreken.",
+        "attendee_not_found": "Je neemt niet deel aan deze les."
+      },
+      "waitingList": {
+        "added": "Je bent op de wachtlijst geplaatst.",
+        "already_on_waiting_list": "Je staat al op de wachtlijst.",
+        "lesson_started": "Deze les is al begonnen.",
+        "spot_available": "Er is een plek beschikbaar. Meld je aan voor de les voordat iemand anders de plek inneemt."
+      },
+      "cancelWaitingList": {
+        "cancelled": "Je bent van de wachtlijst verwijderd.",
+        "already_cancelled": "Je bent al van de wachtlijst verwijderd.",
+        "not_on_waiting_list": "Je staat niet op de wachtlijst.",
+        "spot_available": "Er is een plek beschikbaar. Je kunt je aanmelden voor de les."
+      }
+    },
+    "dialogs": {
+      "insufficientCredits": {
+        "title": "Onvoldoende credits",
+        "actionLabel": "Naar de winkel"
+      }
+    }
+  },
+  "LessonLevel": {
+    "all": "Alle",
+    "beginner": "Beginner",
+    "intermediate": "Gemiddeld",
+    "advanced": "Gevorderd"
+  },
+  "Admin": {
+    "Navigation": {
+      "admin": "Beheer",
+      "users": "Gebruikers",
+      "lessons": "Lessen",
+      "tutorials": "Tutorials",
+      "shop": "Winkel",
+      "profile": "Profiel",
+      "logout": "Uitloggen"
+    },
+    "AdminPage": {
+      "title": "Beheer"
+    },
+    "Lessons": {
+      "Navigation": {
+        "lessons": "Lessen",
+        "add": "Les(sen) toevoegen",
+        "edit": "Les(sen) bewerken",
+        "past": "Afgelopen lessen"
+      },
+      "AdminLessonsPage": {
+        "title": "Lessen beheren"
+      },
+      "AdminLessonsAddPage": {
+        "title": "Les toevoegen"
+      },
+      "AdminLessonsEditPage": {
+        "title": "Les bewerken"
+      },
+      "AdminPastLessonsPage": {
+        "title": "Afgelopen lessen"
+      },
+      "LessonCard": {
+        "edit": "Bewerken",
+        "delete": "Verwijderen"
+      },
+      "LessonForm": {
+        "addLessons": "Les(sen) toevoegen",
+        "editLesson": "Les bewerken",
+        "startTime": "Begintijd",
+        "endTime": "Eindtijd",
+        "level": "Niveau",
+        "location": "Locatie",
+        "title": "Titel",
+        "description": "Beschrijving",
+        "capacity": "Capaciteit",
+        "capacityOptionalDescription": "(optioneel, overschrijft de capaciteit van de locatie)",
+        "save": "Opslaan",
+        "addDate": "Datum toevoegen",
+        "selectedDates": "Geselecteerde datums",
+        "removeDate": "Verwijderen",
+        "date": "Datum",
+        "noDatesSelected": "Geen datums geselecteerd",
+        "repeatWeekly": "Wekelijks herhalen",
+        "repeatUntil": "Herhalen tot",
+        "generateDates": "Datums genereren",
+        "noStartDate": "Selecteer een begindatum.",
+        "noRepeatUntil": "Selecteer een datum tot wanneer de lessen herhaald moeten worden.",
+        "repeatUntilBeforeStartDate": "De einddatum van de herhaling moet na de begindatum liggen.",
+        "saving": "Opslaan...",
+        "successCreate": "De lessen zijn succesvol aangemaakt.",
+        "successUpdate": "De les is succesvol bijgewerkt.",
+        "error": "Fout",
+        "errorSave": "De lessen konden niet worden opgeslagen.",
+        "missingRequiredFields": "Vul alle verplichte velden in.",
+        "capacityMustBePositive": "De capaciteit moet een positief geheel getal zijn."
+      }
+    }
+  }
+}

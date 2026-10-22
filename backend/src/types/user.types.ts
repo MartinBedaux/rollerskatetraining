@@ -1,4 +1,5 @@
 import { Role } from '#app/enums/role.enum.js';
+import { Locale } from './locale.types.js';
 
 export type UserType = {
   id: number;
@@ -12,4 +13,5 @@ export type UserType = {
   birthDate: Date | null;
   role: Role;
   emailVerified: boolean;
+  preferredLocale: Locale | null;
 };

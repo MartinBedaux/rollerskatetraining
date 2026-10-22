@@ -7,25 +7,8 @@ import Input from '@/ui/components/input';
 import Button from '@/ui/components/button';
 import type { SubmitEvent } from 'react';
 import Link from 'next/link';
-
-// TODO: move to i18n when translations are implemented
-const textValues = {
-  register: 'Register',
-  name: 'Name',
-  firstName: 'First name',
-  lastName: 'Last name',
-  middleName: 'Middle name',
-  nickName: 'Nick name',
-  email: 'Email',
-  password: 'Password',
-  passwordConfirmation: 'Password Confirmation',
-  passwordsDoNotMatch: 'Passwords do not match',
-  phoneNumber: 'Phone number',
-  birthDate: 'Birth date',
-  alreadyHaveAccount: 'Already have an account? ',
-  goToLogin: 'Go to login',
-  registrationFailed: 'Registration failed',
-};
+import { useTranslations } from 'next-intl';
+import { useFeedback } from '@/ui/components/feedback/use-feedback';
 
 export default function RegisterPage() {
   const [firstName, setFirstName] = useState('');
@@ -37,24 +20,25 @@ export default function RegisterPage() {
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [birthDate, setBirthDate] = useState('');
-  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { showToast, runWithLoading } = useFeedback();
+
+  const t = useTranslations('RegisterPage');
+  const tUser = useTranslations('CommonUser');
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
 
-    setMessage('');
-
     if (password !== passwordConfirmation) {
-      setMessage(textValues.passwordsDoNotMatch);
+      showToast({ type: 'error', message: t('passwordsDoNotMatch') });
       return;
     }
 
     setLoading(true);
 
     try {
-      await register(
+      await runWithLoading(() => register(
         email,
         password,
         firstName,
@@ -63,10 +47,10 @@ export default function RegisterPage() {
         nickName,
         phoneNumber,
         birthDate,
-      );
+      ));
       router.push('/login?registrationSuccess=true');
     } catch {
-      setMessage(textValues.registrationFailed);
+      showToast({ type: 'error', message: t('registrationFailed') });
     } finally {
       setLoading(false);
     }
@@ -74,12 +58,12 @@ export default function RegisterPage() {
 
   return (
     <>
-      <h1>{textValues.register}</h1>
+      <h1>{t('title')}</h1>
 
       <form onSubmit={handleSubmit}>
         <Input
           id="firstName"
-          label={textValues.firstName}
+          label={tUser('firstName')}
           type="text"
           value={firstName}
           onChange={setFirstName}
@@ -88,7 +72,7 @@ export default function RegisterPage() {
 
         <Input 
           id="lastName"
-          label={textValues.lastName}
+          label={tUser('lastName')}
           type="text"
           value={lastName}
           onChange={setLastName}
@@ -97,7 +81,7 @@ export default function RegisterPage() {
 
         <Input 
           id="middleName"
-          label={textValues.middleName}
+          label={tUser('middleName')}
           type="text"
           value={middleName}
           onChange={setMiddleName}
@@ -105,7 +89,7 @@ export default function RegisterPage() {
 
         <Input 
           id="nickName"
-          label={textValues.nickName}
+          label={tUser('nickname')}
           type="text"
           value={nickName}
           onChange={setNickName}
@@ -113,7 +97,7 @@ export default function RegisterPage() {
 
         <Input 
           id="email"
-          label={textValues.email}
+          label={tUser('email')}
           type="email"
           value={email}
           onChange={setEmail}
@@ -122,7 +106,7 @@ export default function RegisterPage() {
 
         <Input 
           id="password"
-          label={textValues.password}
+          label={tUser('password')}
           type="password"
           value={password}
           onChange={setPassword}
@@ -131,7 +115,7 @@ export default function RegisterPage() {
 
         <Input 
           id="passwordConfirmation"
-          label={textValues.passwordConfirmation}
+          label={tUser('passwordConfirmation')}
           type="password"
           value={passwordConfirmation}
           onChange={setPasswordConfirmation}
@@ -140,7 +124,7 @@ export default function RegisterPage() {
 
         <Input 
           id="phoneNumber"
-          label={textValues.phoneNumber}
+          label={tUser('phoneNumber')}
           type="tel"
           value={phoneNumber}
           onChange={setPhoneNumber}
@@ -148,24 +132,22 @@ export default function RegisterPage() {
 
         <Input 
           id="birthDate"
-          label={textValues.birthDate}
+          label={tUser('birthDate')}
           type="date"
           value={birthDate}
           onChange={setBirthDate}
         />
 
         <Button
-          label={loading ? '...' : textValues.register}
+          label={loading ? '...' : t('register')}
           type="submit"
-          disabled={loading}>
-        </Button>
+          disabled={loading}
+        />
       </form>
 
-      {message && <p>{message}</p>}
-
       <p>
-        {textValues.alreadyHaveAccount}
-        <Link href="/login">{textValues.goToLogin}</Link>
+        {t('alreadyHaveAccount')}
+        <Link href="/login">{t('goToLogin')}</Link>
       </p>
     </>
   );

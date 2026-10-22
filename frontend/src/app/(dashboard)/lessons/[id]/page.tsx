@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/api/server/users';
 import { getLesson } from '@/lib/api/server/lessons';
 import { LessonCard } from '@/ui/components/lessons/lesson-card';
 import { Lesson } from '@/types/lesson';
+import { getTranslations } from 'next-intl/server';
 
 type LessonPageProps = {
   params: Promise<{
@@ -15,11 +16,11 @@ export default async function LessonPage({ params }: LessonPageProps) {
   const user = await getCurrentUser();
   const lesson: Lesson = await getLesson(id);
 
-  console.log('lesson', lesson);
+  const t = await getTranslations('LessonPage');
 
   return (
     <>
-      <h1>Lesson</h1>
+      <h1>{t('title')}</h1>
       <div className="space-y-4">
         <LessonCard
           lesson={lesson}
@@ -31,7 +32,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         href="/lessons"
         className="mt-6 inline-block"
       >
-        ← Back to all lessons
+        ← {t('backToAllLessons')}
       </Link>
     </>
     

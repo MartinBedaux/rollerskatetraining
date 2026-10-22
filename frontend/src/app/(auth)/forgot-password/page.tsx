@@ -5,32 +5,33 @@ import { forgotPassword } from '@/lib/api/client/users';
 import Input from '@/ui/components/input';
 import Button from '@/ui/components/button';
 import type { SubmitEvent } from 'react';
-
-// TODO: move to i18n when translations are implemented
-const messages = {
-  forgotPassword: 'Forgot Password',
-  resetPassword: 'Reset Password',
-  email: 'Email',
-  passwordResetSent: 'If an account with that email exists, a password reset link has been sent.',
-  passwordResetFailed: 'Password reset failed',
-};
+import { useTranslations } from 'next-intl';
+import { useFeedback } from '@/ui/components/feedback/use-feedback';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const { showToast, runWithLoading } = useFeedback();
+
+  const t = useTranslations('ForgotPasswordPage');
+  const tUser = useTranslations('CommonUser');
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
 
-    setMessage('');
     setLoading(true);
 
     try {
-      await forgotPassword(email);
-      setMessage(messages.passwordResetSent);
+      await runWithLoading(() => forgotPassword(email));
+      showToast({
+        type: 'success',
+        message: t('passwordResetSent')
+      });
     } catch {
-      setMessage(messages.passwordResetFailed);
+      showToast({
+        type: 'error',
+        message: t('passwordResetFailed')
+      })
     } finally {
       setLoading(false);
     }
@@ -38,12 +39,12 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-      <h1>Forgot Password</h1>
+      <h1>{t('title')}</h1>
 
       <form onSubmit={handleSubmit}>
         <Input
           id="email"
-          label={messages.email}
+          label={tUser('email')}
           type="email"
           value={email}
           onChange={setEmail}
@@ -51,12 +52,10 @@ export default function ForgotPasswordPage() {
         />
         
         <Button
-          label={loading ? '...' : messages.resetPassword}
+          label={loading ? '...' : t('resetPassword')}
           type="submit"
           disabled={loading}>
         </Button>
-
-        {message && <p>{message}</p>}
       </form>  
     </>
   );

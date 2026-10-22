@@ -1,19 +1,25 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessonEntity } from './lesson.entity.js';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { CreateLessonDto } from '#app/modules/lesson/dto/create-lesson.dto.js';
 import { LessonLevel } from '#app/enums/lesson-level.enum.js';
 import { LessonResponseDto } from './dto/lesson-response.dto.js';
 import { LessonAttendeesEntity } from '#app/modules/lesson-attendees/entities/lesson-attendees.entity.js';
 import { WaitingListEntity } from '#app/modules/lesson-attendees/entities/waiting-list.entity.js';
 import { LessonRaw } from './types/lesson-raw.type.js';
+import { AdminLessonResponseDto } from './dto/admin-lesson-response.dto.js';
+import { UserEntity } from '../user/entities/user.entity.js';
+import { UpdateLessonDto } from './dto/update-lesson.dto.js';
+import { ActionResponse } from '#app/types/action-response.interface.js';
 
 @Injectable()
 export class LessonService {
   constructor(
     @InjectRepository(LessonEntity)
     private readonly lessonRepository: Repository<LessonEntity>,
+    @InjectRepository(UserEntity)
+    private readonly userRepository: Repository<UserEntity>,
   ) {}
 
   async createLesson(
@@ -25,38 +31,97 @@ export class LessonService {
     return Array.isArray(lessons) ? savedLessons : savedLessons[0];
   }
 
-  async getLessons(
-    page: number = 1,
-    limit: number = 20,
+  async updateLesson(
+    id: number,
+    lesson: UpdateLessonDto,
+  ): Promise<ActionResponse> {
+    await this.getLessonInternal(id, this.lessonRepository);
+    await this.lessonRepository.update(id, lesson);
+    return { success: true };
+  }
+
+  async getLessons(level: LessonLevel): Promise<LessonResponseDto[]> {
+    return this.findLessons(level, false);
+  }
+
+  async getPastLessons(level: LessonLevel): Promise<LessonResponseDto[]> {
+    return this.findLessons(level, true);
+  }
+
+  async getAdminLessons(): Promise<LessonResponseDto[]> {
+    const lessons = await this.getLessons(LessonLevel.ALL);
+    return this.addUsersToLessons(lessons);
+  }
+
+  async getAdminPastLessons(): Promise<LessonResponseDto[]> {
+    const lessons = await this.getPastLessons(LessonLevel.ALL);
+    return this.addUsersToLessons(lessons);
+  }
+
+  async addUsersToLessons(
+    lessons: LessonResponseDto[],
+  ): Promise<AdminLessonResponseDto[]> {
+    const userIds = [
+      ...new Set(
+        lessons.flatMap((lesson) => [
+          ...lesson.attendeeIds,
+          ...lesson.waitingListIds,
+        ]),
+      ),
+    ];
+
+    if (userIds.length === 0) {
+      return lessons.map((lesson) => ({
+        ...lesson,
+        attendees: [],
+        waitingList: [],
+      }));
+    }
+
+    const users = await this.userRepository.find({
+      where: { id: In(userIds) },
+      select: {
+        id: true,
+        firstName: true,
+        middleName: true,
+        lastName: true,
+      },
+    });
+
+    const usersById = new Map(users.map((user) => [user.id, user]));
+
+    return lessons.map((lesson) => ({
+      ...lesson,
+      attendees: lesson.attendeeIds
+        .map((id) => usersById.get(id))
+        .filter((user) => user !== undefined),
+      waitingList: lesson.waitingListIds
+        .map((id) => usersById.get(id))
+        .filter((user) => user !== undefined),
+    }));
+  }
+
+  private async findLessons(
     level: LessonLevel,
-  ): Promise<object> {
+    past: boolean,
+  ): Promise<LessonResponseDto[]> {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const skip = (page - 1) * limit;
-
     const query = this.getLessonQuery(this.lessonRepository);
-    query.where('lesson.startDateTime >= :today', { today });
+    query.where('lesson.startDateTime ' + (past ? '<' : '>=') + ' :today', {
+      today,
+    });
 
     if (level !== LessonLevel.ALL) {
       query.andWhere('lesson.level = :level', { level });
     }
 
-    query.orderBy('lesson.startDateTime', 'ASC').skip(skip).take(limit);
+    query.orderBy('lesson.startDateTime', past ? 'DESC' : 'ASC');
 
     const { entities, raw } = await query.getRawAndEntities<LessonRaw>();
 
-    const totalQuery = this.lessonRepository
-      .createQueryBuilder('lesson')
-      .where('lesson.startDateTime >= :today', { today });
-
-    if (level !== LessonLevel.ALL) {
-      totalQuery.andWhere('lesson.level = :level', { level });
-    }
-
-    const total = await totalQuery.getCount();
-
-    const lessons = entities.map((lesson, index) =>
+    return entities.map((lesson, index) =>
       this.mapLesson(
         lesson,
         Number(raw[index].attendeeCount),
@@ -64,17 +129,6 @@ export class LessonService {
         raw[index].waitingListIds,
       ),
     );
-
-    return {
-      data: lessons,
-      meta: {
-        page,
-        limit,
-        total,
-        pages: Math.ceil(total / limit),
-        hasNextPage: skip + lessons.length < total,
-      },
-    };
   }
 
   async getById(id: number) {
@@ -124,7 +178,10 @@ export class LessonService {
     const { entities, raw } = await query.getRawAndEntities<LessonRaw>();
 
     if (!entities.length) {
-      throw new NotFoundException(`Lesson with id ${id} not found`);
+      throw new NotFoundException({
+        code: 'LESSON_NOT_FOUND',
+        message: 'Lesson not found.',
+      });
     }
 
     return this.mapLesson(

@@ -1,6 +1,7 @@
 import { BeforeInsert, Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { hash } from 'bcrypt';
 import { Role } from '#app/enums/role.enum.js';
+import type { Locale } from '#app/types/locale.types.js';
 
 @Entity({ name: 'users' })
 export class UserEntity {
@@ -54,13 +55,20 @@ export class UserEntity {
   @Column({ default: false, name: 'email_verified' })
   emailVerified!: boolean;
 
+  @Column({
+    name: 'preferred_locale',
+    type: 'varchar',
+    length: 5,
+    nullable: true,
+  })
+  preferredLocale!: Locale | null;
+
   @BeforeInsert()
   async hashPassword() {
     try {
       this.password = await hash(this.password, 10);
-    } catch (err) {
-      console.log('Failed to hash password', err);
-      throw new Error('Failed to hash password');
+    } catch (error) {
+      throw new Error('Failed to hash password, error: ' + error);
     }
   }
 }

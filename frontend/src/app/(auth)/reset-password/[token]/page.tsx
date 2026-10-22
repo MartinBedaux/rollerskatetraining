@@ -7,46 +7,42 @@ import Input from '@/ui/components/input';
 import Button from '@/ui/components/button';
 import type { SubmitEvent } from 'react';
 import Link from 'next/link';
-
-// TODO: move to i18n when translations are implemented
-const messages = {
-  passwordsDoNotMatch: 'Passwords do not match',
-  passwordResetFailed: 'Password reset failed',
-  invalidResetToken: 'Your reset token is invalid or expired, please go to forgot password and try again.',
-};
+import { useTranslations } from 'next-intl';
+import { useFeedback } from '@/ui/components/feedback/use-feedback';
 
 export default function ResetPasswordPage() {
   const params = useParams();
   const token = params.token as string;
-  console.log(token);
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
-  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { showToast, runWithLoading } = useFeedback();
+  
+  const t = useTranslations('ResetPasswordPage');
+  const tUser = useTranslations('CommonUser');
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
     
     if (password !== passwordConfirmation) {
-      setMessage(messages.passwordsDoNotMatch);
+      showToast({ type: 'error', message: tUser('passwordsDoNotMatch') });
       return;
     }
 
-    setMessage('');
     setLoading(true);  
 
     try {
-      const response = await resetPassword(token, password);
+      const response = await runWithLoading(() => resetPassword(token, password));
 
       if (!response.success) {
-        setMessage(messages.invalidResetToken);
+        showToast({ type: 'error', message: t('invalidResetToken') });
         return;
       }
 
       router.push('/login?passwordReset=true');
     } catch {
-      setMessage(messages.passwordResetFailed);
+      showToast({ type: 'error', message: t('passwordResetFailed') });
     } finally {
       setLoading(false);
     }
@@ -54,12 +50,12 @@ export default function ResetPasswordPage() {
 
   return (
     <>
-      <h1>Reset Password</h1>
+      <h1>{t('title')}</h1>
 
       <form onSubmit={handleSubmit}>
         <Input 
           id="password"
-          label="Password"
+          label={tUser('password')}
           type="password"
           value={password}
           onChange={setPassword}
@@ -68,7 +64,7 @@ export default function ResetPasswordPage() {
 
         <Input 
           id="passwordConfirmation"
-          label="Password Confirmation"
+          label={tUser('passwordConfirmation')}
           type="password"
           value={passwordConfirmation}
           onChange={setPasswordConfirmation}
@@ -76,20 +72,18 @@ export default function ResetPasswordPage() {
         />
 
         <Button
-          label={loading ? '...' : 'Reset Password'}
+          label={loading ? '...' : t('resetPassword')}
           type="submit"
           disabled={loading}>
         </Button>
       </form>
 
-      {message && <p>{message}</p>}
-
       <p>
-        <Link href="/login">Login</Link>
+        <Link href="/login">{t('goToLogin')}</Link>
       </p>
 
       <p>
-        <Link href="/forgot-password">Forgot Password</Link>
+        <Link href="/forgot-password">{t('forgotPassword')}</Link>
       </p>
     </>
   );

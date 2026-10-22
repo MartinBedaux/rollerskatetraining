@@ -1,14 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getAuthenticatedUser } from '@/lib/auth';
+import { getAuthenticatedUser } from '@/lib/auth/auth';
+import type { ReactNode } from 'react';
+import { getTranslations } from 'next-intl/server';
+
+interface MainDashboardLayoutProps {
+  children: ReactNode
+}
 
 export default async function MainDashboardLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+}: MainDashboardLayoutProps) {
   const user = await getAuthenticatedUser();
-  
+  const t = await getTranslations('Navigation');
+
   if (!user) {
     redirect('/login');
   }
@@ -17,12 +22,12 @@ export default async function MainDashboardLayout({
     <div>
       <aside>
         <nav className="flex gap-4 bg-gray-100 p-1 flex-wrap underline">
-          <Link href="/dashboard">Dashboard</Link>
-          <Link href="/lessons">Lessons</Link>
-          <Link href="/tutorials">Tutorials</Link>
-          <Link href="/shop">Shop</Link>
-          <Link href="/profile">Profile</Link>
-          <Link href="/logout">Logout</Link>
+          <Link href="/dashboard">{t('dashboard')}</Link>
+          <Link href="/lessons">{t('lessons')}</Link>
+          <Link href="/tutorials">{t('tutorials')}</Link>
+          <Link href="/shop">{t('shop')}</Link>
+          <Link href="/profile">{t('profile')}</Link>
+          <Link href="/logout">{t('logout')}</Link>
         </nav>
       </aside>
 

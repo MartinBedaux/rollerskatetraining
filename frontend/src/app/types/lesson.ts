@@ -1,4 +1,5 @@
 import { Location } from './location';
+import type { Locale } from '@i18n/config';
 
 export enum LessonLevel {
   BEGINNER = 'beginner',
@@ -6,6 +7,16 @@ export enum LessonLevel {
   ADVANCED = 'advanced',
   ALL = 'all',
 }
+
+export interface LessonTranslation {
+  title: string;
+  description: string;
+}
+
+export type LessonTranslations = Partial<
+  Record<Locale, LessonTranslation>
+>;
+
 
 export interface Lesson {
   id: number;

@@ -20,7 +20,7 @@ export default function ResetPasswordPage() {
   const { showToast, runWithLoading } = useFeedback();
   
   const t = useTranslations('ResetPasswordPage');
-  const tUser = useTranslations('CommonUser');
+  const tUser = useTranslations('Common.User');
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();

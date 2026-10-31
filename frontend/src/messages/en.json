@@ -1,21 +1,28 @@
-
 {
   "Common": {
     "save": "Save",
     "cancel": "Cancel",
-    "loading": "Loading..."
-  },
-  "CommonUser": {
-    "firstName": "First name",
-    "lastName": "Last name",
-    "middleName": "Middle name",
-    "nickname": "Nick name",
-    "email": "Email",
-    "password": "Password",
-    "passwordConfirmation": "Password Confirmation",
-    "passwordsDoNotMatch": "Passwords do not match",
-    "phoneNumber": "Phone number",
-    "birthDate": "Birth date"
+    "loading": "Loading...",
+    "User": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "middleName": "Middle name",
+      "nickname": "Nick name",
+      "email": "Email",
+      "password": "Password",
+      "passwordConfirmation": "Password Confirmation",
+      "passwordsDoNotMatch": "Passwords do not match",
+      "phoneNumber": "Phone number",
+      "birthDate": "Birth date"
+    },
+    "Form": {
+      "title": "Title",
+      "description": "Description",
+      "save": "Save",
+      "saving": "Saving...",
+      "error": "Error",
+      "optional": "(optional)"
+    }
   },
   "Navigation": {
     "dashboard": "Dashboard",
@@ -102,8 +109,6 @@
     "backToAllLessons": "Back to all lessons"
   },
   "LessonCard": {
-    "title": "Title",
-    "description": "Description",
     "location": "Location",
     "level": "Level",
     "attendeesList": "Attendees list",
@@ -156,6 +161,50 @@
     "intermediate": "Intermediate",
     "advanced": "Advanced"
   },
+  "Shop": {
+    "title": "Shop: Buy credits",
+    "ShopPackageCommon": {
+      "credits": "Credits",
+      "price": "Price"
+    },
+    "ShopPackageCard": {
+      "choosePackage": "Choose package"
+    },
+    "ShopPackagePage": {
+      "title": "Review your package",
+      "backToShop": "Back to shop"
+    },
+    "CheckoutButton": {
+      "label": "Continue to payment",
+      "errorStartPayment": "Something went wrong while starting the payment."
+    },
+    "PaymentReturnPage": {
+      "invalidPurchaseId": "Invalid purchase id."
+    },
+    "PaymentReturnStatus": {
+      "title": "Payment status",
+      "checking": "We're checking your payment...",
+      "completed": "Your payment was successful. {credits} credits have been added to your account.",
+      "pending": "Your payment is still being processed.",
+      "timedOut": "This is taking longer than expected. You can revisit this page later to check the status.",
+      "failed": "Your payment was unsuccessful.",
+      "refunded": "This payment has been refunded.",
+      "errorLoadingStatus": "The payment status could not be retrieved. Please try reloading the page.",
+      "purchaseNumber": "Purchase number: {id}"
+    },
+    "PaymentCancel": {
+      "title": "Payment cancelled",
+      "message": "You cancelled the payment. No credits have been added to your account.",
+      "backToShop": "Back to shop"
+    },
+    "MockCheckout": {
+      "title": "Test payment",
+      "description": "This is a simulated payment environment. Choose the payment result below.",
+      "success": "Payment successful",
+      "fail": "Payment failed",
+      "error": "Something went wrong while simulating the payment."
+    }
+  },
   "Admin" : {
     "Navigation": {
       "admin": "Admin",
@@ -168,6 +217,10 @@
     },
     "AdminPage": {
       "title": "Admin"
+    },
+    "Card": {
+      "edit": "Edit",
+      "delete": "Delete"
     },
     "Lessons": {
       "Navigation": {
@@ -188,10 +241,6 @@
       "AdminPastLessonsPage": {
         "title": "Past lessons"
       },
-      "LessonCard": {
-        "edit": "Edit",
-        "delete": "Delete"
-      },
       "LessonForm": {
         "addLessons": "Add lesson(s)",
         "editLesson": "Edit lesson",
@@ -199,11 +248,8 @@
         "endTime": "End time",
         "level": "Level",
         "location": "Location",
-        "title": "Title",
-        "description": "Description",
         "capacity": "Capacity",
         "capacityOptionalDescription": "(optional, will override location capacity)",
-        "save": "Save",
         "addDate": "Add date",
         "selectedDates": "Selected dates",
         "removeDate": "Remove",
@@ -215,13 +261,54 @@
         "noStartDate": "Please select a start date.",
         "noRepeatUntil": "Please select a date to repeat until.",
         "repeatUntilBeforeStartDate": "The repeat until date must be after the start date.",
-        "saving": "Saving...",
         "successCreate": "Lessons created successfully.",
         "successUpdate": "Lesson updated successfully.",
-        "error": "Error",
         "errorSave": "Could not save the lessons.",
         "missingRequiredFields": "Please fill in all required fields.",
         "capacityMustBePositive": "Capacity must be a positive whole number."
+      }
+    },
+    "Shop": {
+      "Navigation": {
+        "packages": "Packages",
+        "add": "Add package"
+      },
+      "AdminShopPage": {
+        "title": "Shop packages"
+      },
+      "ShopPackage": {
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive",
+        "eligibility": "Eligibility",
+        "eligibilityTypes": {
+          "regular": "Regular",
+          "reduced": "Discounted",
+          "student": "Student",
+          "low_income": "Low income",
+          "stadspas": "Stadspas"
+        },
+        "startsAt": "Start date",
+        "endsAt": "End date"
+      },
+      "ShopPackageActiveToggle": {
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "successActivate": "Package activated.",
+        "successDeactivate": "Package deactivated.",
+        "errorUpdate": "The status could not be changed."
+      },
+      "ShopPackageForm": {
+        "addPackage": "Add package",
+        "editPackage": "Edit package",
+        "successCreate": "The shop package has been created.",
+        "errorCreate": "The shop package could not be created.",
+        "successUpdate": "The shop package has been updated.",
+        "errorUpdate": "The shop package could not be updated.",
+        "creditsMustBePositive": "The number of credits must be at least 1.",
+        "invalidPrice": "Enter a valid price of at least €0.00.",
+        "defaultTranslationRequired": "Enter a title for the default language.",
+        "endBeforeStart": "The end date cannot be before the start date."
       }
     }
   }

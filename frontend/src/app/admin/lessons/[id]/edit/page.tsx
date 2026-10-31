@@ -1,5 +1,5 @@
 import { getLocations } from '@/lib/api/server/locations';
-import { getLesson } from '@/lib/api/server/lessons';
+import { getAdminLesson } from '@/lib/api/admin/server/lessons';
 import LessonForm from '@/ui/components/admin/lessons/lesson-form';
 
 type AdminLessonsEditPageProps = {
@@ -10,7 +10,7 @@ type AdminLessonsEditPageProps = {
 
 export default async function AdminLessonsEditPage({ params }: AdminLessonsEditPageProps) {
   const { id } = await params;
-  const lesson = await getLesson(id);
+  const lesson = await getAdminLesson(id);
   const locations = await getLocations();
 
   return (

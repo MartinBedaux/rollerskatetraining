@@ -1,16 +1,21 @@
 'use client';
 
-import { useState } from 'react';
-import { Location } from '@/types/location';
-import { LessonLevel, type Lesson } from '@/types/lesson';
+import { useState, type SubmitEvent } from 'react';
+import { useTranslations } from 'next-intl';
 import Input from '@/ui/components/input';
 import Fieldset from '@/ui/components/fieldset';
 import Button from '@/ui/components/button';
+import { useFeedback } from '@/ui/components/feedback/use-feedback';
 import { createAdminLesson, updateAdminLesson } from '@/lib/api/admin/client/lessons';
 import { buildLessonDateTimes } from '@/lib/lessons/lesson-datetime';
-import type { SubmitEvent } from 'react';
-import { useTranslations } from 'next-intl';
-import { useFeedback } from '@/ui/components/feedback/use-feedback';
+import {
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
+  type Locale,
+} from '@i18n/config';
+import { Location } from '@/types/location';
+import { LessonLevel, type LessonTranslation } from '@/types/lesson';
+import type { AdminLesson } from '@/types/admin/admin-lesson';
 
 type LessonFormProps = {
   locations: Location[];
@@ -21,7 +26,7 @@ type LessonFormProps = {
     }
   | {
       mode: 'edit';
-      lesson: Lesson;
+      lesson: AdminLesson;
     }
 );
 
@@ -34,14 +39,24 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
   const [endTime, setEndTime] = useState(lesson?.endDateTime.slice(11, 16) ?? '',);
   const [level, setLevel] = useState<LessonLevel>( lesson?.level ?? LessonLevel.BEGINNER, );
   const [locationId, setLocationId] = useState( String(lesson?.location.id ?? ''), );
-  const [title, setTitle] = useState(lesson?.title ?? '');
-  const [description, setDescription] = useState(lesson?.description ?? '');
+  const [translations, setTranslations] = useState<Record<Locale, LessonTranslation>>(
+    () => Object.fromEntries(
+      SUPPORTED_LOCALES.map((locale) => [
+        locale,
+        {
+          title: lesson?.translations?.[locale]?.title ?? '',
+          description: lesson?.translations?.[locale]?.description ?? '',
+        },
+      ]),
+    ) as Record<Locale, LessonTranslation>,
+  );
   const [capacity, setCapacity] = useState(lesson?.capacity != null ? String(lesson.capacity) : '');
   const [loading, setLoading] = useState(false);
 
   const { showToast, showDialog, runWithLoading } = useFeedback();
 
   const t = useTranslations('Admin.Lessons.LessonForm');
+  const tForm = useTranslations('Common.Form');
   const tLevel = useTranslations('LessonLevel');
 
   function handleAddDate() {
@@ -112,13 +127,26 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
     );
   }
 
+  function handleTranslationChange(
+    locale: Locale,
+    field: keyof LessonTranslation,
+    value: string,
+  ) {
+    setTranslations((current) => ({
+      ...current,
+      [locale]: {
+        ...current[locale],
+        [field]: value,
+      },
+    }));
+  }
+
   function buildLesson(date: string) {
     return {
       ...buildLessonDateTimes(date, startTime, endTime),
         locationId: Number(locationId),
         level,
-        title,
-        description,
+        translations,
         capacity: capacity.trim() === '' ? null : Number(capacity),
     };
   }
@@ -162,7 +190,7 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
       }
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : t('errorSave');
-        showDialog({ type: 'error', title: t('error'), message: errorMessage });
+        showDialog({ type: 'error', title: tForm('error'), message: errorMessage });
 
     } finally {
       setLoading(false);
@@ -305,21 +333,34 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
           required
         />
 
-        <Input
-          id="title"
-          label={t('title')}
-          type="text"
-          value={title}
-          onChange={setTitle}
-        />
+        {SUPPORTED_LOCALES.map((locale) => (
+          <fieldset key={locale} className="my-4">
+            <legend className="font-semibold">
+              {locale.toUpperCase()}
+            </legend>
 
-        <Input
-          id="description"
-          label={t('description')}
-          type="text"
-          value={description}
-          onChange={setDescription}
-        />
+            <Input
+              id={`title-${locale}`}
+              label={tForm('title')}
+              type="text"
+              value={translations[locale].title}
+              onChange={(value) =>
+                handleTranslationChange(locale, 'title', value)
+              }
+              required={locale === DEFAULT_LOCALE}
+            />
+
+            <Input
+              id={`description-${locale}`}
+              label={tForm('description')}
+              type="text"
+              value={translations[locale].description}
+              onChange={(value) =>
+                handleTranslationChange(locale, 'description', value)
+              }
+            />
+          </fieldset>
+        ))}
 
         <Input
           id="capacity"
@@ -330,7 +371,7 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
         />
 
         <Button
-          label={loading ? t('saving') : t('save')}
+          label={loading ? tForm('saving') : tForm('save')}
           type="submit"
           disabled={loading}
         />

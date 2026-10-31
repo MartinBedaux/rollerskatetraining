@@ -2,19 +2,27 @@
   "Common": {
     "save": "Opslaan",
     "cancel": "Annuleren",
-    "loading": "Laden..."
-  },
-  "CommonUser": {
-    "firstName": "Voornaam",
-    "lastName": "Achternaam",
-    "middleName": "Tussenvoegsel",
-    "nickname": "Bijnaam",
-    "email": "E-mailadres",
-    "password": "Wachtwoord",
-    "passwordConfirmation": "Wachtwoord bevestigen",
-    "passwordsDoNotMatch": "Wachtwoorden komen niet overeen",
-    "phoneNumber": "Telefoonnummer",
-    "birthDate": "Geboortedatum"
+    "loading": "Laden...",
+    "User": {
+      "firstName": "Voornaam",
+      "lastName": "Achternaam",
+      "middleName": "Tussenvoegsel",
+      "nickname": "Bijnaam",
+      "email": "E-mailadres",
+      "password": "Wachtwoord",
+      "passwordConfirmation": "Wachtwoord bevestigen",
+      "passwordsDoNotMatch": "Wachtwoorden komen niet overeen",
+      "phoneNumber": "Telefoonnummer",
+      "birthDate": "Geboortedatum"
+    },
+    "Form": {
+      "title": "Titel",
+      "description": "Beschrijving",
+      "save": "Opslaan",
+      "saving": "Opslaan...",
+      "error": "Fout",
+      "optional": "(optioneel)"
+    }
   },
   "Navigation": {
     "dashboard": "Dashboard",
@@ -101,8 +109,6 @@
     "backToAllLessons": "Terug naar alle lessen"
   },
   "LessonCard": {
-    "title": "Titel",
-    "description": "Beschrijving",
     "location": "Locatie",
     "level": "Niveau",
     "attendeesList": "Deelnemerslijst",
@@ -155,6 +161,50 @@
     "intermediate": "Gemiddeld",
     "advanced": "Gevorderd"
   },
+  "Shop": {
+    "title": "Winkel: Credits kopen",
+    "ShopPackageCommon": {
+      "credits": "Credits",
+      "price": "Prijs"
+    },
+    "ShopPackageCard": {
+      "choosePackage": "Kies pakket"
+    },
+    "ShopPackagePage": {
+      "title": "Controleer je pakket",
+      "backToShop": "Terug naar winkel"
+    },
+    "CheckoutButton": {
+      "label": "Ga naar betalen",
+      "errorStartPayment": "Er is iets misgegaan tijdens het starten van de betaling."
+    },
+    "PaymentReturnPage": {
+      "invalidPurchaseId": "Ongeldig aankoopnummer."
+    },
+    "PaymentReturnStatus": {
+      "title": "Betalingsstatus",
+      "checking": "We controleren je betaling...",
+      "completed": "Je betaling is geslaagd. Er zijn {credits} credits aan je account toegevoegd.",
+      "pending": "Je betaling wordt nog verwerkt.",
+      "timedOut": "Het duurt langer dan verwacht. Je kunt deze pagina later opnieuw openen om de status te controleren.",
+      "failed": "Je betaling is niet geslaagd.",
+      "refunded": "Deze betaling is terugbetaald.",
+      "errorLoadingStatus": "De betalingsstatus kon niet worden opgehaald. Probeer de pagina opnieuw te laden.",
+      "purchaseNumber": "Aankoopnummer: {id}"
+    },
+    "PaymentCancel": {
+      "title": "Betaling geannuleerd",
+      "message": "Je hebt de betaling geannuleerd. Er zijn geen credits aan je account toegevoegd.",
+      "backToShop": "Terug naar de shop"
+    },
+    "MockCheckout": {
+      "title": "Testbetaling",
+      "description": "Dit is een gesimuleerde betaalomgeving. Kies hieronder het resultaat van de betaling.",
+      "success": "Betaling geslaagd",
+      "fail": "Betaling mislukt",
+      "error": "Er is iets misgegaan bij het simuleren van de betaling."
+    }
+  },
   "Admin": {
     "Navigation": {
       "admin": "Beheer",
@@ -167,6 +217,10 @@
     },
     "AdminPage": {
       "title": "Beheer"
+    },
+    "Card": {
+      "edit": "Bewerken",
+      "delete": "Verwijderen"
     },
     "Lessons": {
       "Navigation": {
@@ -187,10 +241,6 @@
       "AdminPastLessonsPage": {
         "title": "Afgelopen lessen"
       },
-      "LessonCard": {
-        "edit": "Bewerken",
-        "delete": "Verwijderen"
-      },
       "LessonForm": {
         "addLessons": "Les(sen) toevoegen",
         "editLesson": "Les bewerken",
@@ -198,11 +248,8 @@
         "endTime": "Eindtijd",
         "level": "Niveau",
         "location": "Locatie",
-        "title": "Titel",
-        "description": "Beschrijving",
         "capacity": "Capaciteit",
         "capacityOptionalDescription": "(optioneel, overschrijft de capaciteit van de locatie)",
-        "save": "Opslaan",
         "addDate": "Datum toevoegen",
         "selectedDates": "Geselecteerde datums",
         "removeDate": "Verwijderen",
@@ -214,13 +261,54 @@
         "noStartDate": "Selecteer een begindatum.",
         "noRepeatUntil": "Selecteer een datum tot wanneer de lessen herhaald moeten worden.",
         "repeatUntilBeforeStartDate": "De einddatum van de herhaling moet na de begindatum liggen.",
-        "saving": "Opslaan...",
         "successCreate": "De lessen zijn succesvol aangemaakt.",
         "successUpdate": "De les is succesvol bijgewerkt.",
-        "error": "Fout",
         "errorSave": "De lessen konden niet worden opgeslagen.",
         "missingRequiredFields": "Vul alle verplichte velden in.",
         "capacityMustBePositive": "De capaciteit moet een positief geheel getal zijn."
+      }
+    },
+    "Shop": {
+      "Navigation": {
+        "packages": "Pakketten",
+        "add": "Pakket toevoegen"
+      },
+      "AdminShopPage": {
+        "title": "Shop-pakketten"
+      },
+      "ShopPackage": {
+        "status": "Status",
+        "active": "Actief",
+        "inactive": "Inactief",
+        "eligibility": "Doelgroep",
+        "eligibilityTypes": {
+          "regular": "Regulier",
+          "reduced": "Met korting",
+          "student": "Student",
+          "low_income": "Laag inkomen",
+          "stadspas": "Stadspas"
+        },
+        "startsAt": "Startdatum",
+        "endsAt": "Einddatum"
+      },
+      "ShopPackageActiveToggle": {
+        "activate": "Activeren",
+        "deactivate": "Deactiveren",
+        "successActivate": "Pakket geactiveerd.",
+        "successDeactivate": "Pakket gedeactiveerd.",
+        "errorUpdate": "De status kon niet worden gewijzigd."
+      },
+      "ShopPackageForm": {
+        "addPackage": "Pakket toevoegen",
+        "editPackage": "Pakket bewerken",
+        "successCreate": "Het shop-pakket is succesvol aangemaakt.",
+        "errorCreate": "Het shop-pakket kon niet worden aangemaakt.",
+        "successUpdate": "Het shop-pakket is succesvol bijgewerkt.",
+        "errorUpdate": "Het shop-pakket kon niet worden bijgewerkt.",
+        "creditsMustBePositive": "Het aantal credits moet minimaal 1 zijn.",
+        "invalidPrice": "Geef een geldige prijs van minimaal €0.00.",
+        "defaultTranslationRequired": "Geef een titel voor de standaardtaal.",
+        "endBeforeStart": "De einddatum moet vóór de startdatum liggen."
       }
     }
   }

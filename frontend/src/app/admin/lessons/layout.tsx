@@ -1,10 +1,6 @@
-import { getAuthenticatedUser } from "@/lib/auth/auth";
 import Link from "next/link";
 import type { ReactNode } from 'react';
-import { Role } from '@/types/user';
-import { redirect } from "next/navigation";
 import { getTranslations } from 'next-intl/server';
-
 
 interface AdminLessonsLayoutProps {
   children: ReactNode;

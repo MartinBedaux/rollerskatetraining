@@ -23,6 +23,9 @@ export class CreditPurchaseEntity {
   @JoinColumn({ name: 'user_id' })
   user!: UserEntity;
 
+  @Column({ type: 'int', name: 'shop_package_id', nullable: true })
+  shopPackageId!: number | null;
+
   @Column({ type: 'int' })
   amount!: number;
 
@@ -31,6 +34,14 @@ export class CreditPurchaseEntity {
 
   @Column({ type: 'enum', enum: CreditPurchaseStatus })
   status!: CreditPurchaseStatus;
+
+  @Column({
+    type: 'varchar',
+    length: 50,
+    nullable: true,
+    name: 'payment_provider',
+  })
+  paymentProvider!: string | null;
 
   @Column({ nullable: true, unique: true, name: 'payment_provider_id' })
   paymentProviderId!: string;

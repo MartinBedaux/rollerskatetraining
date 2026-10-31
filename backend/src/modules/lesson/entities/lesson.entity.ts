@@ -3,10 +3,13 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { LocationEntity } from '../location/location.entity.js';
+import type { Relation } from 'typeorm';
+import { LocationEntity } from '#app/modules/location/location.entity.js';
 import { LessonLevel } from '#app/enums/lesson-level.enum.js';
+import { LessonTranslationEntity } from './lesson-translation.entity.js';
 
 @Entity('lessons')
 export class LessonEntity {
@@ -40,4 +43,11 @@ export class LessonEntity {
 
   @Column({ type: 'int', nullable: true })
   capacity!: number | null;
+
+  @OneToMany(
+    () => LessonTranslationEntity,
+    (translation) => translation.lesson,
+    { cascade: ['insert', 'update'] },
+  )
+  translations!: Relation<LessonTranslationEntity[]>;
 }

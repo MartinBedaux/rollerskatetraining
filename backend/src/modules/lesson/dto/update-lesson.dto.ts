@@ -1,14 +1,7 @@
-import {
-  IsDateString,
-  IsEnum,
-  IsInt,
-  Min,
-  IsString,
-  // ValidateIf,
-  IsOptional,
-} from 'class-validator';
+import { IsDateString, IsEnum, IsInt, Min, IsOptional } from 'class-validator';
 import { LessonLevel } from '#app/enums/lesson-level.enum.js';
 import { Type } from 'class-transformer';
+import { IsTranslations } from '#app/common/validators/translations.validator.js';
 
 export class UpdateLessonDto {
   @IsDateString()
@@ -24,13 +17,27 @@ export class UpdateLessonDto {
   @IsEnum(LessonLevel)
   readonly level!: LessonLevel;
 
-  @IsString()
-  readonly title!: string;
+  @IsTranslations({
+    fields: {
+      title: {
+        type: 'string',
+        required: false,
+        maxLength: 255,
+      },
+      description: {
+        type: 'string',
+        required: false,
+      },
+    },
+  })
+  translations!: Record<
+    string,
+    {
+      title: string;
+      description: string;
+    }
+  >;
 
-  @IsString()
-  readonly description!: string;
-
-  // @ValidateIf((_object, value) => value !== null)
   @IsOptional()
   @Type(() => Number)
   @IsInt()

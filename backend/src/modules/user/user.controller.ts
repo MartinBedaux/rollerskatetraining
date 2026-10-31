@@ -7,8 +7,6 @@ import {
   Put,
   Res,
   UseGuards,
-  UsePipes,
-  ValidationPipe,
 } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { CreateUserDto } from '#app/modules/user/dto/create-user.dto.js';
@@ -29,7 +27,6 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post('users/register')
-  @UsePipes(new ValidationPipe())
   async createUser(
     @Body('user') createUserDto: CreateUserDto,
   ): Promise<UserType> {
@@ -38,7 +35,6 @@ export class UserController {
   }
 
   @Post('users/login')
-  @UsePipes(new ValidationPipe())
   async loginUser(
     @Body('user') loginUserDto: LoginUserDto,
     @Res({ passthrough: true }) response: Response,
@@ -80,7 +76,6 @@ export class UserController {
   }
 
   @Post('users/forgot-password')
-  @UsePipes(new ValidationPipe())
   async forgotPassword(
     @Body() forgotPasswordDto: ForgotPasswordDto,
   ): Promise<ActionResponse> {
@@ -88,7 +83,6 @@ export class UserController {
   }
 
   @Post('users/reset-password')
-  @UsePipes(new ValidationPipe())
   async resetPassword(
     @Body() resetPasswordDto: ResetPasswordDto,
   ): Promise<ActionResponse> {
@@ -116,12 +110,6 @@ export class UserController {
 
   @Patch('users/preferred-locale')
   @UseGuards(AuthGuard)
-  @UsePipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-    }),
-  )
   async updateCurrentUserPreferredLocale(
     @User('id') currentUserId: number,
     @Body() updatePreferredLocaleDto: UpdatePreferredLocaleDto,

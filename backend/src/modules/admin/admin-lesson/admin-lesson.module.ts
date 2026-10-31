@@ -2,9 +2,15 @@ import { Module } from '@nestjs/common';
 import { AdminLessonService } from './admin-lesson.service.js';
 import { AdminLessonController } from './admin-lesson.controller.js';
 import { LessonModule } from '#app/modules/lesson/lesson.module.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ShopPackageEntity } from '#app/modules/shop/entities/shop-package.entity.js';
+import { ShopPackageTranslationEntity } from '#app/modules/shop/entities/shop-package-translation.entity.js';
 
 @Module({
-  imports: [LessonModule],
+  imports: [
+    TypeOrmModule.forFeature([ShopPackageEntity, ShopPackageTranslationEntity]),
+    LessonModule,
+  ],
   controllers: [AdminLessonController],
   providers: [AdminLessonService],
   exports: [],

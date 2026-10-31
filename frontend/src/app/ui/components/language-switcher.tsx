@@ -7,7 +7,7 @@ import { updatePreferredLocale } from '@/lib/actions/locale';
 import {
   SUPPORTED_LOCALES,
   type Locale,
-} from '@/types/locale';
+} from '@i18n/config';
 
 const languages = [
   { locale: 'en', label: 'English' },

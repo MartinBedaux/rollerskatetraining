@@ -25,7 +25,7 @@ export default function RegisterPage() {
   const { showToast, runWithLoading } = useFeedback();
 
   const t = useTranslations('RegisterPage');
-  const tUser = useTranslations('CommonUser');
+  const tUser = useTranslations('Common.User');
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();

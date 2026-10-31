@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LessonEntity } from './lesson.entity.js';
+import { LessonEntity } from './entities/lesson.entity.js';
 import { EntityManager, In, Repository } from 'typeorm';
 import { CreateLessonDto } from '#app/modules/lesson/dto/create-lesson.dto.js';
 import { LessonLevel } from '#app/enums/lesson-level.enum.js';
@@ -12,6 +12,8 @@ import { AdminLessonResponseDto } from './dto/admin-lesson-response.dto.js';
 import { UserEntity } from '../user/entities/user.entity.js';
 import { UpdateLessonDto } from './dto/update-lesson.dto.js';
 import { ActionResponse } from '#app/types/action-response.interface.js';
+import { LessonTranslationEntity } from './entities/lesson-translation.entity.js';
+import { DEFAULT_LOCALE } from '#app/i18n/config.js';
 
 @Injectable()
 export class LessonService {
@@ -26,8 +28,26 @@ export class LessonService {
     lessons: CreateLessonDto | CreateLessonDto[],
   ): Promise<LessonEntity | LessonEntity[]> {
     const lessonArray = Array.isArray(lessons) ? lessons : [lessons];
-    const entities = this.lessonRepository.create(lessonArray);
+
+    const entities = lessonArray.map((lesson) =>
+      this.lessonRepository.create({
+        startDateTime: lesson.startDateTime,
+        endDateTime: lesson.endDateTime,
+        locationId: lesson.locationId,
+        level: lesson.level,
+        capacity: lesson.capacity ?? null,
+        translations: Object.entries(lesson.translations).map(
+          ([locale, translation]) => ({
+            locale,
+            title: translation.title,
+            description: translation.description,
+          }),
+        ),
+      }),
+    );
+
     const savedLessons = await this.lessonRepository.save(entities);
+
     return Array.isArray(lessons) ? savedLessons : savedLessons[0];
   }
 
@@ -35,32 +55,104 @@ export class LessonService {
     id: number,
     lesson: UpdateLessonDto,
   ): Promise<ActionResponse> {
-    await this.getLessonInternal(id, this.lessonRepository);
-    await this.lessonRepository.update(id, lesson);
-    return { success: true };
+    return this.lessonRepository.manager.transaction(async (manager) => {
+      const lessonRepository = manager.getRepository(LessonEntity);
+      const translationsRepository = manager.getRepository(
+        LessonTranslationEntity,
+      );
+
+      const existingLesson = await lessonRepository.findOne({
+        where: { id },
+        relations: { translations: true },
+      });
+
+      if (!existingLesson) {
+        throw new NotFoundException({
+          code: 'LESSON_NOT_FOUND',
+          message: 'Lesson not found.',
+        });
+      }
+
+      const { translations, ...lessonFields } = lesson;
+
+      await lessonRepository.update(id, lessonFields);
+
+      for (const [locale, translation] of Object.entries(translations)) {
+        await translationsRepository.upsert(
+          {
+            lessonId: id,
+            locale,
+            title: translation.title,
+            description: translation.description,
+          },
+          ['lessonId', 'locale'],
+        );
+      }
+
+      return { success: true };
+    });
   }
 
-  async getLessons(level: LessonLevel): Promise<LessonResponseDto[]> {
-    return this.findLessons(level, false);
+  async getLessons(
+    level: LessonLevel = LessonLevel.ALL,
+    locale: string = DEFAULT_LOCALE,
+  ): Promise<LessonResponseDto[]> {
+    return this.findLessons(level, false, locale);
   }
 
-  async getPastLessons(level: LessonLevel): Promise<LessonResponseDto[]> {
-    return this.findLessons(level, true);
+  async getPastLessons(
+    level: LessonLevel = LessonLevel.ALL,
+    locale: string = DEFAULT_LOCALE,
+  ): Promise<LessonResponseDto[]> {
+    return this.findLessons(level, true, locale);
   }
 
-  async getAdminLessons(): Promise<LessonResponseDto[]> {
+  async getAdminLessons(): Promise<AdminLessonResponseDto[]> {
     const lessons = await this.getLessons(LessonLevel.ALL);
-    return this.addUsersToLessons(lessons);
+    return this.addDataToAdminLessons(lessons);
   }
 
-  async getAdminPastLessons(): Promise<LessonResponseDto[]> {
+  async getAdminLesson(id: number): Promise<AdminLessonResponseDto> {
+    const lesson = await this.getLessonInternal(id, this.lessonRepository);
+    return this.addDataToLesson(lesson);
+  }
+
+  async getAdminPastLessons(): Promise<AdminLessonResponseDto[]> {
     const lessons = await this.getPastLessons(LessonLevel.ALL);
-    return this.addUsersToLessons(lessons);
+    return this.addDataToAdminLessons(lessons);
   }
 
-  async addUsersToLessons(
+  async addDataToAdminLessons(
     lessons: LessonResponseDto[],
   ): Promise<AdminLessonResponseDto[]> {
+    const lessonIds = lessons.map((lesson) => lesson.id);
+
+    const translationsByLessonId = new Map<
+      number,
+      Record<string, { title: string; description: string }>
+    >();
+
+    if (lessonIds.length > 0) {
+      const translationsRepository =
+        this.lessonRepository.manager.getRepository(LessonTranslationEntity);
+
+      const translations = await translationsRepository.find({
+        where: { lessonId: In(lessonIds) },
+      });
+
+      for (const translation of translations) {
+        const lessonTranslations =
+          translationsByLessonId.get(translation.lessonId) ?? {};
+
+        lessonTranslations[translation.locale] = {
+          title: translation.title,
+          description: translation.description,
+        };
+
+        translationsByLessonId.set(translation.lessonId, lessonTranslations);
+      }
+    }
+
     const userIds = [
       ...new Set(
         lessons.flatMap((lesson) => [
@@ -70,28 +162,24 @@ export class LessonService {
       ),
     ];
 
-    if (userIds.length === 0) {
-      return lessons.map((lesson) => ({
-        ...lesson,
-        attendees: [],
-        waitingList: [],
-      }));
-    }
-
-    const users = await this.userRepository.find({
-      where: { id: In(userIds) },
-      select: {
-        id: true,
-        firstName: true,
-        middleName: true,
-        lastName: true,
-      },
-    });
+    const users =
+      userIds.length > 0
+        ? await this.userRepository.find({
+            where: { id: In(userIds) },
+            select: {
+              id: true,
+              firstName: true,
+              middleName: true,
+              lastName: true,
+            },
+          })
+        : [];
 
     const usersById = new Map(users.map((user) => [user.id, user]));
 
     return lessons.map((lesson) => ({
       ...lesson,
+      translations: translationsByLessonId.get(lesson.id) ?? {},
       attendees: lesson.attendeeIds
         .map((id) => usersById.get(id))
         .filter((user) => user !== undefined),
@@ -101,14 +189,23 @@ export class LessonService {
     }));
   }
 
+  async addDataToLesson(
+    lesson: LessonResponseDto,
+  ): Promise<AdminLessonResponseDto> {
+    const [adminLesson] = await this.addDataToAdminLessons([lesson]);
+
+    return adminLesson;
+  }
+
   private async findLessons(
     level: LessonLevel,
     past: boolean,
+    locale: string = DEFAULT_LOCALE,
   ): Promise<LessonResponseDto[]> {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const query = this.getLessonQuery(this.lessonRepository);
+    const query = this.getLessonQuery(this.lessonRepository, locale);
     query.where('lesson.startDateTime ' + (past ? '<' : '>=') + ' :today', {
       today,
     });
@@ -127,6 +224,10 @@ export class LessonService {
         Number(raw[index].attendeeCount),
         raw[index].attendeeIds,
         raw[index].waitingListIds,
+        raw[index].translatedTitle ?? raw[index].fallbackTitle ?? '',
+        raw[index].translatedDescription ??
+          raw[index].fallbackDescription ??
+          '',
       ),
     );
   }
@@ -144,8 +245,11 @@ export class LessonService {
     return lesson;
   }
 
-  async getLesson(id: number): Promise<LessonResponseDto> {
-    return this.getLessonInternal(id, this.lessonRepository);
+  async getLesson(
+    id: number,
+    locale: string = DEFAULT_LOCALE,
+  ): Promise<LessonResponseDto> {
+    return this.getLessonInternal(id, this.lessonRepository, false, locale);
   }
 
   /**
@@ -168,8 +272,9 @@ export class LessonService {
     id: number,
     repository: Repository<LessonEntity>,
     lock = false,
+    locale: string = DEFAULT_LOCALE,
   ): Promise<LessonResponseDto> {
-    const query = this.getLessonQuery(repository);
+    const query = this.getLessonQuery(repository, locale);
     query.where('lesson.id = :id', { id });
     if (lock) {
       query.setLock('pessimistic_write');
@@ -189,6 +294,8 @@ export class LessonService {
       Number(raw[0].attendeeCount),
       raw[0].attendeeIds,
       raw[0].waitingListIds,
+      raw[0].translatedTitle ?? raw[0].fallbackTitle ?? '',
+      raw[0].translatedDescription ?? raw[0].fallbackDescription ?? '',
     );
   }
 
@@ -200,31 +307,91 @@ export class LessonService {
     return lesson.startDateTime;
   }
 
-  private getLessonQuery(repository: Repository<LessonEntity>) {
-    return repository
-      .createQueryBuilder('lesson')
-      .leftJoinAndSelect('lesson.location', 'location')
-      .addSelect((subQuery) => {
-        return subQuery
-          .select('COUNT(attendee.id)')
-          .from(LessonAttendeesEntity, 'attendee')
-          .where('attendee.lesson_id = lesson.id')
-          .andWhere('attendee.cancel_date IS NULL');
-      }, 'attendeeCount')
-      .addSelect((subQuery) => {
-        return subQuery
-          .select('GROUP_CONCAT(attendee.user_id)')
-          .from(LessonAttendeesEntity, 'attendee')
-          .where('attendee.lesson_id = lesson.id')
-          .andWhere('attendee.cancel_date IS NULL');
-      }, 'attendeeIds')
-      .addSelect((subQuery) => {
-        return subQuery
-          .select('GROUP_CONCAT(waiting_list.user_id)')
-          .from(WaitingListEntity, 'waiting_list')
-          .where('waiting_list.lesson_id = lesson.id')
-          .andWhere('waiting_list.cancel_date IS NULL');
-      }, 'waitingListIds');
+  private getLessonQuery(
+    repository: Repository<LessonEntity>,
+    locale: string = DEFAULT_LOCALE,
+  ) {
+    return (
+      repository
+        .createQueryBuilder('lesson')
+        .leftJoinAndSelect('lesson.location', 'location')
+
+        // Translations
+        .addSelect(
+          (subQuery) =>
+            subQuery
+              .select('translation.title')
+              .from(LessonTranslationEntity, 'translation')
+              .where('translation.lesson_id = lesson.id')
+              .andWhere('translation.locale = :locale')
+              .limit(1),
+          'translatedTitle',
+        )
+        .addSelect(
+          (subQuery) =>
+            subQuery
+              .select('translation.description')
+              .from(LessonTranslationEntity, 'translation')
+              .where('translation.lesson_id = lesson.id')
+              .andWhere('translation.locale = :locale')
+              .limit(1),
+          'translatedDescription',
+        )
+
+        // Default language fallback
+        .addSelect(
+          (subQuery) =>
+            subQuery
+              .select('translation.title')
+              .from(LessonTranslationEntity, 'translation')
+              .where('translation.lesson_id = lesson.id')
+              .andWhere('translation.locale = :defaultLocale')
+              .limit(1),
+          'fallbackTitle',
+        )
+        .addSelect(
+          (subQuery) =>
+            subQuery
+              .select('translation.description')
+              .from(LessonTranslationEntity, 'translation')
+              .where('translation.lesson_id = lesson.id')
+              .andWhere('translation.locale = :defaultLocale')
+              .limit(1),
+          'fallbackDescription',
+        )
+
+        .setParameters({
+          locale,
+          defaultLocale: DEFAULT_LOCALE,
+        })
+
+        // Attendees count
+        .addSelect((subQuery) => {
+          return subQuery
+            .select('COUNT(attendee.id)')
+            .from(LessonAttendeesEntity, 'attendee')
+            .where('attendee.lesson_id = lesson.id')
+            .andWhere('attendee.cancel_date IS NULL');
+        }, 'attendeeCount')
+
+        // Attendees list
+        .addSelect((subQuery) => {
+          return subQuery
+            .select('GROUP_CONCAT(attendee.user_id)')
+            .from(LessonAttendeesEntity, 'attendee')
+            .where('attendee.lesson_id = lesson.id')
+            .andWhere('attendee.cancel_date IS NULL');
+        }, 'attendeeIds')
+
+        // Waiting list
+        .addSelect((subQuery) => {
+          return subQuery
+            .select('GROUP_CONCAT(waiting_list.user_id)')
+            .from(WaitingListEntity, 'waiting_list')
+            .where('waiting_list.lesson_id = lesson.id')
+            .andWhere('waiting_list.cancel_date IS NULL');
+        }, 'waitingListIds')
+    );
   }
 
   private mapLesson(
@@ -232,14 +399,16 @@ export class LessonService {
     attendeeCount: number,
     attendeeIds?: string,
     waitingListIds?: string,
+    title = '',
+    description = '',
   ): LessonResponseDto {
     return {
       id: lesson.id,
       startDateTime: lesson.startDateTime,
       endDateTime: lesson.endDateTime,
       level: lesson.level,
-      title: lesson.title,
-      description: lesson.description,
+      title,
+      description,
       location: {
         id: lesson.location.id,
         name: lesson.location.name,

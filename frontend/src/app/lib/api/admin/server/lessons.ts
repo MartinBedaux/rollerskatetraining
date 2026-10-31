@@ -1,4 +1,5 @@
 import 'server-only';
+
 import { apiServer } from '@/lib/api/server';
 import type { AdminLesson } from '@/types/admin/admin-lesson';
 
@@ -18,6 +19,12 @@ export async function getAdminPastLessons(): Promise<AdminLesson[]> {
   const response = await apiServer('/admin/past-lessons', {
     cache: 'no-store',
   });
+
+  return response.json();
+}
+
+export async function getAdminLesson(id: string): Promise<AdminLesson> {
+  const response = await apiServer(`/admin/lessons/${id}`);
 
   return response.json();
 }

@@ -29,13 +29,19 @@ export class LessonController {
   }
 
   @Get('lessons')
-  async getLessons(@Query('level') level: LessonLevel = LessonLevel.ALL) {
-    return this.lessonService.getLessons(level);
+  async getLessons(
+    @Query('level') level: LessonLevel | undefined,
+    @Query('locale') locale: string | undefined,
+  ) {
+    return this.lessonService.getLessons(level, locale);
   }
 
   @Get('lessons/:id')
-  async getLesson(@Param('id') id: number) {
-    return this.lessonService.getLesson(id);
+  async getLesson(
+    @Param('id') id: number,
+    @Query('locale') locale: string | undefined,
+  ) {
+    return this.lessonService.getLesson(id, locale);
   }
 
   @Put('lesson/:id')

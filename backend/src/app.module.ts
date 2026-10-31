@@ -11,6 +11,9 @@ import { LessonModule } from './modules/lesson/lesson.module.js';
 import { LocationModule } from './modules/location/location.module.js';
 import { LessonAttendeesModule } from './modules/lesson-attendees/lesson-attendees.module.js';
 import { AdminLessonModule } from './modules/admin/admin-lesson/admin-lesson.module.js';
+import { ShopModule } from './modules/shop/shop.module.js';
+import { AdminShopModule } from './modules/admin/admin-shop/admin-shop.module.js';
+import { PaymentsModule } from './modules/payments/payments.module.js';
 
 @Module({
   imports: [
@@ -22,6 +25,9 @@ import { AdminLessonModule } from './modules/admin/admin-lesson/admin-lesson.mod
     LocationModule,
     LessonAttendeesModule,
     AdminLessonModule,
+    ShopModule,
+    AdminShopModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

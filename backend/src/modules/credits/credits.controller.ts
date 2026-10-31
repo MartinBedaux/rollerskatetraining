@@ -14,8 +14,8 @@ export class CreditsController {
   constructor(private readonly creditsService: CreditsService) {}
 
   @Get('balance')
-  async getBalance(@Body('userId') userId: number): Promise<number> {
-    return this.creditsService.getBalance(userId);
+  async getBalance(@User('id') currentUserId: number): Promise<number> {
+    return this.creditsService.getBalance(currentUserId);
   }
 
   @Post('purchase')

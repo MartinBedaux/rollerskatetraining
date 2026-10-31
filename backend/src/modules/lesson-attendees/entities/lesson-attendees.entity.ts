@@ -6,7 +6,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { LessonEntity } from '#app/modules/lesson/lesson.entity.js';
+import { LessonEntity } from '#app/modules/lesson/entities/lesson.entity.js';
 import { UserEntity } from '#app/modules/user/entities/user.entity.js';
 
 @Index(['lessonId', 'userId'], { unique: true })

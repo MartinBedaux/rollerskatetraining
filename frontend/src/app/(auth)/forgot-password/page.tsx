@@ -14,7 +14,7 @@ export default function ForgotPasswordPage() {
   const { showToast, runWithLoading } = useFeedback();
 
   const t = useTranslations('ForgotPasswordPage');
-  const tUser = useTranslations('CommonUser');
+  const tUser = useTranslations('Common.User');
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();

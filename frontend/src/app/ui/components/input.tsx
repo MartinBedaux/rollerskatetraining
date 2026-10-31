@@ -4,9 +4,10 @@ type InputProps = {
   id: string;
   label: string;
   type?: InputHTMLAttributes<HTMLInputElement>['type'];
-  value: string;
+  value: string | number;
   onChange: (value: string) => void;
   required?: boolean;
+  step?: number;
 }
 
 export default function Input({
@@ -16,6 +17,7 @@ export default function Input({
   value,
   onChange,
   required = false,
+  step,
 }: InputProps) {
   return (
     <div className="relative bg-gray-300 rounded-lg p-2 my-1">
@@ -31,6 +33,7 @@ export default function Input({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         required={required}
+        step={step}
       />
     </div>
   );

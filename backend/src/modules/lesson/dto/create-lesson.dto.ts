@@ -5,10 +5,10 @@ import {
   IsOptional,
   IsInt,
   Min,
-  IsString,
 } from 'class-validator';
 import { LessonLevel } from '#app/enums/lesson-level.enum.js';
 import { Type } from 'class-transformer';
+import { IsTranslations } from '#app/common/validators/translations.validator.js';
 
 export class CreateLessonDto {
   @IsNotEmpty()
@@ -27,11 +27,26 @@ export class CreateLessonDto {
   @IsEnum(LessonLevel)
   readonly level!: LessonLevel;
 
-  @IsString()
-  readonly title!: string;
-
-  @IsString()
-  readonly description!: string;
+  @IsTranslations({
+    fields: {
+      title: {
+        type: 'string',
+        required: false,
+        maxLength: 255,
+      },
+      description: {
+        type: 'string',
+        required: false,
+      },
+    },
+  })
+  translations!: Record<
+    string,
+    {
+      title: string;
+      description: string;
+    }
+  >;
 
   @IsOptional()
   @Type(() => Number)

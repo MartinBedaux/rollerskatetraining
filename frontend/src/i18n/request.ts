@@ -1,11 +1,12 @@
-
 import { getRequestConfig } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
 import { getAuthenticatedUser } from '@/lib/auth/auth';
 import {
+  DEFAULT_LOCALE,
+  messagesByLocale,
   SUPPORTED_LOCALES,
   type Locale,
-} from '@/types/locale';
+} from './config';
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
@@ -16,7 +17,7 @@ export default getRequestConfig(async () => {
   const isSupportedLocale = (value: string): value is Locale =>
     SUPPORTED_LOCALES.some((locale) => locale === value);
 
-  let locale: Locale = 'en';
+  let locale: Locale = DEFAULT_LOCALE;
 
   const user = await getAuthenticatedUser();
 
@@ -42,10 +43,7 @@ export default getRequestConfig(async () => {
     }
   }
 
-  const messages =
-    locale === 'nl'
-      ? (await import('../messages/nl.json')).default
-      : (await import('../messages/en.json')).default;
+  const messages = (await messagesByLocale[locale]()).default;
 
   return {
     locale,

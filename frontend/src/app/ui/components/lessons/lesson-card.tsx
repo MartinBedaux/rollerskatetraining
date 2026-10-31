@@ -3,6 +3,7 @@ import type { Location } from '@/types/location';
 import { format } from 'date-fns';
 import { LessonButton } from './lesson-button';
 import { getTranslations } from 'next-intl/server';
+import Card from '../card/card';
 
 type LessonCardProps = {
   lesson: Lesson;
@@ -24,7 +25,7 @@ export async function LessonCard({
   const tLessonLevel = await getTranslations('LessonLevel');
 
   return (
-    <div className="bg-white shadow-md rounded-md p-4 mb-4 flex flex-col justify-between h-full overflow-hidden hover:shadow-lg transition-shadow duration-200 ease-in-out border-b-gray-700 border-2">
+    <Card>
       <div className="font-semibold">
         {format(new Date(lesson.startDateTime), 'dd-MM-yyyy')}
       </div>
@@ -44,7 +45,7 @@ export async function LessonCard({
       </div>
 
       <div className="mt-2">
-        {t('attendees')}: {lesson.attendeeCount} / {location?.capacity}
+        {t('attendees')}: {lesson.attendeeCount} / {capacity}
         <br />
         (this can be deleted if wanted, now added for testing purposes)
       </div>
@@ -53,6 +54,6 @@ export async function LessonCard({
         lessonId={lesson.id}
         action={action}
       />
-    </div>
+    </Card>
   );
 }

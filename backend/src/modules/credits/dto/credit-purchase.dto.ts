@@ -1,12 +1,12 @@
-import { IsNotEmpty } from "class-validator";
+import { IsNotEmpty } from 'class-validator';
 
 export class CreditPurchaseDto {
   @IsNotEmpty()
-  amount: number;
+  amount!: number;
 
   @IsNotEmpty()
-  amountInCents: number;
+  amountInCents!: number;
 
   @IsNotEmpty()
-  paymentProviderId: string;
+  paymentProviderId!: string;
 }

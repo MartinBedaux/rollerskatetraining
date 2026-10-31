@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/api/client';
 import type { User } from '@/types/user';
 import type { ActionResponse } from '@/types/action-response.interface';
-import type { Locale } from '@/types/locale';
+import type { Locale } from '@i18n/config';
 
 export async function login(email: string, password: string): Promise<ActionResponse> {
   const response = await apiClient('/users/login', {

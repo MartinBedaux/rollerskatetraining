@@ -29,7 +29,8 @@
     "typeorm": "node --conditions=development --loader ts-node/esm ./node_modules/typeorm/cli.js",
     "db:drop": "npm run typeorm -- schema:drop --dataSource=src/ormconfig.ts",
     "db:create": "npm run typeorm -- migration:generate --dataSource=src/ormconfig.ts",
-    "db:migrate": "npm run typeorm -- migration:run --dataSource=src/ormconfig.ts"
+    "db:migrate": "npm run typeorm -- migration:run --dataSource=src/ormconfig.ts",
+    "db:revert": "npm run typeorm -- migration:revert --dataSource=src/ormconfig.ts"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "^2.3.7",
@@ -42,6 +43,8 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
+    "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0",
     "dotenv": "^17.4.2",
     "handlebars": "^4.7.9",
     "jsonwebtoken": "^9.0.3",

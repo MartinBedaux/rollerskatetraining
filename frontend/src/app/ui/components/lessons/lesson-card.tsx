@@ -26,6 +26,10 @@ export async function LessonCard({
 
   return (
     <Card>
+      {lesson.title && <h4 className="font-bold mb-2">{lesson.title}</h4>}
+
+      {lesson.description && <p className="mb-2 italic">{lesson.description}</p>}
+
       <div className="font-semibold">
         {format(new Date(lesson.startDateTime), 'dd-MM-yyyy')}
       </div>
@@ -37,17 +41,11 @@ export async function LessonCard({
       </div>
 
       <div className="mt-2">
-        {tLessonLevel(lesson.level)}
+        {t('level')}: {tLessonLevel(lesson.level)}
       </div>
 
       <div className="mt-2">
-        {location?.name}
-      </div>
-
-      <div className="mt-2">
-        {t('attendees')}: {lesson.attendeeCount} / {capacity}
-        <br />
-        (this can be deleted if wanted, now added for testing purposes)
+        {t('location')}: {location?.name}
       </div>
 
       <LessonButton

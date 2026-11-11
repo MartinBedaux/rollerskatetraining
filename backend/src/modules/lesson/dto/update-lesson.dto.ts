@@ -1,15 +1,19 @@
-import { IsDateString, IsEnum, IsInt, Min, IsOptional } from 'class-validator';
+import { IsEnum, IsInt, Min, IsOptional, Matches } from 'class-validator';
 import { LessonLevel } from '#app/enums/lesson-level.enum.js';
 import { Type } from 'class-transformer';
 import { IsTranslations } from '#app/common/validators/translations.validator.js';
 
 export class UpdateLessonDto {
-  @IsDateString()
-  readonly startDateTime!: Date;
+  @Matches(/^(\d{4}-\d{2}-\d{2})$/)
+  readonly startDate!: string;
 
-  @IsDateString()
-  readonly endDateTime!: Date;
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  readonly startTime!: string;
 
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  readonly endTime!: string;
+
+  @Type(() => Number)
   @IsInt()
   @Min(1)
   readonly locationId!: number;

@@ -1,10 +1,12 @@
 import {
-  IsDateString,
   IsEnum,
   IsNotEmpty,
   IsOptional,
   IsInt,
   Min,
+  Matches,
+  IsBoolean,
+  ValidateIf,
 } from 'class-validator';
 import { LessonLevel } from '#app/enums/lesson-level.enum.js';
 import { Type } from 'class-transformer';
@@ -12,13 +14,26 @@ import { IsTranslations } from '#app/common/validators/translations.validator.js
 
 export class CreateLessonDto {
   @IsNotEmpty()
-  @IsDateString()
-  readonly startDateTime!: Date;
+  @Matches(/^(\d{4}-\d{2}-\d{2})$/)
+  readonly startDate!: string;
 
   @IsNotEmpty()
-  @IsDateString()
-  readonly endDateTime!: Date;
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  readonly startTime!: string;
 
+  @IsNotEmpty()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  readonly endTime!: string;
+
+  @IsBoolean()
+  readonly repeatWeekly!: boolean;
+
+  @ValidateIf((dto: CreateLessonDto) => dto.repeatWeekly)
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  readonly repeatUntil?: string;
+
+  @Type(() => Number)
   @IsInt()
   @Min(1)
   readonly locationId!: number;

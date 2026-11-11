@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessonEntity } from './entities/lesson.entity.js';
 import { EntityManager, In, Repository } from 'typeorm';
@@ -14,6 +18,8 @@ import { UpdateLessonDto } from './dto/update-lesson.dto.js';
 import { ActionResponse } from '#app/types/action-response.interface.js';
 import { LessonTranslationEntity } from './entities/lesson-translation.entity.js';
 import { DEFAULT_LOCALE } from '#app/i18n/config.js';
+import { ConfigService } from '@nestjs/config';
+import { expandLessonDatetimes } from './helpers/expand-lesson-dates.js';
 
 @Injectable()
 export class LessonService {
@@ -22,21 +28,36 @@ export class LessonService {
     private readonly lessonRepository: Repository<LessonEntity>,
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
+    private readonly config: ConfigService,
   ) {}
 
   async createLesson(
-    lessons: CreateLessonDto | CreateLessonDto[],
+    dto: CreateLessonDto,
   ): Promise<LessonEntity | LessonEntity[]> {
-    const lessonArray = Array.isArray(lessons) ? lessons : [lessons];
+    const timezone = this.config.getOrThrow<string>('LESSON_TIMEZONE');
+    const datetimes = expandLessonDatetimes(
+      {
+        startDate: dto.startDate,
+        startTime: dto.startTime,
+        endTime: dto.endTime,
+        repeatWeekly: dto.repeatWeekly,
+        repeatUntil: dto.repeatUntil,
+      },
+      timezone,
+    );
 
-    const entities = lessonArray.map((lesson) =>
+    if (datetimes.length === 0) {
+      throw new BadRequestException('No lesson dates provided');
+    }
+
+    const entities = datetimes.map(({ startDateTime, endDateTime }) =>
       this.lessonRepository.create({
-        startDateTime: lesson.startDateTime,
-        endDateTime: lesson.endDateTime,
-        locationId: lesson.locationId,
-        level: lesson.level,
-        capacity: lesson.capacity ?? null,
-        translations: Object.entries(lesson.translations).map(
+        startDateTime,
+        endDateTime,
+        locationId: dto.locationId,
+        level: dto.level,
+        capacity: dto.capacity ?? null,
+        translations: Object.entries(dto.translations).map(
           ([locale, translation]) => ({
             locale,
             title: translation.title,
@@ -46,9 +67,7 @@ export class LessonService {
       }),
     );
 
-    const savedLessons = await this.lessonRepository.save(entities);
-
-    return Array.isArray(lessons) ? savedLessons : savedLessons[0];
+    return this.lessonRepository.save(entities);
   }
 
   async updateLesson(
@@ -56,6 +75,19 @@ export class LessonService {
     lesson: UpdateLessonDto,
   ): Promise<ActionResponse> {
     return this.lessonRepository.manager.transaction(async (manager) => {
+      const timezone = this.config.getOrThrow<string>('LESSON_TIMEZONE');
+      const datetimes = expandLessonDatetimes(
+        {
+          startDate: lesson.startDate,
+          startTime: lesson.startTime,
+          endTime: lesson.endTime,
+          repeatWeekly: false,
+          repeatUntil: undefined,
+        },
+        timezone,
+      );
+
+      const { startDateTime, endDateTime } = datetimes[0];
       const lessonRepository = manager.getRepository(LessonEntity);
       const translationsRepository = manager.getRepository(
         LessonTranslationEntity,
@@ -73,9 +105,15 @@ export class LessonService {
         });
       }
 
-      const { translations, ...lessonFields } = lesson;
+      const { translations, locationId, level, capacity } = lesson;
 
-      await lessonRepository.update(id, lessonFields);
+      await lessonRepository.update(id, {
+        startDateTime,
+        endDateTime,
+        locationId,
+        level,
+        capacity,
+      });
 
       for (const [locale, translation] of Object.entries(translations)) {
         await translationsRepository.upsert(
@@ -171,6 +209,8 @@ export class LessonService {
               firstName: true,
               middleName: true,
               lastName: true,
+              hasOwnSkates: true,
+              shoeSize: true,
             },
           })
         : [];

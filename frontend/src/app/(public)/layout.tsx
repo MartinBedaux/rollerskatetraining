@@ -1,5 +1,15 @@
 import Link from "next/link";
 import { getTranslations } from 'next-intl/server';
+import Header from "@/ui/components/header/header";
+import BottomNavigation from '@/ui/components/navigation/bottom-navigation';
+
+import {
+  Home,
+  Mail,
+  LogIn,
+  UserPlus,
+} from 'lucide-react';
+import PageContent from "@/ui/components/page-content/page-content";
 
 export default async function PublicLayout({
   children,
@@ -7,22 +17,38 @@ export default async function PublicLayout({
   children: React.ReactNode;
 }) {
   const t = await getTranslations('PublicNavigation');
+  const tApp = await getTranslations('App');
+
+  const navigationItems = [
+    {
+      href: '/',
+      label: t('home'),
+      icon: Home,
+    },
+    {
+      href: '/contact',
+      label: t('contact'),
+      icon: Mail,
+    },
+    {
+      href: '/login',
+      label: t('login'),
+      icon: LogIn,
+    },
+    {
+      href: '/register',
+      label: t('register'),
+      icon: UserPlus,
+    },
+  ];
+
   return (
     <>
-      <header>
-        <nav className="flex gap-4">
-          <Link href="/">{t('home')}</Link>
-          <Link href="/contact">{t('contact')}</Link>
-          <Link href="/login">{t('login')}</Link>
-          <Link href="/register">{t('register')}</Link>
-        </nav>
-      </header>
-
-      {children}
-
-      <footer>
-        
-      </footer>
+      <Header title={tApp('title')} />
+      <PageContent>
+        {children}
+      </PageContent>
+      <BottomNavigation items={navigationItems} />
     </>
   );
 }

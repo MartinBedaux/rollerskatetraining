@@ -19,7 +19,6 @@ import { MailerService } from '@nestjs-modules/mailer';
 import { ResetPasswordTokenEntity } from './entities/reset-password-token.entity.js';
 import { createHash, randomBytes } from 'crypto';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
-// import { hash } from 'bcrypt';
 import { EmailVerificationEntity } from './entities/email-verification.entity.js';
 import { ActionResponse } from '#app/types/action-response.interface.js';
 import { VerifyEmailResult } from './enums/verify-email-result.enum.js';
@@ -62,7 +61,10 @@ export class UserService {
       const creditBalanceRepository =
         manager.getRepository(CreditBalanceEntity);
 
-      const newUser = userRepository.create(createUserDto);
+      const newUser = userRepository.create({
+        ...createUserDto,
+        shoeSize: createUserDto.hasOwnSkates ? null : createUserDto.shoeSize,
+      });
 
       const savedUser = await userRepository.save(newUser);
 
@@ -371,6 +373,8 @@ export class UserService {
       nickName: user.nickName,
       phoneNumber: user.phoneNumber,
       birthDate: user.birthDate,
+      hasOwnSkates: user.hasOwnSkates,
+      shoeSize: user.shoeSize,
       role: user.role,
       emailVerified: user.emailVerified,
       preferredLocale: user.preferredLocale,

@@ -3,6 +3,18 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from '@/lib/auth/auth';
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
+import Header from "@/ui/components/header/header";
+import BottomNavigation from '@/ui/components/navigation/bottom-navigation';
+
+import {
+  LayoutDashboard,
+  BookOpen,
+  GraduationCap,
+  ShoppingBag,
+  User,
+  LogOut,
+} from 'lucide-react';
+import PageContent from "@/ui/components/page-content/page-content";
 
 interface MainDashboardLayoutProps {
   children: ReactNode
@@ -13,25 +25,52 @@ export default async function MainDashboardLayout({
 }: MainDashboardLayoutProps) {
   const user = await getAuthenticatedUser();
   const t = await getTranslations('Navigation');
+  const tApp = await getTranslations('App');
+
+  const navigationItems = [
+    {
+      href: '/dashboard',
+      label: t('dashboard'),
+      icon: LayoutDashboard,
+    },
+    {
+      href: '/lessons',
+      label: t('lessons'),
+      icon: BookOpen,
+    },
+    {
+      href: '/tutorials',
+      label: t('tutorials'),
+      icon: GraduationCap,
+    },
+    {
+      href: '/shop',
+      label: t('shop'),
+      icon: ShoppingBag,
+    },
+    {
+      href: '/profile',
+      label: t('profile'),
+      icon: User,
+    },
+    // {
+    //   href: '/logout',
+    //   label: t('logout'),
+    //   icon: LogOut,
+    // },
+  ];
 
   if (!user) {
     redirect('/login');
   }
 
   return (
-    <div>
-      <aside>
-        <nav className="flex gap-4 bg-gray-100 p-1 flex-wrap underline">
-          <Link href="/dashboard">{t('dashboard')}</Link>
-          <Link href="/lessons">{t('lessons')}</Link>
-          <Link href="/tutorials">{t('tutorials')}</Link>
-          <Link href="/shop">{t('shop')}</Link>
-          <Link href="/profile">{t('profile')}</Link>
-          <Link href="/logout">{t('logout')}</Link>
-        </nav>
-      </aside>
-
-      <main>{children}</main>
-    </div>
+    <>
+      <Header title={tApp('title')} />
+      <PageContent>
+        {children}
+      </PageContent>
+      <BottomNavigation items={navigationItems} />
+    </>
   );
 }

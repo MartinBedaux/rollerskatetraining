@@ -1,4 +1,7 @@
 {
+  "App": {
+    "title": "RollerSkateTraining"
+  },
   "Common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -13,7 +16,13 @@
       "passwordConfirmation": "Password Confirmation",
       "passwordsDoNotMatch": "Passwords do not match",
       "phoneNumber": "Phone number",
-      "birthDate": "Birth date"
+      "birthDate": "Birth date",
+      "hasOwnSkates": "Do you have your own skates?",
+      "confirmHasOwnSkates": "Please confirm that you have your own skates (or not).",
+      "shoeSize": "Shoe size",
+      "selectShoeSize": "Select your shoe size",
+      "yes": "Yes",
+      "no": "No"
     },
     "Form": {
       "title": "Title",
@@ -21,7 +30,9 @@
       "save": "Save",
       "saving": "Saving...",
       "error": "Error",
-      "optional": "(optional)"
+      "optional": "(optional)",
+      "selectAnOption": "Select an option",
+      "missingRequiredFields": "Please fill in all required fields."
     }
   },
   "Navigation": {
@@ -37,6 +48,12 @@
     "contact": "Contact",
     "login": "Log in",
     "register": "Register"
+  },
+  "BackButton": {
+    "label": "Back",
+    "unsavedChangesTitle": "Unsaved changes",
+    "unsavedChangesMessage": "You have unsaved changes. Are you sure you want to leave?",
+    "actionLabel": "Leave page"
   },
   "LanguageSwitcher": {
     "label": "Language",
@@ -205,11 +222,26 @@
       "error": "Something went wrong while simulating the payment."
     }
   },
+  "ProfilePage": {
+    "title": "Profile",
+    "personalDetails": "Personal details",
+    "editProfile": "Edit profile",
+    "logout": "Logout",
+    "EditProfilePage": {
+      "title": "Edit profile",
+      "profileUpdated": "Your profile has been updated.",
+      "updateFailed": "Failed to update your profile."
+    }
+  },
   "Admin" : {
+    "App": {
+      "title": "RollerSkateTraining Admin"
+    },
     "Navigation": {
       "admin": "Admin",
       "users": "Users",
       "lessons": "Lessons",
+      "locations": "Locations",
       "tutorials": "Tutorials",
       "shop": "Shop",
       "profile": "Profile",
@@ -220,6 +252,9 @@
     },
     "Card": {
       "edit": "Edit",
+      "cancel": "Cancel",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
       "delete": "Delete"
     },
     "Lessons": {
@@ -228,6 +263,10 @@
         "add": "Add lesson(s)",
         "edit": "Edit lesson(s)",
         "past": "Past lesson(s)"
+      },
+      "UserList": {
+        "name": "Name",
+        "needsSkates": "Needs skates"
       },
       "AdminLessonsPage": {
         "title": "Lessons admin"
@@ -254,9 +293,9 @@
         "selectedDates": "Selected dates",
         "removeDate": "Remove",
         "date": "Date",
-        "noDatesSelected": "No dates selected",
         "repeatWeekly": "Repeat weekly",
         "repeatUntil": "Repeat until",
+        "lessonsWillBeCreated": "Lessons will be created for the following dates",
         "generateDates": "Generate dates",
         "noStartDate": "Please select a start date.",
         "noRepeatUntil": "Please select a date to repeat until.",
@@ -266,6 +305,37 @@
         "errorSave": "Could not save the lessons.",
         "missingRequiredFields": "Please fill in all required fields.",
         "capacityMustBePositive": "Capacity must be a positive whole number."
+      }
+    },
+    "Locations": {
+      "Navigation": {
+        "locations": "Locations",
+        "add": "Add location"
+      },
+      "Location": {
+        "name": "Name",
+        "street": "Street",
+        "number": "Number",
+        "postalCode": "Postal code",
+        "city": "City",
+        "capacity": "Capacity"
+      },
+      "AdminLocationsPage": {
+        "title": "Locations admin"
+      },
+      "AdminLocationsAddPage": {
+        "title": "Add location"
+      },
+      "AdminLocationsEditPage": {
+        "title": "Edit location"
+      },
+      "LocationForm": {
+        "addLocation": "Add location",
+        "editLocation": "Edit location",
+        "capacityMustBePositive": "Capacity must be a positive whole number.",
+        "successCreate": "Location created successfully.",
+        "successUpdate": "Location updated successfully.",
+        "errorSave": "Could not save the location."
       }
     },
     "Shop": {

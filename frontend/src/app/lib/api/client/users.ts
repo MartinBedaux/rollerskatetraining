@@ -28,30 +28,23 @@ export async function savePreferredLocale(locale: Locale): Promise<ActionRespons
   return response.json();
 }
 
-export async function register(
-  email: string,
-  password: string,
-  firstName: string,
-  lastName: string,
-  middleName: string,
-  nickName: string,
-  phoneNumber: string,
-  birthDate: string,
-): Promise<ActionResponse> {
+export interface RegisterUserInput {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  middleName?: string;
+  nickName?: string;
+  phoneNumber?: string;
+  birthDate?: string;
+  hasOwnSkates: boolean;
+  shoeSize?: number;
+}
+
+export async function register(input: RegisterUserInput): Promise<ActionResponse> {
   const response = await apiClient('/users/register', {
     method: 'POST',
-    body: JSON.stringify({
-      user: {
-        email,
-        password,
-        firstName,
-        lastName,
-        ...(middleName && { middleName }),
-        ...(nickName && { nickName }),
-        ...(phoneNumber && { phoneNumber }),
-        ...(birthDate && { birthDate }),
-      },
-    }),
+    body: JSON.stringify(input),
   });
 
   return response.json();
@@ -108,6 +101,27 @@ export async function getCurrentUser(): Promise<User> {
 export async function logout(): Promise<ActionResponse> {
   const response = await apiClient('/users/logout', {
     method: 'POST',
+  });
+
+  return response.json();
+}
+
+export interface UpdateUserInput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  middleName?: string;
+  nickName?: string;
+  phoneNumber?: string;
+  birthDate?: string;
+  hasOwnSkates: boolean;
+  shoeSize?: number;
+}
+
+export async function updateUser(input: UpdateUserInput): Promise<ActionResponse> {
+  const response = await apiClient('/users', {
+    method: 'PUT',
+    body: JSON.stringify(input),
   });
 
   return response.json();

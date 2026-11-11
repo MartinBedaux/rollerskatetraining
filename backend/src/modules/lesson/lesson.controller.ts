@@ -22,10 +22,8 @@ export class LessonController {
   constructor(private readonly lessonService: LessonService) {}
 
   @Post('lesson')
-  async createLesson(
-    @Body('lessons') lessons: CreateLessonDto | CreateLessonDto[],
-  ) {
-    return this.lessonService.createLesson(lessons);
+  async createLesson(@Body() dto: CreateLessonDto) {
+    return this.lessonService.createLesson(dto);
   }
 
   @Get('lessons')
@@ -38,7 +36,7 @@ export class LessonController {
 
   @Get('lessons/:id')
   async getLesson(
-    @Param('id') id: number,
+    @Param('id', ParseIntPipe) id: number,
     @Query('locale') locale: string | undefined,
   ) {
     return this.lessonService.getLesson(id, locale);
@@ -47,8 +45,8 @@ export class LessonController {
   @Put('lesson/:id')
   async updateLesson(
     @Param('id', ParseIntPipe) id: number,
-    @Body('lesson') lesson: UpdateLessonDto,
+    @Body() dto: UpdateLessonDto,
   ): Promise<ActionResponse> {
-    return this.lessonService.updateLesson(id, lesson);
+    return this.lessonService.updateLesson(id, dto);
   }
 }

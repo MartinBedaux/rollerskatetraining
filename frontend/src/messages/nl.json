@@ -1,4 +1,7 @@
 {
+  "App": {
+    "title": "RollerSkateTraining"
+  },
   "Common": {
     "save": "Opslaan",
     "cancel": "Annuleren",
@@ -13,7 +16,13 @@
       "passwordConfirmation": "Wachtwoord bevestigen",
       "passwordsDoNotMatch": "Wachtwoorden komen niet overeen",
       "phoneNumber": "Telefoonnummer",
-      "birthDate": "Geboortedatum"
+      "birthDate": "Geboortedatum",
+      "hasOwnSkates": "Heb je eigen skates?",
+      "confirmHasOwnSkates": "Bevestig dat je eigen skates hebt (of niet).",
+      "shoeSize": "Schoenmaat",
+      "selectShoeSize": "Selecteer je schoenmaat",
+      "yes": "Ja",
+      "no": "Nee"
     },
     "Form": {
       "title": "Titel",
@@ -21,7 +30,9 @@
       "save": "Opslaan",
       "saving": "Opslaan...",
       "error": "Fout",
-      "optional": "(optioneel)"
+      "optional": "(optioneel)",
+      "selectAnOption": "Selecteer een optie",
+      "missingRequiredFields": "Vul alle verplichte velden in."
     }
   },
   "Navigation": {
@@ -37,6 +48,12 @@
     "contact": "Contact",
     "login": "Inloggen",
     "register": "Registreren"
+  },
+  "BackButton": {
+    "label": "Terug",
+    "unsavedChangesTitle": "Niet opgeslagen wijzigingen",
+    "unsavedChangesMessage": "Je hebt niet opgeslagen wijzigingen. Weet je zeker dat je deze pagina wilt verlaten?",
+    "actionLabel": "Pagina verlaten"
   },
   "LanguageSwitcher": {
     "label": "Taal",
@@ -205,11 +222,26 @@
       "error": "Er is iets misgegaan bij het simuleren van de betaling."
     }
   },
+  "ProfilePage": {
+    "title": "Profiel",
+    "personalDetails": "Persoonlijke gegevens",
+    "editProfile": "Bewerk profiel",
+    "logout": "Uitloggen",
+    "EditProfilePage": {
+      "title": "Profiel bewerken",
+      "profileUpdated": "Je profiel is bijgewerkt.",
+      "updateFailed": "Het bijwerken van je profiel is mislukt."
+    }
+  },
   "Admin": {
+    "App": {
+      "title": "RollerSkateTraining Beheer"
+    },
     "Navigation": {
       "admin": "Beheer",
       "users": "Gebruikers",
       "lessons": "Lessen",
+      "locations": "Locaties",
       "tutorials": "Tutorials",
       "shop": "Winkel",
       "profile": "Profiel",
@@ -220,6 +252,9 @@
     },
     "Card": {
       "edit": "Bewerken",
+      "cancel": "Annuleren",
+      "activate": "Activeren",
+      "deactivate": "Deactiveren",
       "delete": "Verwijderen"
     },
     "Lessons": {
@@ -228,6 +263,10 @@
         "add": "Les(sen) toevoegen",
         "edit": "Les(sen) bewerken",
         "past": "Afgelopen lessen"
+      },
+      "UserList": {
+        "name": "Naam",
+        "needsSkates": "Skates nodig"
       },
       "AdminLessonsPage": {
         "title": "Lessen beheren"
@@ -254,9 +293,9 @@
         "selectedDates": "Geselecteerde datums",
         "removeDate": "Verwijderen",
         "date": "Datum",
-        "noDatesSelected": "Geen datums geselecteerd",
         "repeatWeekly": "Wekelijks herhalen",
         "repeatUntil": "Herhalen tot",
+        "lessonsWillBeCreated": "Lessen worden aangemaakt voor de volgende data",
         "generateDates": "Datums genereren",
         "noStartDate": "Selecteer een begindatum.",
         "noRepeatUntil": "Selecteer een datum tot wanneer de lessen herhaald moeten worden.",
@@ -264,8 +303,38 @@
         "successCreate": "De lessen zijn succesvol aangemaakt.",
         "successUpdate": "De les is succesvol bijgewerkt.",
         "errorSave": "De lessen konden niet worden opgeslagen.",
-        "missingRequiredFields": "Vul alle verplichte velden in.",
         "capacityMustBePositive": "De capaciteit moet een positief geheel getal zijn."
+      }
+    },
+    "Locations": {
+      "Navigation": {
+        "locations": "Locaties",
+        "add": "Locatie toevoegen"
+      },
+      "Location": {
+        "name": "Naam",
+        "street": "Straat",
+        "number": "Huisnummer",
+        "postalCode": "Postcode",
+        "city": "Plaats",
+        "capacity": "Capaciteit"
+      },
+      "AdminLocationsPage": {
+        "title": "Locaties beheren"
+      },
+      "AdminLocationsAddPage": {
+        "title": "Locatie toevoegen"
+      },
+      "AdminLocationsEditPage": {
+        "title": "Locatie bewerken"
+      },
+      "LocationForm": {
+        "capacityMustBePositive": "De capaciteit moet een positief geheel getal zijn.",
+        "addLocation": "Locatie toevoegen",
+        "editLocation": "Locatie bewerken",
+        "successCreate": "De locatie is succesvol aangemaakt.",
+        "successUpdate": "De locatie is succesvol bijgewerkt.",
+        "errorSave": "De locatie kon niet worden opgeslagen."
       }
     },
     "Shop": {

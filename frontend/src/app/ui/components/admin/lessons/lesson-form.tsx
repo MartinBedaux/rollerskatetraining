@@ -1,21 +1,27 @@
 'use client';
 
-import { useState, type SubmitEvent } from 'react';
+import { useMemo, useState, type SubmitEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import Input from '@/ui/components/input';
 import Fieldset from '@/ui/components/fieldset';
 import Button from '@/ui/components/button';
 import { useFeedback } from '@/ui/components/feedback/use-feedback';
-import { createAdminLesson, updateAdminLesson } from '@/lib/api/admin/client/lessons';
-import { buildLessonDateTimes } from '@/lib/lessons/lesson-datetime';
+import { 
+  type AdminLessonInput,
+  createAdminLesson,
+  type CreateAdminLessonInput,
+  updateAdminLesson,
+  type UpdateAdminLessonInput
+} from '@/lib/api/admin/client/lessons';
+import { expandLessonDates } from '@/lib/lessons/expand-lesson-dates';
 import {
-  DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
   type Locale,
 } from '@i18n/config';
 import { Location } from '@/types/location';
 import { LessonLevel, type LessonTranslation } from '@/types/lesson';
 import type { AdminLesson } from '@/types/admin/admin-lesson';
+import { useUnsavedChanges } from '@/ui/components/feedback/use-unsaved-changes';
 
 type LessonFormProps = {
   locations: Location[];
@@ -30,27 +36,51 @@ type LessonFormProps = {
     }
 );
 
+function buildInitialTranslations(
+  lesson?: AdminLesson,
+): Record<Locale, LessonTranslation> {
+  return Object.fromEntries(
+    SUPPORTED_LOCALES.map((locale) => [
+      locale,
+      {
+        title: lesson?.translations?.[locale]?.title ?? '',
+        description: lesson?.translations?.[locale]?.description ?? '',
+      },
+    ]),
+  ) as Record<Locale, LessonTranslation>;
+}
+
+function buildInitialValues(lesson?: AdminLesson) {
+  return {
+    startDate: lesson?.startDateTime.slice(0, 10) ?? '',
+    repeatWeekly: false,
+    repeatUntil: '',
+    startTime: lesson?.startDateTime.slice(11, 16) ?? '',
+    endTime: lesson?.endDateTime.slice(11, 16) ?? '',
+    level: lesson?.level ?? LessonLevel.BEGINNER,
+    locationId: String(lesson?.location.id ?? ''),
+    translations: buildInitialTranslations(lesson),
+    capacity: lesson?.capacity != null
+      ? String(lesson.capacity)
+      : '',
+  };
+}
+
 export default function LessonForm({ locations, mode, lesson }: LessonFormProps) {
-  const [dates, setDates] = useState<string[]>( lesson ? [lesson.startDateTime.slice(0, 10)] : [], );
-  const [dateToAdd, setDateToAdd] = useState('');
-  const [repeatWeekly, setRepeatWeekly] = useState(false);
-  const [repeatUntil, setRepeatUntil] = useState('');
-  const [startTime, setStartTime] = useState(lesson?.startDateTime.slice(11, 16) ?? '',);
-  const [endTime, setEndTime] = useState(lesson?.endDateTime.slice(11, 16) ?? '',);
-  const [level, setLevel] = useState<LessonLevel>( lesson?.level ?? LessonLevel.BEGINNER, );
-  const [locationId, setLocationId] = useState( String(lesson?.location.id ?? ''), );
-  const [translations, setTranslations] = useState<Record<Locale, LessonTranslation>>(
-    () => Object.fromEntries(
-      SUPPORTED_LOCALES.map((locale) => [
-        locale,
-        {
-          title: lesson?.translations?.[locale]?.title ?? '',
-          description: lesson?.translations?.[locale]?.description ?? '',
-        },
-      ]),
-    ) as Record<Locale, LessonTranslation>,
+  const [initialValues, setInitialValues] = useState(
+    () => buildInitialValues(lesson),
   );
-  const [capacity, setCapacity] = useState(lesson?.capacity != null ? String(lesson.capacity) : '');
+
+  const [startDate, setStartDate] = useState(initialValues.startDate);
+  const [repeatWeekly, setRepeatWeekly] = useState(initialValues.repeatWeekly);
+  const [repeatUntil, setRepeatUntil] = useState(initialValues.repeatUntil);
+  const [startTime, setStartTime] = useState(initialValues.startTime);
+  const [endTime, setEndTime] = useState(initialValues.endTime);
+  const [level, setLevel] = useState<LessonLevel>(initialValues.level);
+  const [locationId, setLocationId] = useState(initialValues.locationId);
+  const [translations, setTranslations] = useState(initialValues.translations);
+  const [capacity, setCapacity] = useState(initialValues.capacity);
+  
   const [loading, setLoading] = useState(false);
 
   const { showToast, showDialog, runWithLoading } = useFeedback();
@@ -59,73 +89,28 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
   const tForm = useTranslations('Common.Form');
   const tLevel = useTranslations('LessonLevel');
 
-  function handleAddDate() {
-    if (!dateToAdd) {
-      return;
-    }
+  const currentValues = {
+    startDate,
+    repeatWeekly,
+    repeatUntil,
+    startTime,
+    endTime,
+    level,
+    locationId,
+    translations,
+    capacity,
+  };
 
-    if (dates.includes(dateToAdd)) {
-      return;
-    }
+  const hasChanges =
+    JSON.stringify(currentValues) !== JSON.stringify(initialValues);
 
-    setDates((currentDates) =>
-      [...currentDates, dateToAdd].sort(),
-    );
+  useUnsavedChanges(hasChanges);
 
-    setDateToAdd('');
-  }
-
-  function handleRemoveDate(date: string) {
-    setDates((currentDates) =>
-      currentDates.filter((currentDate) => currentDate !== date),
-    );
-  }
-
-  function handleGenerateDates() {
-    const startDate = dates[0] ?? dateToAdd;
-
-    if (!startDate) {
-      showToast({ type: 'error', message: t('noStartDate') });
-      return;
-    }
-
-    if (!repeatUntil) {
-      showToast({ type: 'error', message: t('noRepeatUntil') });
-      return;
-    }
-
-    if (repeatUntil < startDate) {
-      showToast({ type: 'error', message: t('repeatUntilBeforeStartDate') });
-      return;
-    }
-
-    const firstDate = new Date(`${startDate}T12:00:00`);
-    const lastDate = new Date(`${repeatUntil}T12:00:00`);
-
-    if (lastDate < firstDate) {
-      return;
-    }
-
-    const generatedDates: string[] = [];
-
-    const currentDate = new Date(firstDate);
-
-    while (currentDate <= lastDate) {
-      generatedDates.push(
-        [
-          currentDate.getFullYear(),
-          String(currentDate.getMonth() + 1).padStart(2, '0'),
-          String(currentDate.getDate()).padStart(2, '0'),
-        ].join('-'),
-      );
-
-      currentDate.setDate(currentDate.getDate() + 7);
-    }
-
-    setDates((currentDates) =>
-      [...new Set([...currentDates, ...generatedDates])].sort(),
-    );
-  }
+  // Preview only — the backend expands authoritatively.
+  const previewDates = useMemo(
+    () => expandLessonDates({ startDate, repeatWeekly, repeatUntil }),
+    [startDate, repeatWeekly, repeatUntil],
+  );
 
   function handleTranslationChange(
     locale: Locale,
@@ -141,28 +126,50 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
     }));
   }
 
-  function buildLesson(date: string) {
+  function buildLessonInput(): AdminLessonInput {
     return {
-      ...buildLessonDateTimes(date, startTime, endTime),
-        locationId: Number(locationId),
-        level,
-        translations,
-        capacity: capacity.trim() === '' ? null : Number(capacity),
+      startDate,
+      startTime,
+      endTime,
+      locationId: Number(locationId),
+      level,
+      translations,
+      capacity: capacity.trim() === '' ? null : Number(capacity),
     };
+  }
+
+  function buildCreateLessonInput(): CreateAdminLessonInput {
+    return {
+      ...buildLessonInput(),
+      repeatWeekly,
+      repeatUntil: repeatWeekly ? repeatUntil : undefined,
+    };
+  }
+
+  function buildUpdateLessonInput(): UpdateAdminLessonInput {
+    return buildLessonInput();
   }
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
 
-    if (dates.length === 0) {
-      showToast({ type: 'error', message: t('noStartDate') });
+    if (!startDate || !startTime || !endTime || !locationId) {
+      showToast({ type: 'error', message: tForm('missingRequiredFields') });
       return;
     }
 
-    if (!startTime || !endTime || !locationId) {
-      showToast({ type: 'error', message: t('missingRequiredFields') });
-      return;
+    if (mode === 'create') {
+      if (repeatWeekly && !repeatUntil) {
+        showToast({ type: 'error', message: t('noRepeatUntil') });
+        return;
+      }
+
+      if (repeatWeekly && repeatUntil && repeatUntil < startDate) {
+        showToast({ type: 'error', message: t('repeatUntilBeforeStartDate') });
+        return;
+      }
     }
+    
 
     if (capacity.trim() !== '' && (
       !Number.isInteger(Number(capacity)) ||
@@ -176,26 +183,49 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
 
     try {
       if (mode === 'create') {
-        const lessons = dates.map((date) => (buildLesson(date)));
-
-        await runWithLoading(() => createAdminLesson(lessons));
-
+        await runWithLoading(() => 
+          createAdminLesson(buildCreateLessonInput())
+        );
+        
         showToast({ type: 'success', message: t('successCreate') });
-      } else {
-        const updateLesson = buildLesson(dates[0]);
 
-        await runWithLoading(() => updateAdminLesson(lesson.id, updateLesson));
+        setStartDate('');
+        setRepeatWeekly(false);
+        setRepeatUntil('');
+        setStartTime('');
+        setEndTime('');
+        setLocationId('');
+        setLevel(LessonLevel.BEGINNER);
+        setTranslations(buildInitialTranslations());
+        setCapacity('');
+
+        setInitialValues(buildInitialValues());
+      } else {
+        await runWithLoading(() => 
+          updateAdminLesson(
+            lesson.id,
+            buildUpdateLessonInput()
+          )
+        );
 
         showToast({ type: 'success', message: t('successUpdate') });
+
+        setInitialValues(currentValues);
       }
     } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : t('errorSave');
-        showDialog({ type: 'error', title: tForm('error'), message: errorMessage });
-
+      const errorMessage = 
+        error instanceof Error
+          ? error.message 
+          : t('errorSave');
+        
+      showDialog({
+        type: 'error',
+        title: tForm('error'),
+        message: errorMessage 
+      });
     } finally {
       setLoading(false);
     }
-
   }
 
   return (
@@ -203,178 +233,145 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
       <h1>{mode === 'create' ? t('addLessons') : t('editLesson')}</h1>
       
       <form onSubmit={handleSubmit}>
-        {mode === 'create' ? (
-          <>
-            <fieldset>
-              <legend>{t('selectedDates')}</legend>
-
-              <Input
-                id="dateToAdd"
-                label={t('date')}
-                type="date"
-                value={dateToAdd}
-                onChange={setDateToAdd}
-              />
-
-              <Button
-                label={t('addDate')}
-                type="button"
-                onClick={handleAddDate}
-                disabled={
-                  (!dates.length && !dateToAdd)
-                  || !repeatUntil
-                  || repeatUntil < (dates[0] ?? dateToAdd)
-                }
-              />
-
-              {dates.length === 0 ? (
-                <p>{t('noDatesSelected')}</p>
-              ) : (
-                <ul>
-                  {dates.map((date) => (
-                    <li key={date}
-                      className="flex items-center justify-between bg-gray-300 border-gray-900 border rounded-md p-1 my-1">
-                      <span>{date}</span>
-
-                      <Button
-                        label={t('removeDate')}
-                        type="button"
-                        onClick={() => handleRemoveDate(date)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </fieldset>
-            <label>
-              <input
-                type="checkbox"
-                checked={repeatWeekly}
-                onChange={(event) => setRepeatWeekly(event.target.checked)}
-              />
-              {t('repeatWeekly')}
-            </label>
-
-            {repeatWeekly && (
+        
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-6">
+          
+          <div>
+            <Input
+              id="startDate"
+              label={t('date')}
+              type="date"
+              value={startDate}
+              onChange={setStartDate}
+              required
+            />
+            
+            {mode === 'create' && (
               <>
-                <Input
-                  id="repeatUntil"
-                  label={t('repeatUntil')}
-                  type="date"
-                  value={repeatUntil}
-                  onChange={setRepeatUntil}
-                />
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={repeatWeekly}
+                    onChange={(event) => setRepeatWeekly(event.target.checked)}
+                  />
+                  {t('repeatWeekly')}
+                </label>
 
-                <Button
-                  label={t('generateDates')}
-                  type="button"
-                  onClick={handleGenerateDates}
-                  disabled={
-                    dates.length === 0 ||
-                    !repeatUntil ||
-                    repeatUntil < dates[0]
-                  }
-                />
+                {repeatWeekly && (
+                  <>
+                    <Input
+                      id="repeatUntil"
+                      label={t('repeatUntil')}
+                      type="date"
+                      value={repeatUntil}
+                      onChange={setRepeatUntil}
+                      required
+                    />
+                  </>
+                )}
               </>
             )}
-          </>
-        ) : (
-          <Input
-            id="date"
-            label={t('date')}
-            type="date"
-            value={dates[0] ?? ''}
-            onChange={(date) => setDates(date ? [date] : [])}
-            required
+
+            <Input
+              id="startTime"
+              label={t('startTime')}
+              type="time"
+              value={startTime}
+              onChange={setStartTime}
+              required
+            />
+
+            <Input
+              id="endTime"
+              label={t('endTime')}
+              type="time"
+              value={endTime}
+              onChange={setEndTime}
+              required
+            />
+          </div>
+
+          <div>
+            <Fieldset
+              id="level"
+              label={t('level')}
+              type="radio"
+              options={[
+                { label: tLevel(LessonLevel.BEGINNER), value: LessonLevel.BEGINNER },
+                { label: tLevel(LessonLevel.INTERMEDIATE), value: LessonLevel.INTERMEDIATE },
+                { label: tLevel(LessonLevel.ADVANCED), value: LessonLevel.ADVANCED },
+              ]}
+              value={level}
+              onChange={setLevel}
+              required
+            />
+
+            <Fieldset
+              id="location"
+              label={t('location')}
+              type="radio"
+              options={locations.map((location) => (
+                { label: location.name, value: String(location.id) }
+              ))}
+              value={locationId}
+              onChange={setLocationId}
+              required
+            />
+
+            <Input
+              id="capacity"
+              label={`${t('capacity')} ${t('capacityOptionalDescription')}`}
+              type="number"
+              value={capacity}
+              onChange={setCapacity}
+            />
+          </div>
+
+          <div>
+            {SUPPORTED_LOCALES.map((locale) => (
+              <fieldset key={locale} className="my-4">
+                <legend className="font-semibold">
+                  {locale.toUpperCase()}
+                </legend>
+
+                <Input
+                  id={`title-${locale}`}
+                  label={tForm('title')}
+                  type="text"
+                  value={translations[locale].title}
+                  onChange={(value) =>
+                    handleTranslationChange(locale, 'title', value)
+                  }
+                />
+
+                <Input
+                  id={`description-${locale}`}
+                  label={tForm('description')}
+                  type="text"
+                  value={translations[locale].description}
+                  onChange={(value) =>
+                    handleTranslationChange(locale, 'description', value)
+                  }
+                />
+              </fieldset>
+            ))}    
+          </div>
+        </div>
+
+        {mode === 'create' && startDate && (
+          <p>
+            {t('lessonsWillBeCreated', { count: previewDates.length })}
+            : {previewDates.join(', ')}
+          </p>
+        )}
+        
+        <div className="flex flex-row justify-end">
+          <Button
+            label={loading ? tForm('saving') : tForm('save')}
+            type="submit"
+            disabled={loading}
           />
-        )}        
-
-        <Input
-          id="startTime"
-          label={t('startTime')}
-          type="time"
-          value={startTime}
-          onChange={setStartTime}
-          required
-        />
-
-        <Input
-          id="endTime"
-          label={t('endTime')}
-          type="time"
-          value={endTime}
-          onChange={setEndTime}
-          required
-        />
-
-        <Fieldset
-          id="level"
-          label={t('level')}
-          type="radio"
-          options={[
-            { label: tLevel(LessonLevel.BEGINNER), value: LessonLevel.BEGINNER },
-            { label: tLevel(LessonLevel.INTERMEDIATE), value: LessonLevel.INTERMEDIATE },
-            { label: tLevel(LessonLevel.ADVANCED), value: LessonLevel.ADVANCED },
-          ]}
-          value={level}
-          onChange={setLevel}
-          required
-        />
-
-        <Fieldset
-          id="location"
-          label={t('location')}
-          type="radio"
-          options={locations.map((location) => (
-            { label: location.name, value: String(location.id) }
-          ))}
-          value={locationId}
-          onChange={setLocationId}
-          required
-        />
-
-        {SUPPORTED_LOCALES.map((locale) => (
-          <fieldset key={locale} className="my-4">
-            <legend className="font-semibold">
-              {locale.toUpperCase()}
-            </legend>
-
-            <Input
-              id={`title-${locale}`}
-              label={tForm('title')}
-              type="text"
-              value={translations[locale].title}
-              onChange={(value) =>
-                handleTranslationChange(locale, 'title', value)
-              }
-              required={locale === DEFAULT_LOCALE}
-            />
-
-            <Input
-              id={`description-${locale}`}
-              label={tForm('description')}
-              type="text"
-              value={translations[locale].description}
-              onChange={(value) =>
-                handleTranslationChange(locale, 'description', value)
-              }
-            />
-          </fieldset>
-        ))}
-
-        <Input
-          id="capacity"
-          label={`${t('capacity')} ${t('capacityOptionalDescription')}`}
-          type="number"
-          value={capacity}
-          onChange={setCapacity}
-        />
-
-        <Button
-          label={loading ? tForm('saving') : tForm('save')}
-          type="submit"
-          disabled={loading}
-        />
+        </div>
         
       </form>
     </>

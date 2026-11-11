@@ -8,6 +8,9 @@ type CardProps = {
   children: ReactNode;
   showActions?: boolean;
   editHref?: string;
+  cancelHref?: string;
+  activateHref?: string;
+  isActive?: boolean;
   deleteHref?: string;
 };
 
@@ -15,6 +18,9 @@ export default async function AdminCard({
   children,
   showActions = false,
   editHref,
+  cancelHref,
+  activateHref,
+  isActive,
   deleteHref,
 }: CardProps) {
   const t = await getTranslations('Admin.Card');
@@ -34,6 +40,24 @@ export default async function AdminCard({
               className={buttonClassName}
             >
               {t('edit')}
+            </Link>
+          )}
+
+          {cancelHref && (
+            <Link
+              href={cancelHref}
+              className={buttonClassName}
+            >
+              {t('cancel')}
+            </Link>
+          )}
+
+          {activateHref && (
+            <Link
+              href={activateHref}
+              className={buttonClassName}
+            >
+              {isActive ? t('deactivate') : t('activate')}
             </Link>
           )}
 

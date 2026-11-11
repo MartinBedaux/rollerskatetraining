@@ -2,6 +2,7 @@ import { BeforeInsert, Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { hash } from 'bcrypt';
 import { Role } from '#app/enums/role.enum.js';
 import type { Locale } from '#app/types/locale.types.js';
+import type { ShoeSize } from '../constants/shoe-sizes.js';
 
 @Entity({ name: 'users' })
 export class UserEntity {
@@ -44,6 +45,20 @@ export class UserEntity {
     nullable: true,
   })
   birthDate!: Date | null;
+
+  @Column({
+    name: 'has_own_skates',
+    type: 'boolean',
+    default: false,
+  })
+  hasOwnSkates!: boolean;
+
+  @Column({
+    name: 'shoe_size',
+    type: 'smallint',
+    nullable: true,
+  })
+  shoeSize!: ShoeSize | null;
 
   @Column({
     type: 'enum',

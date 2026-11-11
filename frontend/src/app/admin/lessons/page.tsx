@@ -14,12 +14,12 @@ export default async function AdminLessonsPage() {
     <>
       <h1>{t('title')}</h1>
         <div className="space-y-4">
-        {lessons.map((lesson: AdminLesson) => (
-          <LessonCard
-            key={lesson.id}
-            lesson={lesson}
-          />
-        ))}
+          {lessons.map((lesson: AdminLesson) => (
+            <LessonCard
+              key={lesson.id}
+              lesson={lesson}
+            />
+          ))}
       </div>
     </>
   );

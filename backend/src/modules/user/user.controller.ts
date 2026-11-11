@@ -12,7 +12,6 @@ import { UserService } from './user.service.js';
 import { CreateUserDto } from '#app/modules/user/dto/create-user.dto.js';
 import { LoginUserDto } from '#app/modules/user/dto/login-user.dto.js';
 import { User } from './decorators/user.decorator.js';
-import { UserEntity } from './entities/user.entity.js';
 import { AuthGuard } from '#app/guards/auth/auth.guard.js';
 import { UpdateUserDto } from '#app/modules/user/dto/update-user.dto.js';
 import type { Response } from 'express';
@@ -28,10 +27,10 @@ export class UserController {
 
   @Post('users/register')
   async createUser(
-    @Body('user') createUserDto: CreateUserDto,
-  ): Promise<UserType> {
-    const user = await this.userService.createUser(createUserDto);
-    return this.userService.mapToUserType(user);
+    @Body() createUserDto: CreateUserDto,
+  ): Promise<ActionResponse> {
+    await this.userService.createUser(createUserDto);
+    return { success: true };
   }
 
   @Post('users/login')
@@ -91,21 +90,20 @@ export class UserController {
 
   @Get('users')
   @UseGuards(AuthGuard)
-  getcurrentUser(@User() user: UserEntity): UserType {
-    return this.userService.mapToUserType(user);
+  async getcurrentUser(@User('id') currentUserId: number): Promise<UserType> {
+    return this.userService.mapToUserType(
+      await this.userService.getById(currentUserId),
+    );
   }
 
   @Put('users')
   @UseGuards(AuthGuard)
   async updateCurrentUser(
     @User('id') currentUserId: number,
-    @Body('user') updateUserDto: UpdateUserDto,
-  ): Promise<UserType> {
-    const user = await this.userService.updateUser(
-      currentUserId,
-      updateUserDto,
-    );
-    return this.userService.mapToUserType(user);
+    @Body() updateUserDto: UpdateUserDto,
+  ): Promise<ActionResponse> {
+    await this.userService.updateUser(currentUserId, updateUserDto);
+    return { success: true };
   }
 
   @Patch('users/preferred-locale')

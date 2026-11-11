@@ -14,6 +14,9 @@ export interface FeedbackContextValue {
   showToast: (options: FeedbackOptions) => void;
   showDialog: (options: FeedbackOptions) => void;
   closeFeedback: () => void;
+  hasUnsavedChanges: boolean;
+  setUnsavedChanges: (id: string, hasChanges: boolean) => void;
+  setNavigationLoading: (loading: boolean) => void;
 }
 
 export const FeedbackContext = createContext<FeedbackContextValue | null>(null);

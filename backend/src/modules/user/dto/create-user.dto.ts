@@ -1,4 +1,14 @@
-import { IsDateString, IsEmail, IsNotEmpty, IsOptional } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsDefined,
+  IsEmail,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  ValidateIf,
+} from 'class-validator';
+import { EU_SHOE_SIZES, type ShoeSize } from '../constants/shoe-sizes.js';
 
 export class CreateUserDto {
   @IsNotEmpty()
@@ -15,15 +25,23 @@ export class CreateUserDto {
   readonly lastName!: string;
 
   @IsOptional()
-  readonly middleName!: string;
+  readonly middleName?: string;
 
   @IsOptional()
-  readonly nickName!: string;
+  readonly nickName?: string;
 
   @IsOptional()
-  readonly phoneNumber!: string;
+  readonly phoneNumber?: string;
 
   @IsOptional()
   @IsDateString()
-  readonly birthDate!: Date;
+  readonly birthDate?: Date;
+
+  @IsBoolean()
+  readonly hasOwnSkates!: boolean;
+
+  @ValidateIf((user: CreateUserDto) => user.hasOwnSkates === false)
+  @IsDefined()
+  @IsIn(EU_SHOE_SIZES)
+  readonly shoeSize?: ShoeSize;
 }

@@ -1,4 +1,5 @@
 import { Role } from '#app/enums/role.enum.js';
+import { ShoeSize } from '#app/modules/user/constants/shoe-sizes.js';
 import { Locale } from './locale.types.js';
 
 export type UserType = {
@@ -11,6 +12,8 @@ export type UserType = {
   nickName: string;
   phoneNumber: string | null;
   birthDate: Date | null;
+  hasOwnSkates: boolean;
+  shoeSize: ShoeSize | null;
   role: Role;
   emailVerified: boolean;
   preferredLocale: Locale | null;

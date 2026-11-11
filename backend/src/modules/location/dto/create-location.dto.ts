@@ -1,16 +1,27 @@
-import { IsNotEmpty } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateLocationDto {
   @IsNotEmpty()
-  readonly name: string;
+  @IsString()
+  readonly name!: string;
 
-  readonly street: string;
+  @IsOptional()
+  @IsString()
+  readonly street?: string;
 
-  readonly number: string;
+  @IsOptional()
+  @IsString()
+  readonly number?: string;
 
-  readonly postalCode: string;
+  @IsOptional()
+  @IsString()
+  readonly postalCode?: string;
 
-  readonly city: string;
+  @IsOptional()
+  @IsString()
+  readonly city?: string;
 
-  readonly capacity: number;
+  @IsOptional()
+  @IsInt()
+  readonly capacity?: number;
 }

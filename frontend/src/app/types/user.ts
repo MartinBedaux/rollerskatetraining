@@ -1,3 +1,5 @@
+import type { ShoeSize } from '@/constants/shoe-sizes';
+
 export enum Role {
   ADMIN = 'admin',
   TRAINER = 'trainer',
@@ -14,6 +16,8 @@ export interface User {
   nickName: string;
   phoneNumber: string | null;
   birthDate: string | null;
+  hasOwnSkates: boolean;
+  shoeSize: ShoeSize | null;
   emailVerified: boolean;
   role: Role;
   preferredLocale: string | null;

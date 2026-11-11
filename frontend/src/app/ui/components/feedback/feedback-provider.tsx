@@ -1,6 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { FeedbackContext, type FeedbackContextValue, type FeedbackOptions } from './feedback-context';
 import LoadingOverlay from './loading-overlay';
 import Toast from './toast';
@@ -13,9 +19,14 @@ interface FeedbackProviderProps {
 
 export function FeedbackProvider({ children }: FeedbackProviderProps) {
   const activeRequests = useRef<number>(0);
+  const registeredForms = useRef<Set<string>>(new Set());
+
   const [isLoading, setIsLoading] = useState(false);
   const [toast, setToast] = useState<FeedbackOptions | null>(null);
   const [modal, setModal] = useState<FeedbackOptions | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [isNavigationLoading, setIsNavigationLoading] = useState(false);
+  
   const previouslyFocusedElement = useRef<HTMLElement | null>(null);
   
   const runWithLoading = useCallback(
@@ -35,10 +46,15 @@ export function FeedbackProvider({ children }: FeedbackProviderProps) {
     [],
   );
 
+  const setNavigationLoading = useCallback(
+    (loading: boolean) => {
+      setIsNavigationLoading(loading);
+    },
+    [],
+  );
+
   useEffect(() => {
-    if (!toast) {
-      return;
-    }
+    if (!toast) return;
 
     const autoCloseMs = toast.autoCloseMs ?? DEFAULT_TOAST_AUTO_CLOSE_MS;
 
@@ -79,17 +95,33 @@ export function FeedbackProvider({ children }: FeedbackProviderProps) {
     previouslyFocusedElement.current = null;
   }, []);
 
+  const setUnsavedChanges = useCallback(
+    (id: string, hasChanges: boolean) => {
+      if (hasChanges) {
+        registeredForms.current.add(id);
+      } else {
+        registeredForms.current.delete(id);
+      }
+
+      setHasUnsavedChanges(registeredForms.current.size > 0);
+    },
+    [],
+  );
+
   const value: FeedbackContextValue = {
     runWithLoading,
     showToast,
     showDialog,
     closeFeedback,
+    hasUnsavedChanges,
+    setUnsavedChanges,
+    setNavigationLoading,
   };
 
   return (
     <FeedbackContext.Provider value={value}>
       {children}
-      <LoadingOverlay visible={isLoading} />
+      <LoadingOverlay visible={isLoading || isNavigationLoading} />
       <Toast feedback={toast} onClose={closeToast} />
       <FeedbackDialog
         feedback={modal}

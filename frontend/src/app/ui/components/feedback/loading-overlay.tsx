@@ -1,3 +1,5 @@
+'use client';
+
 import "@/ui/styles/feedback.css";
 import { useTranslations } from 'next-intl';
 

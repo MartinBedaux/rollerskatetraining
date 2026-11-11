@@ -31,7 +31,6 @@ type ShopPackageFormProps = | {
   };
 
 export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormProps) {
-  console.log(shopPackage);
   const [translations, setTranslations] = useState<
     Record<Locale, ShopPackageTranslation>
   >(() =>
@@ -59,6 +58,7 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
 
   const t = useTranslations('Admin.Shop.ShopPackageForm');
   const tPackage = useTranslations('Admin.Shop.ShopPackage');
+  const tCommon = useTranslations('Shop.ShopPackageCommon');
   const tForm = useTranslations('Common.Form');
   const tEligibility = useTranslations(
     'Admin.Shop.ShopPackage.eligibilityTypes',
@@ -222,7 +222,7 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
 
         <Input
           id="credits"
-          label={tPackage('credits')}
+          label={tCommon('credits')}
           type="number"
           value={credits}
           onChange={setCredits}
@@ -231,7 +231,7 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
 
         <Input
           id="price"
-          label={tPackage('price')}
+          label={tCommon('price')}
           type="number"
           value={price}
           onChange={setPrice}

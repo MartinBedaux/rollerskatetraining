@@ -1,19 +1,51 @@
-import { IsDateString, IsEmail } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  ValidateIf,
+} from 'class-validator';
+import { EU_SHOE_SIZES, type ShoeSize } from '../constants/shoe-sizes.js';
 
 export class UpdateUserDto {
+  @IsOptional()
   @IsEmail()
-  readonly email!: string;
+  readonly email?: string;
 
-  readonly firstName!: string;
+  @IsOptional()
+  @IsString()
+  readonly firstName?: string;
 
-  readonly lastName!: string;
+  @IsOptional()
+  @IsString()
+  readonly lastName?: string;
 
-  readonly middleName!: string;
+  @IsOptional()
+  @IsString()
+  readonly middleName?: string;
 
-  readonly nickName!: string;
+  @IsOptional()
+  @IsString()
+  readonly nickName?: string;
 
-  readonly phoneNumber!: string;
+  @IsOptional()
+  @IsString()
+  readonly phoneNumber?: string;
 
+  @IsOptional()
   @IsDateString()
-  readonly birthDate!: Date;
+  readonly birthDate?: Date;
+
+  @IsOptional()
+  @IsBoolean()
+  readonly hasOwnSkates?: boolean;
+
+  @ValidateIf(
+    (user: UpdateUserDto) =>
+      user.hasOwnSkates === false || user.shoeSize !== undefined,
+  )
+  @IsIn(EU_SHOE_SIZES)
+  readonly shoeSize?: ShoeSize;
 }

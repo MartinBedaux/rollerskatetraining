@@ -3,7 +3,7 @@ import { apiServer } from '@/lib/api/server';
 import type { User } from '@/types/user';
 
 export async function getCurrentUser(): Promise<User> {
-  const response = await apiServer('/user', {
+  const response = await apiServer('/users', {
     cache: 'no-store',
   });
 

@@ -1,4 +1,4 @@
-import { Role } from '#app/enums/role.enum.js';
+import type { Role } from '#app/enums/role.enum.js';
 
 export class UserResponseDto {
   readonly id!: number;

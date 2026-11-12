@@ -4,7 +4,7 @@ import { AppService } from './app.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserModule } from './modules/user/user.module.js';
 import { ConfigModule } from '@nestjs/config';
-import ormconfig from './ormconfig.js';
+import dataSource from './config/typeorm.config.js';
 import { AuthMiddleware } from './middlewares/auth.middleware.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { LessonModule } from './modules/lesson/lesson.module.js';
@@ -18,7 +18,7 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forRoot(ormconfig.options),
+    TypeOrmModule.forRoot(dataSource.options),
     UserModule,
     AdminModule,
     LessonModule,

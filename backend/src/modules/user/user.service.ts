@@ -10,7 +10,7 @@ import {
   Repository,
 } from 'typeorm';
 import jwt from 'jsonwebtoken';
-import { JWT_SECRET } from '#app/config.js';
+import { JWT_SECRET } from '#app/config/app.config.js';
 import { LoginUserDto } from '#app/modules/user/dto/login-user.dto.js';
 import { compare, hash } from 'bcrypt';
 import { UpdateUserDto } from '#app/modules/user/dto/update-user.dto.js';
@@ -21,10 +21,10 @@ import { ResetPasswordTokenEntity } from './entities/reset-password-token.entity
 import { createHash, randomBytes } from 'crypto';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { EmailVerificationEntity } from './entities/email-verification.entity.js';
-import { ActionResponse } from '#app/types/action-response.interface.js';
+import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 import { VerifyEmailResult } from './enums/verify-email-result.enum.js';
 import { UserType } from '#app/types/user.types.js';
-import { Locale } from '#app/types/locale.types.js';
+import { Locale } from '#app/common/types/locale.types.js';
 
 @Injectable()
 export class UserService {

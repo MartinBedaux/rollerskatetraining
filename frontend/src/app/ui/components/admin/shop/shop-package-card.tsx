@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { AdminShopPackage } from '@/types/admin/admin-shop-package';
 import ShopPackageActiveToggle from '@/ui/components/admin/shop/shop-package-active-toggle';
-import { DEFAULT_LOCALE, Locale } from '@i18n/config';
+import { DEFAULT_LOCALE, Locale } from '@i18n/i18n.config';
 import AdminCard from '@/ui/components/admin/card/admin-card';
 
 type ShopPackageCardProps = {

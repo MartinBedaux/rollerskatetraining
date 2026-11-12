@@ -5,7 +5,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ExpressRequestInterface } from '#app/types/express-request.interface.js';
+import { ExpressRequestInterface } from '#app/common/types/express-request.interface.js';
 import { Role } from '#app/enums/role.enum.js';
 
 @Injectable()

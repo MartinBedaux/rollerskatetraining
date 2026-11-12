@@ -3,7 +3,7 @@ import { UserController } from './user.controller.js';
 import { UserService } from './user.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserEntity } from './entities/user.entity.js';
-import { AuthGuard } from '../../guards/auth/auth.guard.js';
+import { AuthGuard } from '../../guards/auth.guard.js';
 import { ResetPasswordTokenEntity } from './entities/reset-password-token.entity.js';
 import { MailModule } from '../mail/mail.module.js';
 import { EmailVerificationEntity } from './entities/email-verification.entity.js';

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { LocationEntity } from './location.entity.js';
+import { LocationEntity } from './entities/location.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateLocationDto } from '#app/modules/location/dto/create-location.dto.js';

@@ -1,6 +1,6 @@
-import { LessonLevel } from '#app/enums/lesson-level.enum.js';
-import { LocationResponseDto } from '#app/modules/location/dto/location-response.dto.js';
-import { LessonStatus } from '../enums/lesson-status.enum.js';
+import type { LessonLevel } from '#app/modules/lesson/enums/lesson-level.enum.js';
+import type { LocationResponseDto } from '#app/modules/location/dto/location-response.dto.js';
+import type { LessonStatus } from '../enums/lesson-status.enum.js';
 
 export class LessonResponseDto {
   id!: number;

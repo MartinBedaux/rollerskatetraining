@@ -9,7 +9,7 @@ import { ShopPackageEntity } from '#app/modules/shop/entities/shop-package.entit
 import { ShopPackageTranslationEntity } from '#app/modules/shop/entities/shop-package-translation.entity.js';
 import { CreateShopPackageDto } from './dto/create-shop-package.dto.js';
 import { UpdateShopPackageDto } from './dto/update-shop-package.dto.js';
-import type { ActionResponse } from '#app/types/action-response.interface.js';
+import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 import { AdminShopPackageResponseDto } from './dto/admin-shop-package-response.dto.js';
 import { mapToAdminShopPackageResponseDto } from './mappers/admin-shop-package.mapper.js';
 

@@ -1,7 +1,7 @@
 import { BeforeInsert, Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { hash } from 'bcrypt';
 import { Role } from '#app/enums/role.enum.js';
-import type { Locale } from '#app/types/locale.types.js';
+import type { Locale } from '#app/common/types/locale.types.js';
 import type { ShoeSize } from '../constants/shoe-sizes.js';
 
 @Entity({ name: 'users' })

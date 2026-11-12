@@ -5,7 +5,7 @@ import { LessonStatus } from '#app/modules/lesson/enums/lesson-status.enum.js';
 import { LessonService } from '#app/modules/lesson/lesson.service.js';
 import { LessonAttendeesService } from '#app/modules/lesson-attendees/lesson-attendees.service.js';
 import { CreditsService } from '#app/modules/credits/credits.service.js';
-import { ActionResponse } from '#app/types/action-response.interface.js';
+import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 import { UserService } from '#app/modules/user/user.service.js';
 import { MailService } from '#app/modules/mail/mail.service.js';
 

@@ -7,7 +7,6 @@ import { Pencil, LogOut } from 'lucide-react';
 import { logout } from '@/lib/api/client/users';
 import { useTranslations } from 'next-intl';
 import { useFeedback } from '@/ui/components/feedback/use-feedback';
-import { ActionResponse } from '@/types/action-response.interface';
 
 interface ProfileActionsProps {
   editLabel: string;

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
-import type { Locale } from '#app/types/locale.types.js';
+import type { Locale } from '#app/common/types/locale.types.js';
 
 @Injectable()
 export class MailService {

@@ -8,14 +8,14 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { AuthGuard } from '#app/guards/auth/auth.guard.js';
-import { RoleGuard } from '#app/guards/role/role.guard.js';
+import { AuthGuard } from '#app/guards/auth.guard.js';
+import { RoleGuard } from '#app/guards/role.guard.js';
 import { Roles } from '#app/decorators/roles.decorator.js';
 import { Role } from '#app/enums/role.enum.js';
 import { AdminShopService } from './admin-shop.service.js';
 import { CreateShopPackageDto } from './dto/create-shop-package.dto.js';
 import { UpdateShopPackageDto } from './dto/update-shop-package.dto.js';
-import { ActionResponse } from '#app/types/action-response.interface.js';
+import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 import { SetShopPackageActiveDto } from './dto/set-shop-package-active.dto.js';
 import { AdminShopPackageResponseDto } from './dto/admin-shop-package-response.dto.js';
 

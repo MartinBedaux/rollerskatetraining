@@ -1,5 +1,5 @@
 import { Location } from './location';
-import type { Locale } from '@i18n/config';
+import type { Locale } from '@i18n/i18n.config';
 
 export enum LessonLevel {
   BEGINNER = 'beginner',

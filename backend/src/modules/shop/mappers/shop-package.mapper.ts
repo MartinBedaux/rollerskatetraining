@@ -1,6 +1,6 @@
-import { DEFAULT_LOCALE, type Locale } from '#app/i18n/config.js';
-import { ShopPackageEntity } from '../entities/shop-package.entity.js';
-import { ShopPackageResponseDto } from '../dto/shop-package-response.dto.js';
+import { DEFAULT_LOCALE, type Locale } from '#app/config/i18n.config.js';
+import type { ShopPackageEntity } from '../entities/shop-package.entity.js';
+import type { ShopPackageResponseDto } from '../dto/shop-package-response.dto.js';
 
 export function mapToShopPackageResponseDto(
   shopPackage: ShopPackageEntity,

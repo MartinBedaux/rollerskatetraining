@@ -3,10 +3,10 @@ import { CreditsService } from './credits.service.js';
 import { CreditPurchaseDto } from './dto/credit-purchase.dto.js';
 import { CreditPurchaseEntity } from './entities/credit-purchase.entity.js';
 import { User } from '#app/modules/user/decorators/user.decorator.js';
-import { AuthGuard } from '#app/guards/auth/auth.guard.js';
+import { AuthGuard } from '#app/guards/auth.guard.js';
 import { Roles } from '#app/decorators/roles.decorator.js';
 import { Role } from '#app/enums/role.enum.js';
-import { RoleGuard } from '#app/guards/role/role.guard.js';
+import { RoleGuard } from '#app/guards/role.guard.js';
 
 @Controller('credits')
 @UseGuards(AuthGuard)

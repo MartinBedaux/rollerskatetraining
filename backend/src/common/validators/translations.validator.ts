@@ -6,7 +6,7 @@ import {
   ValidatorConstraintInterface,
 } from 'class-validator';
 
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '#app/i18n/config.js';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '#app/config/i18n.config.js';
 
 type TranslationFieldRule = {
   type: 'string';

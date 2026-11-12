@@ -1,5 +1,5 @@
-import { AuthGuard } from '#app/guards/auth/auth.guard.js';
-import { RoleGuard } from '#app/guards/role/role.guard.js';
+import { AuthGuard } from '#app/guards/auth.guard.js';
+import { RoleGuard } from '#app/guards/role.guard.js';
 import {
   Body,
   Controller,
@@ -14,7 +14,7 @@ import { LessonService } from '#app/modules/lesson/lesson.service.js';
 import { Roles } from '#app/decorators/roles.decorator.js';
 import { Role } from '#app/enums/role.enum.js';
 import { AdminLessonResponseDto } from '#app/modules/lesson/dto/admin-lesson-response.dto.js';
-import { ActionResponse } from '#app/types/action-response.interface.js';
+import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 
 @Controller()
 @Roles(Role.ADMIN)

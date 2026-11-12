@@ -7,7 +7,7 @@ import { updatePreferredLocale } from '@/lib/actions/locale';
 import {
   SUPPORTED_LOCALES,
   type Locale,
-} from '@i18n/config';
+} from '@i18n/i18n.config';
 
 const LOCALE_FLAGS = {
   en: '🇬🇧',

@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 
 import { ConfigService } from '@nestjs/config';
-import { AuthGuard } from '#app/guards/auth/auth.guard.js';
+import { AuthGuard } from '#app/guards/auth.guard.js';
 import { User } from '#app/modules/user/decorators/user.decorator.js';
 
 import { CreditsService } from '../credits/credits.service.js';

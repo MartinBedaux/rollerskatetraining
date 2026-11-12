@@ -8,7 +8,7 @@ import {
   IsBoolean,
   ValidateIf,
 } from 'class-validator';
-import { LessonLevel } from '#app/enums/lesson-level.enum.js';
+import { LessonLevel } from '#app/modules/lesson/enums/lesson-level.enum.js';
 import { Type } from 'class-transformer';
 import { IsTranslations } from '#app/common/validators/translations.validator.js';
 

@@ -12,9 +12,9 @@ import {
 import { LessonService } from './lesson.service.js';
 import { CreateLessonDto } from '#app/modules/lesson/dto/create-lesson.dto.js';
 import { UpdateLessonDto } from '#app/modules/lesson/dto/update-lesson.dto.js';
-import { LessonLevel } from '#app/enums/lesson-level.enum.js';
-import { AuthGuard } from '#app/guards/auth/auth.guard.js';
-import { ActionResponse } from '#app/types/action-response.interface.js';
+import { LessonLevel } from '#app/modules/lesson/enums/lesson-level.enum.js';
+import { AuthGuard } from '#app/guards/auth.guard.js';
+import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 
 @Controller()
 @UseGuards(AuthGuard)

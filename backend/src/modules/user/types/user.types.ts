@@ -1,6 +1,6 @@
-import { Role } from '#app/enums/role.enum.js';
-import { ShoeSize } from '#app/modules/user/constants/shoe-sizes.js';
-import { Locale } from './locale.types.js';
+import type { Role } from '#app/enums/role.enum.js';
+import type { ShoeSize } from '#app/modules/user/constants/shoe-sizes.js';
+import type { Locale } from '../../../common/types/locale.types.js';
 
 export type UserType = {
   id: number;

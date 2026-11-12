@@ -13,7 +13,7 @@ import {
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
   type Locale,
-} from '@i18n/config';
+} from '@i18n/i18n.config';
 import {
   ShopPackageEligibilityType,
   type ShopPackageTranslation,

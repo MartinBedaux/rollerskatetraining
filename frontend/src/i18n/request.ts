@@ -6,7 +6,7 @@ import {
   messagesByLocale,
   SUPPORTED_LOCALES,
   type Locale,
-} from './config';
+} from './i18n.config';
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();

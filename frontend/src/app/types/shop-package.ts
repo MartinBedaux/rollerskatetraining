@@ -1,4 +1,4 @@
-import type { Locale } from '@i18n/config';
+import type { Locale } from '@i18n/i18n.config';
 
 export enum ShopPackageEligibilityType {
   REGULAR = 'regular',

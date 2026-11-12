@@ -12,12 +12,12 @@ import { UserService } from './user.service.js';
 import { CreateUserDto } from '#app/modules/user/dto/create-user.dto.js';
 import { LoginUserDto } from '#app/modules/user/dto/login-user.dto.js';
 import { User } from './decorators/user.decorator.js';
-import { AuthGuard } from '#app/guards/auth/auth.guard.js';
+import { AuthGuard } from '#app/guards/auth.guard.js';
 import { UpdateUserDto } from '#app/modules/user/dto/update-user.dto.js';
 import type { Response } from 'express';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
-import type { ActionResponse } from '#app/types/action-response.interface.js';
+import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 import type { UserType } from '#app/types/user.types.js';
 import { UpdatePreferredLocaleDto } from './dto/update-preferred-locale.dto.js';
 

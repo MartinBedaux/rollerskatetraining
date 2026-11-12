@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { LessonAttendeesService } from './lesson-attendees.service.js';
-import { AuthGuard } from '#app/guards/auth/auth.guard.js';
+import { AuthGuard } from '#app/guards/auth.guard.js';
 import { User } from '../user/decorators/user.decorator.js';
 
 @Controller()

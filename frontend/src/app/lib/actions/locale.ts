@@ -6,7 +6,7 @@ import { cookies } from 'next/headers';
 import {
   SUPPORTED_LOCALES,
   type Locale,
-} from '@i18n/config';
+} from '@i18n/i18n.config';
 
 function isSupportedLocale(value: string): value is Locale {
   return SUPPORTED_LOCALES.some((locale) => locale === value);

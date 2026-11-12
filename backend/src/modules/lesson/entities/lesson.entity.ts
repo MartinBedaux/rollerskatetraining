@@ -7,8 +7,8 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
-import { LocationEntity } from '#app/modules/location/location.entity.js';
-import { LessonLevel } from '#app/enums/lesson-level.enum.js';
+import { LocationEntity } from '#app/modules/location/entities/location.entity.js';
+import { LessonLevel } from '#app/modules/lesson/enums/lesson-level.enum.js';
 import { LessonTranslationEntity } from './lesson-translation.entity.js';
 import { LessonStatus } from '../enums/lesson-status.enum.js';
 

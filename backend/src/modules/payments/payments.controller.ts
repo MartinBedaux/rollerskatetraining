@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { PaymentsService } from './payments.service.js';
 import { CreatePaymentDto } from './dto/create-payment.dto.js';
-import { AuthGuard } from '#app/guards/auth/auth.guard.js';
+import { AuthGuard } from '#app/guards/auth.guard.js';
 import { User } from '#app/modules/user/decorators/user.decorator.js';
 
 @Controller('payments')

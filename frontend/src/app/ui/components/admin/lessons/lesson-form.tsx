@@ -17,7 +17,7 @@ import { expandLessonDates } from '@/lib/lessons/expand-lesson-dates';
 import {
   SUPPORTED_LOCALES,
   type Locale,
-} from '@i18n/config';
+} from '@i18n/i18n.config';
 import { Location } from '@/types/location';
 import { LessonLevel, type LessonTranslation } from '@/types/lesson';
 import type { AdminLesson } from '@/types/admin/admin-lesson';

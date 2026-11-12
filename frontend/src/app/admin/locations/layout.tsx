@@ -1,26 +1,38 @@
-import Link from "next/link";
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
+
+import {
+  MapPin,
+  Plus,
+} from 'lucide-react';
+import SecondaryNavigationLayout from '../../../components/navigation/secondary-navigation-layout';
 
 interface AdminLocationsLayoutProps {
   children: ReactNode;
 }
 
-export default async function AdminLoactionsLayout({
+export default async function AdminLocationsLayout({
   children,
 }: AdminLocationsLayoutProps) {
   const tNav = await getTranslations('Admin.Locations.Navigation');
 
-  return (
-    <div>
-      <aside>
-        <nav className="flex gap-4 bg-gray-100 p-1 flex-wrap underline">
-          <Link href="/admin/locations">{tNav('locations')}</Link>
-          <Link href="/admin/locations/add">{tNav('add')}</Link>
-        </nav>
-      </aside>
+  const navigationItems = [
+    {
+      href: '/admin/locations',
+      label: tNav('locations'),
+      icon: MapPin,
+      exact: true,
+    },
+    {
+      href: '/admin/locations/add',
+      label: tNav('add'),
+      icon: Plus,
+    },
+  ];
 
-      <main>{children}</main>
-    </div>
+  return (
+    <SecondaryNavigationLayout items={navigationItems}>
+      {children}
+    </SecondaryNavigationLayout>
   );
 }

@@ -8,19 +8,20 @@ interface NavigationItemProps {
   href: string;
   label: string;
   children: ReactNode;
+  exact?: boolean;
 }
 
 export default function NavigationItem({
   href,
   label,
   children,
+  exact = false,
 }: NavigationItemProps) {
   const pathname = usePathname();
 
-  const isActive =
-    href === '/'
-      ? pathname === '/'
-      : pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = exact
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <Link
@@ -37,7 +38,7 @@ export default function NavigationItem({
       `}
     >
       {children}
-      <span className="text-xs truncate">{label}</span>
+      <span className="w-full text-center text-xs whitespace-normal wrap-break-word line-clamp-2">{label}</span>
     </Link>
   );
 }

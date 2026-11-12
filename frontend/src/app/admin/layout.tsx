@@ -1,10 +1,20 @@
 import { getAuthenticatedUser } from "../../lib/auth/auth";
-import Link from "next/link";
 import type { ReactNode } from 'react';
 import { Role } from '../../types/user';
 import { redirect } from "next/navigation";
 import { getTranslations } from 'next-intl/server';
 import Header from "../../components/header/header";
+import PrimaryNavigation from '../../components/navigation/primary-navigation';
+
+import {
+  LayoutDashboard,
+  BookOpen,
+  MapPin,
+  GraduationCap,
+  ShoppingBag,
+  LogOut,
+} from 'lucide-react';
+import PageContent from "../../components/page-content/page-content";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -26,21 +36,65 @@ export default async function AdminLayout({
     redirect('/');
   }
 
+  const navigationItems = [
+    {
+      href: '/admin',
+      label: tNav('admin'),
+      icon: LayoutDashboard,
+      exact: true,
+    },
+    {
+      href: '/admin/lessons',
+      label: tNav('lessons'),
+      icon: BookOpen,
+    },
+    {
+      href: '/admin/locations',
+      label: tNav('locations'),
+      icon: MapPin,
+    },
+    {
+      href: '/admin/tutorials',
+      label: tNav('tutorials'),
+      icon: GraduationCap,
+    },
+    {
+      href: '/admin/shop',
+      label: tNav('shop'),
+      icon: ShoppingBag,
+    },
+    {
+      href: '/logout',
+      label: tNav('logout'),
+      icon: LogOut,
+    },
+  ];
+
   return (
-    <div>
+    <div className="flex h-dvh flex-col overflow-hidden">
       <Header title={tApp('title')} />
-      <aside>
-        <nav className="flex gap-4 bg-gray-100 p-1 flex-wrap underline">
-          <Link href="/admin">{tNav('admin')}</Link>
-          <Link href="/admin/lessons">{tNav('lessons')}</Link>
-          <Link href="/admin/locations">{tNav('locations')}</Link>
-          <Link href="/admin/tutorials">{tNav('tutorials')}</Link>
-          <Link href="/admin/shop">{tNav('shop')}</Link>
-          <Link href="/logout">{tNav('logout')}</Link>
-        </nav>
-      </aside>
       
-      <main className="flex-1 flex flex-col p-2">{children}</main>
+      {/* Content + desktop navigatie */}
+      <div className="flex min-h-0 flex-1">
+
+        {/* Desktop sidebar */}
+        <aside className="hidden shrink-0 border-r bg-gray-100 md:flex md:w-24 md:flex-col">
+          <PrimaryNavigation
+            items={navigationItems}
+            orientation="vertical"
+          />
+        </aside>
+
+        <PageContent>
+          {children}
+        </PageContent>
+
+      </div>
+
+      {/* Mobile bottom navigation */}
+      <footer className="shrink-0 border-t bg-gray-200 pb-[env(safe-area-inset-bottom)] md:hidden">
+        <PrimaryNavigation items={navigationItems} />
+      </footer>
     </div>
   );
 }

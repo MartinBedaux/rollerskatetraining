@@ -8,7 +8,7 @@ export default function PageContent({
   children,
 }: PageContentProps) {
   return (
-    <main className="flex-1 p-2 overflow-y-auto overscroll-contain">
+    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
       {children}
     </main>
   );

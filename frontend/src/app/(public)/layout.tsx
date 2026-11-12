@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from 'next-intl/server';
 import Header from "../../components/header/header";
-import BottomNavigation from '../../components/navigation/bottom-navigation';
+import PrimaryNavigation from '../../components/navigation/primary-navigation';
 
 import {
   Home,
@@ -48,7 +48,7 @@ export default async function PublicLayout({
       <PageContent>
         {children}
       </PageContent>
-      <BottomNavigation items={navigationItems} />
+      <PrimaryNavigation items={navigationItems} orientation="horizontal" />
     </>
   );
 }

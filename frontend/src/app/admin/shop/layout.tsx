@@ -1,6 +1,12 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
+
+import SecondaryNavigationLayout from '../../../components/navigation/secondary-navigation-layout';
+
+import {
+  ShoppingBag,
+  Plus,
+} from 'lucide-react';
 
 interface AdminShopLayoutProps {
   children: ReactNode;
@@ -11,16 +17,23 @@ export default async function AdminShopLayout({
 }: AdminShopLayoutProps) {
   const tNav = await getTranslations('Admin.Shop.Navigation');
 
-  return (
-    <div>
-      <aside>
-        <nav className="flex gap-4 bg-gray-100 p-1 flex-wrap underline">
-          <Link href="/admin/shop">{tNav('packages')}</Link>
-          <Link href="/admin/shop/add">{tNav('add')}</Link>
-        </nav>
-      </aside>
+  const navigationItems = [
+    {
+      href: '/admin/shop',
+      label: tNav('packages'),
+      icon: ShoppingBag,
+      exact: true,
+    },
+    {
+      href: '/admin/shop/add',
+      label: tNav('add'),
+      icon: Plus,
+    },
+  ];
 
-      <main>{children}</main>
-    </div>
+  return (
+    <SecondaryNavigationLayout items={navigationItems}>
+      {children}
+    </SecondaryNavigationLayout>
   );
 }

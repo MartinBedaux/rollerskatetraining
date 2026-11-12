@@ -4,7 +4,7 @@ import { getAuthenticatedUser } from '../../lib/auth/auth';
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import Header from "../../components/header/header";
-import BottomNavigation from '../../components/navigation/bottom-navigation';
+import PrimaryNavigation from '../../components/navigation/primary-navigation';
 
 import {
   LayoutDashboard,
@@ -70,7 +70,7 @@ export default async function MainDashboardLayout({
       <PageContent>
         {children}
       </PageContent>
-      <BottomNavigation items={navigationItems} />
+      <PrimaryNavigation items={navigationItems} orientation="horizontal" />
     </>
   );
 }

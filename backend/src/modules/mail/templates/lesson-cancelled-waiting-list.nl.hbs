@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Les geannuleerd</title>
+</head>
+<body>
+  <p>Hoi {{firstName}},</p>
+
+  <p>
+    De volgende les, waarvoor je op de wachtlijst stond,
+    is helaas geannuleerd:
+  </p>
+
+  <p>
+    {{#if lesson.title}}
+      {{lesson.title}}<br>
+    {{/if}}
+    {{formatDateTime lesson.startDateTime}} - {{formatDateTime lesson.endDateTime}}
+    {{#if lesson.location}}
+      ({{lesson.location.name}})
+    {{/if}}
+  </p>
+
+  <p>
+    Met vriendelijke groet,<br>
+    Rollerskatetraining
+  </p>
+</body>
+</html>

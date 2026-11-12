@@ -8,6 +8,11 @@ export enum LessonLevel {
   ALL = 'all',
 }
 
+export enum LessonStatus {
+  SCHEDULED = 'scheduled',
+  CANCELLED = 'cancelled',
+}
+
 export interface LessonTranslation {
   title: string;
   description: string;
@@ -23,6 +28,7 @@ export interface Lesson {
   startDateTime: string;
   endDateTime: string;
   level: LessonLevel;
+  status: LessonStatus;
   title: string;
   description: string;
   location: Location;

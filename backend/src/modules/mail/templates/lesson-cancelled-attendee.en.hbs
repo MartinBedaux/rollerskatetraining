@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lesson cancelled</title>
+</head>
+<body>
+  <p>Hi {{firstName}},</p>
+
+  <p>Unfortunately, the following lesson has been cancelled:</p>
+
+  <p>
+    {{#if lesson.title}}
+      {{lesson.title}}<br>
+    {{/if}}
+    {{formatDateTime lesson.startDateTime}} - {{formatDateTime lesson.endDateTime}}
+    {{#if lesson.location}}
+      ({{lesson.location.name}})
+    {{/if}}
+  </p>
+
+  <p>
+    Your credit has been returned to your account.
+    You can use it to book another lesson.
+  </p>
+
+  <p>
+    Kind regards,<br>
+    Rollerskatetraining
+  </p>
+</body>
+</html>

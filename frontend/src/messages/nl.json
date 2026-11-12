@@ -262,7 +262,8 @@
         "lessons": "Lessen",
         "add": "Les(sen) toevoegen",
         "edit": "Les(sen) bewerken",
-        "past": "Afgelopen lessen"
+        "past": "Afgelopen lessen",
+        "cancelled": "Geannuleerde lessen"
       },
       "UserList": {
         "name": "Naam",
@@ -279,6 +280,19 @@
       },
       "AdminPastLessonsPage": {
         "title": "Afgelopen lessen"
+      },
+      "AdminCancelledLessonsPage": {
+        "title": "Geannuleerde lessen"
+      },
+      "CancelLessonButton": {
+        "button": "Les annuleren",
+        "confirmTitle": "Les annuleren",
+        "confirmMessage": "Weet je zeker dat je deze les wilt annuleren? De deelnemers en personen op de wachtlijst worden geïnformeerd.",
+        "confirmAction": "Ja, annuleer de les",
+        "successTitle": "Les geannuleerd",
+        "success": "De les is succesvol geannuleerd.",
+        "errorTitle": "Annuleren mislukt",
+        "error": "Er is iets misgegaan bij het annuleren van de les."
       },
       "LessonForm": {
         "addLessons": "Les(sen) toevoegen",

@@ -18,6 +18,7 @@ export default async function AdminLessonsLayout({
           <Link href="/admin/lessons">{tNav('lessons')}</Link>
           <Link href="/admin/lessons/add">{tNav('add')}</Link>
           <Link href="/admin/lessons/past">{tNav('past')}</Link>
+          <Link href="/admin/lessons/cancelled">{tNav('cancelled')}</Link>
         </nav>
       </aside>
 

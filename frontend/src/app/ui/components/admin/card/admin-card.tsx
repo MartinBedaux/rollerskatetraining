@@ -8,20 +8,14 @@ type CardProps = {
   children: ReactNode;
   showActions?: boolean;
   editHref?: string;
-  cancelHref?: string;
-  activateHref?: string;
-  isActive?: boolean;
-  deleteHref?: string;
+  actions?: ReactNode;
 };
 
 export default async function AdminCard({
   children,
   showActions = false,
   editHref,
-  cancelHref,
-  activateHref,
-  isActive,
-  deleteHref,
+  actions,
 }: CardProps) {
   const t = await getTranslations('Admin.Card');
 
@@ -33,7 +27,7 @@ export default async function AdminCard({
       {children}
 
       {showActions && (
-        <div className="flex flex-wrap space-x-2 space-y-2">
+        <div className="flex flex-wrap gap-2">
           {editHref && (
             <Link
               href={editHref}
@@ -43,30 +37,7 @@ export default async function AdminCard({
             </Link>
           )}
 
-          {cancelHref && (
-            <Link
-              href={cancelHref}
-              className={buttonClassName}
-            >
-              {t('cancel')}
-            </Link>
-          )}
-
-          {activateHref && (
-            <Link
-              href={activateHref}
-              className={buttonClassName}
-            >
-              {isActive ? t('deactivate') : t('activate')}
-            </Link>
-          )}
-
-          {deleteHref && (
-            <Button
-              label={t('delete')}
-              className={buttonClassName}
-            />
-          )}
+          {actions}
         </div>
       )}
     </Card>

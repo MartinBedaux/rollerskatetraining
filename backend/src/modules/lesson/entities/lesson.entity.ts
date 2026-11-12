@@ -10,6 +10,7 @@ import type { Relation } from 'typeorm';
 import { LocationEntity } from '#app/modules/location/location.entity.js';
 import { LessonLevel } from '#app/enums/lesson-level.enum.js';
 import { LessonTranslationEntity } from './lesson-translation.entity.js';
+import { LessonStatus } from '../enums/lesson-status.enum.js';
 
 @Entity('lessons')
 export class LessonEntity {
@@ -30,6 +31,27 @@ export class LessonEntity {
     enum: LessonLevel,
   })
   level!: LessonLevel;
+
+  @Column({
+    type: 'enum',
+    enum: LessonStatus,
+    default: LessonStatus.SCHEDULED,
+  })
+  status!: LessonStatus;
+
+  @Column({
+    type: 'datetime',
+    name: 'cancelled_at',
+    nullable: true,
+  })
+  cancelledAt!: Date | null;
+
+  @Column({
+    type: 'text',
+    name: 'cancellation_reason',
+    nullable: true,
+  })
+  cancellationReason!: string | null;
 
   @Column({ default: '' })
   title!: string;

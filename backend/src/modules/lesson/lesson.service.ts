@@ -13,22 +13,22 @@ import { LessonAttendeesEntity } from '#app/modules/lesson-attendees/entities/le
 import { WaitingListEntity } from '#app/modules/lesson-attendees/entities/waiting-list.entity.js';
 import { LessonRaw } from './types/lesson-raw.type.js';
 import { AdminLessonResponseDto } from './dto/admin-lesson-response.dto.js';
-import { UserEntity } from '../user/entities/user.entity.js';
+import { UserService } from '../user/user.service.js';
 import { UpdateLessonDto } from './dto/update-lesson.dto.js';
 import { ActionResponse } from '#app/types/action-response.interface.js';
 import { LessonTranslationEntity } from './entities/lesson-translation.entity.js';
 import { DEFAULT_LOCALE } from '#app/i18n/config.js';
 import { ConfigService } from '@nestjs/config';
 import { expandLessonDatetimes } from './helpers/expand-lesson-dates.js';
+import { LessonStatus } from './enums/lesson-status.enum.js';
 
 @Injectable()
 export class LessonService {
   constructor(
     @InjectRepository(LessonEntity)
     private readonly lessonRepository: Repository<LessonEntity>,
-    @InjectRepository(UserEntity)
-    private readonly userRepository: Repository<UserEntity>,
     private readonly config: ConfigService,
+    private readonly userService: UserService,
   ) {}
 
   async createLesson(
@@ -131,6 +131,29 @@ export class LessonService {
     });
   }
 
+  async cancelLesson(id: number): Promise<ActionResponse> {
+    const lesson = await this.lessonRepository.findOne({
+      where: { id },
+    });
+
+    if (!lesson) {
+      throw new NotFoundException({
+        code: 'LESSON_NOT_FOUND',
+        message: 'Lesson not found.',
+      });
+    }
+
+    if (lesson.status === LessonStatus.CANCELLED) {
+      return { success: true };
+    }
+
+    await this.lessonRepository.update(id, {
+      status: LessonStatus.CANCELLED,
+    });
+
+    return { success: true };
+  }
+
   async getLessons(
     level: LessonLevel = LessonLevel.ALL,
     locale: string = DEFAULT_LOCALE,
@@ -157,6 +180,17 @@ export class LessonService {
 
   async getAdminPastLessons(): Promise<AdminLessonResponseDto[]> {
     const lessons = await this.getPastLessons(LessonLevel.ALL);
+    return this.addDataToAdminLessons(lessons);
+  }
+
+  async getAdminCancelledLessons(): Promise<AdminLessonResponseDto[]> {
+    const lessons = await this.findLessons(
+      LessonLevel.ALL,
+      null,
+      DEFAULT_LOCALE,
+      LessonStatus.CANCELLED,
+    );
+
     return this.addDataToAdminLessons(lessons);
   }
 
@@ -200,20 +234,7 @@ export class LessonService {
       ),
     ];
 
-    const users =
-      userIds.length > 0
-        ? await this.userRepository.find({
-            where: { id: In(userIds) },
-            select: {
-              id: true,
-              firstName: true,
-              middleName: true,
-              lastName: true,
-              hasOwnSkates: true,
-              shoeSize: true,
-            },
-          })
-        : [];
+    const users = await this.userService.getUsersByIds(userIds);
 
     const usersById = new Map(users.map((user) => [user.id, user]));
 
@@ -239,22 +260,28 @@ export class LessonService {
 
   private async findLessons(
     level: LessonLevel,
-    past: boolean,
+    past: boolean | null,
     locale: string = DEFAULT_LOCALE,
+    status: LessonStatus = LessonStatus.SCHEDULED,
   ): Promise<LessonResponseDto[]> {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const query = this.getLessonQuery(this.lessonRepository, locale);
-    query.where('lesson.startDateTime ' + (past ? '<' : '>=') + ' :today', {
-      today,
-    });
+
+    if (past !== null) {
+      query.where('lesson.startDateTime ' + (past ? '<' : '>=') + ' :today', {
+        today,
+      });
+    }
 
     if (level !== LessonLevel.ALL) {
       query.andWhere('lesson.level = :level', { level });
     }
 
-    query.orderBy('lesson.startDateTime', past ? 'DESC' : 'ASC');
+    query.andWhere('lesson.status = :status', { status });
+
+    query.orderBy('lesson.startDateTime', past === false ? 'ASC' : 'DESC');
 
     const { entities, raw } = await query.getRawAndEntities<LessonRaw>();
 
@@ -447,6 +474,7 @@ export class LessonService {
       startDateTime: lesson.startDateTime,
       endDateTime: lesson.endDateTime,
       level: lesson.level,
+      status: lesson.status,
       title,
       description,
       location: {

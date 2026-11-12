@@ -19,5 +19,6 @@ import { MailModule } from '../mail/mail.module.js';
   ],
   controllers: [LessonAttendeesController],
   providers: [LessonAttendeesService],
+  exports: [LessonAttendeesService],
 })
 export class LessonAttendeesModule {}

@@ -20,6 +20,22 @@ export async function getAdminPastLessons(): Promise<AdminLesson[]> {
     cache: 'no-store',
   });
 
+  if (!response.ok) {
+    throw new Error('Failed to fetch past lessons');
+  }
+
+  return response.json();
+}
+
+export async function getAdminCancelledLessons(): Promise<AdminLesson[]> {
+  const response = await apiServer('/admin/cancelled-lessons', {
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch cancelled lessons');
+  }
+
   return response.json();
 }
 

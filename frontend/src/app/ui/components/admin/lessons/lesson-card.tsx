@@ -4,6 +4,8 @@ import { format } from 'date-fns';
 import { UserList } from '@/ui/components/admin/user-list';
 import { getTranslations } from 'next-intl/server';
 import AdminCard from '@/ui/components/admin/card/admin-card';
+import CancelLessonButton from './cancel-lesson-button';
+import { LessonStatus } from '@/types/lesson';
 
 type LessonCardProps = {
   lesson: AdminLesson;
@@ -25,7 +27,11 @@ export async function LessonCard({
     <AdminCard
       showActions={showActions}
       editHref={`/admin/lessons/${lesson.id}/edit`}
-      deleteHref={`/admin/lessons/${lesson.id}/delete`}
+      actions={
+        lesson.status === LessonStatus.SCHEDULED ? (
+          <CancelLessonButton lessonId={lesson.id} />
+        ) : undefined
+      }
     >
       <div className="flex *:mr-2">
         <div className="font-semibold">

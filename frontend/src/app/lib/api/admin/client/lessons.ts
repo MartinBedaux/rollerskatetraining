@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api/client';
+import type { ActionResponse } from '@/types/action-response.interface';
 import type { LessonLevel, LessonTranslations } from '@/types/lesson';
 
 export type AdminLessonInput = {
@@ -31,6 +32,18 @@ export async function updateAdminLesson(lessonId: number, lesson: UpdateAdminLes
   const response = await apiClient(`/lesson/${lessonId}`, {
     method: 'PUT',
     body: JSON.stringify(lesson),
+  });
+
+  return response.json();
+}
+
+export async function cancelAdminLesson(
+  lessonId: number,
+  cancellationReason?: string,
+): Promise<ActionResponse> {
+  const response = await apiClient(`/admin/lessons/${lessonId}/cancel`, {
+    method: 'PUT',
+    body: JSON.stringify({ cancellationReason }),
   });
 
   return response.json();

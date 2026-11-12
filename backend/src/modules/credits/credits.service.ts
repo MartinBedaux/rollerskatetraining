@@ -130,6 +130,21 @@ export class CreditsService {
     });
   }
 
+  async refundCancelledLesson(
+    userId: number,
+    lessonId: number,
+    manager: EntityManager,
+  ): Promise<CreditTransactionEntity> {
+    return this.refund(
+      userId,
+      1,
+      CreditTransactionType.LESSON_CANCELLATION_REFUND,
+      null,
+      lessonId,
+      manager,
+    );
+  }
+
   async consume(
     userId: number,
     lessonId: number,

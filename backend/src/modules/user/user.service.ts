@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import {
   DataSource,
   EntityManager,
+  In,
   MoreThanOrEqual,
   Repository,
 } from 'typeorm';
@@ -197,6 +198,26 @@ export class UserService {
     }
 
     return user;
+  }
+
+  async getUsersByIds(userIds: number[]): Promise<UserEntity[]> {
+    if (userIds.length === 0) {
+      return [];
+    }
+
+    return this.userRepository.find({
+      where: { id: In(userIds) },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        middleName: true,
+        hasOwnSkates: true,
+        shoeSize: true,
+        preferredLocale: true,
+      },
+    });
   }
 
   async updateUser(

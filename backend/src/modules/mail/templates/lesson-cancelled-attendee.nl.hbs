@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Les geannuleerd</title>
+</head>
+<body>
+  <p>Hoi {{firstName}},</p>
+
+  <p>Helaas is de volgende les geannuleerd:</p>
+
+  <p>
+    {{#if lesson.title}}
+      {{lesson.title}}<br>
+    {{/if}}
+    {{formatDateTime lesson.startDateTime}} - {{formatDateTime lesson.endDateTime}}
+    {{#if lesson.location}}
+      ({{lesson.location.name}})
+    {{/if}}
+  </p>
+
+  <p>
+    Je lescredit is teruggestort op je account.
+    Je kunt deze gebruiken om een andere les te boeken.
+  </p>
+
+  <p>
+    Met vriendelijke groet,<br>
+    Rollerskatetraining
+  </p>
+</body>
+</html>

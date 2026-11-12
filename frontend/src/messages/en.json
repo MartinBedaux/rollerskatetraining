@@ -262,7 +262,8 @@
         "lessons": "Lessons",
         "add": "Add lesson(s)",
         "edit": "Edit lesson(s)",
-        "past": "Past lesson(s)"
+        "past": "Past lesson(s)",
+        "cancelled": "Cancelled lesson(s)"
       },
       "UserList": {
         "name": "Name",
@@ -279,6 +280,19 @@
       },
       "AdminPastLessonsPage": {
         "title": "Past lessons"
+      },
+      "AdminCancelledLessonsPage": {
+        "title": "Cancelled lessons"
+      },
+      "CancelLessonButton": {
+        "button": "Cancel lesson",
+        "confirmTitle": "Cancel lesson",
+        "confirmMessage": "Are you sure you want to cancel this lesson? All attendees and people on the waiting list will be notified.",
+        "confirmAction": "Yes, cancel lesson",
+        "successTitle": "Lesson cancelled",
+        "success": "The lesson has successfully been cancelled.",
+        "errorTitle": "Failed to cancel",
+        "error": "Something went wrong while cancelling the lesson."
       },
       "LessonForm": {
         "addLessons": "Add lesson(s)",

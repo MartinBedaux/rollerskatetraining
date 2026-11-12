@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lesson cancelled</title>
+</head>
+<body>
+  <p>Hi {{firstName}},</p>
+
+  <p>
+    The following lesson, for which you were on the waiting list,
+    has unfortunately been cancelled:
+  </p>
+
+  <p>
+    {{#if lesson.title}}
+      {{lesson.title}}<br>
+    {{/if}}
+    {{formatDateTime lesson.startDateTime}} - {{formatDateTime lesson.endDateTime}}
+    {{#if lesson.location}}
+      ({{lesson.location.name}})
+    {{/if}}
+  </p>
+
+  <p>
+    Kind regards,<br>
+    Rollerskatetraining
+  </p>
+</body>
+</html>

@@ -308,10 +308,13 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
 
             <Fieldset
               id="location"
-              label={t('location')}
+              label={t('location') + ' (' + t('capacity') + ')'}
               type="radio"
               options={locations.map((location) => (
-                { label: location.name, value: String(location.id) }
+                { 
+                  label: location.name + ' (' + (location.capacity ?? '-') + ')',
+                  value: String(location.id)
+                }
               ))}
               value={locationId}
               onChange={setLocationId}
@@ -336,7 +339,7 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
 
                 <Input
                   id={`title-${locale}`}
-                  label={tForm('title')}
+                  label={tForm('title') + ' ' + tForm('optional')}
                   type="text"
                   value={translations[locale].title}
                   onChange={(value) =>
@@ -346,7 +349,7 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
 
                 <Input
                   id={`description-${locale}`}
-                  label={tForm('description')}
+                  label={tForm('description') + ' ' + tForm('optional')}
                   type="text"
                   value={translations[locale].description}
                   onChange={(value) =>

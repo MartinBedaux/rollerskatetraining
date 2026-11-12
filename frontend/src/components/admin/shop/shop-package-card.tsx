@@ -23,6 +23,12 @@ export async function ShopPackageCard({
     <AdminCard
       showActions={true}
       editHref={`/admin/shop/${shopPackage.id}/edit`}
+      actions={
+        <ShopPackageActiveToggle
+          packageId={shopPackage.id}
+          isActive={shopPackage.isActive}
+        />
+      }
     >
       <h2>{translation?.title ?? 'Untitled package'}</h2>
 
@@ -46,11 +52,6 @@ export async function ShopPackageCard({
         {t('status')}:{' '}
         {shopPackage.isActive ? t('active') : t('inactive')}
       </p>
-
-      <ShopPackageActiveToggle
-        packageId={shopPackage.id}
-        isActive={shopPackage.isActive}
-      />
 
       <p>
         {t('eligibility')}:{' '}

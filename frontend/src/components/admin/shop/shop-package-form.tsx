@@ -7,7 +7,7 @@ import Input from '../../input';
 import Fieldset from '../../fieldset';
 import Button from '../../button';
 import { useFeedback } from '../../feedback/use-feedback';
-import { createAdminShopPackage } from '../../../lib/api/admin/client/shop-packages';
+import { createAdminShopPackage, updateAdminShopPackage } from '../../../lib/api/admin/client/shop-packages';
 import type { AdminShopPackageInput } from '../../../lib/api/admin/client/shop-packages';
 import {
   DEFAULT_LOCALE,
@@ -20,6 +20,7 @@ import {
 } from '../../../types/shop-package';
 import { AdminShopPackage } from '../../../types/admin/admin-shop-package';
 import { toDateTimeLocal } from '../../../lib/helpers/datetime';
+import { useUnsavedChanges } from '../../feedback/use-unsaved-changes';
 
 type ShopPackageFormProps = | {
     mode: 'create';
@@ -30,28 +31,49 @@ type ShopPackageFormProps = | {
     shopPackage: AdminShopPackage;
   };
 
-export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormProps) {
-  const [translations, setTranslations] = useState<
-    Record<Locale, ShopPackageTranslation>
-  >(() =>
-    Object.fromEntries(
-      SUPPORTED_LOCALES.map((locale) => [
-        locale,
-        { title: shopPackage?.translations[locale]?.title ?? '',
-          description: shopPackage?.translations[locale]?.description ?? '',
-        },
-      ]),
-    ) as Record<Locale, ShopPackageTranslation>,
-  );
-  const [credits, setCredits] = useState(shopPackage?.credits ?? '10');
-  const [price, setPrice] = useState(shopPackage ? (shopPackage.priceInCents / 100).toFixed(2) : '0.00');
-  const [eligibilityType, setEligibilityType] =
-    useState<ShopPackageEligibilityType>(
+function buildInitialTranslations(
+  shopPackage?: AdminShopPackage,
+): Record<Locale, ShopPackageTranslation> {
+  return Object.fromEntries(
+    SUPPORTED_LOCALES.map((locale) => [
+      locale,
+      {
+        title: shopPackage?.translations[locale]?.title ?? '',
+        description: shopPackage?.translations[locale]?.description ?? '',
+      },
+    ]),
+  ) as Record<Locale, ShopPackageTranslation>;
+}
+
+function buildInitialValues(shopPackage?: AdminShopPackage) {
+  return {
+    translations: buildInitialTranslations(shopPackage),
+    credits: shopPackage?.credits ?? '10',
+    price: shopPackage
+      ? (shopPackage.priceInCents / 100).toFixed(2)
+      : '0.00',
+    eligibilityType:
       shopPackage?.eligibilityType ?? ShopPackageEligibilityType.REGULAR,
-    );
-  const [isActive, setIsActive] = useState(shopPackage?.isActive ?? true);
-  const [startsAt, setStartsAt] = useState(toDateTimeLocal(shopPackage?.startsAt));
-  const [endsAt, setEndsAt] = useState(toDateTimeLocal(shopPackage?.endsAt));
+    isActive: shopPackage?.isActive ?? true,
+    startsAt: toDateTimeLocal(shopPackage?.startsAt),
+    endsAt: toDateTimeLocal(shopPackage?.endsAt),
+  };
+}
+
+export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormProps) {
+  const [initialValues, setInitialValues] = useState(
+    () => buildInitialValues(shopPackage),
+  );
+
+  const [translations, setTranslations] = useState(initialValues.translations);
+  const [credits, setCredits] = useState(initialValues.credits);
+  const [price, setPrice] = useState(initialValues.price);
+  const [eligibilityType, setEligibilityType] =
+    useState<ShopPackageEligibilityType>(initialValues.eligibilityType);
+  const [isActive, setIsActive] = useState(initialValues.isActive);
+  const [startsAt, setStartsAt] = useState(initialValues.startsAt);
+  const [endsAt, setEndsAt] = useState(initialValues.endsAt);
+
   const [loading, setLoading] = useState(false);
 
   const { showToast, showDialog, runWithLoading } = useFeedback();
@@ -63,6 +85,21 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
   const tEligibility = useTranslations(
     'Admin.Shop.ShopPackage.eligibilityTypes',
   );
+
+  const currentValues = {
+    translations,
+    credits,
+    price,
+    eligibilityType,
+    isActive,
+    startsAt,
+    endsAt,
+  };
+
+  const hasChanges =
+    JSON.stringify(currentValues) !== JSON.stringify(initialValues);
+
+  useUnsavedChanges(hasChanges);
 
   function handleTranslationChange(
     locale: Locale,
@@ -111,8 +148,6 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
       return;
     }
 
-    console.log('Translations before submit:', translations);
-
     const packageData: AdminShopPackageInput = {
       translations: Object.fromEntries(
         SUPPORTED_LOCALES
@@ -146,32 +181,38 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
     setLoading(true);
 
     try {
-      await runWithLoading(() => createAdminShopPackage(packageData));
+      if (mode === 'create') {
+        await runWithLoading(() =>
+          createAdminShopPackage(packageData),
+        );
+      } else {
+        await runWithLoading(() =>
+          updateAdminShopPackage(shopPackage.id, packageData),
+        );
+      }
 
       showToast({
         type: 'success',
         message: mode === 'create' ? t('successCreate') : t('successUpdate'),
       });
 
-      setTranslations(
-        Object.fromEntries(
-          SUPPORTED_LOCALES.map((locale) => [
-            locale,
-            { title: '', description: '' },
-          ]),
-        ) as Record<Locale, ShopPackageTranslation>,
-      );
-
       if (mode === 'edit') {
+        setInitialValues(currentValues);
         return;
       }
 
+      setTranslations(buildInitialTranslations());
       setCredits('0');
       setPrice('0.00');
       setEligibilityType(ShopPackageEligibilityType.REGULAR);
       setIsActive(true);
       setStartsAt('');
       setEndsAt('');
+
+      setInitialValues({
+        ...buildInitialValues(),
+        credits: '0',
+      });
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : t('errorCreate');
@@ -210,7 +251,7 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
 
             <Input
               id={`description-${locale}`}
-              label={tForm('description')}
+              label={tForm('description') + ' ' + tForm('optional')}
               type="text"
               value={translations[locale].description ?? ''}
               onChange={(value) =>

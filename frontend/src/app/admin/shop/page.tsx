@@ -1,6 +1,6 @@
-import { getAdminShopPackages } from '@/lib/api/admin/server/shop-packages';
+import { getAdminShopPackages } from '../../../lib/api/admin/server/shop-packages';
 import { getTranslations } from 'next-intl/server';
-import { ShopPackageCard } from '@/ui/components/admin/shop/shop-package-card';
+import { ShopPackageCard } from '../../../components/admin/shop/shop-package-card';
 
 export default async function AdminShopPage() {
   const packages = await getAdminShopPackages();

@@ -1,9 +1,9 @@
 'use client';
 
-import Button from '@/ui/components/button';
-import { simulateMockPayment } from '@/lib/api/client/payments';
+import Button from '../../../../../components/button';
+import { simulateMockPayment } from '../../../../../lib/api/client/payments';
 import { useTranslations } from 'next-intl';
-import { useFeedback } from '@/ui/components/feedback/use-feedback';
+import { useFeedback } from '../../../../../components/feedback/use-feedback';
 
 type MockCheckoutProps = {
   purchaseId: number;

@@ -1,5 +1,5 @@
-import { getCurrentUser } from '@/lib/api/server/users';
-import UserProfileForm from '@/ui/components/users/user-profile-form';
+import { getCurrentUser } from '../../../../lib/api/server/users';
+import UserProfileForm from '../../../../components/users/user-profile-form';
 import { getTranslations } from 'next-intl/server';
 
 export default async function EditProfilePage() {

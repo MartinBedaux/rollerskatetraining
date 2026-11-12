@@ -1,6 +1,6 @@
-import { LessonCard } from '@/ui/components/admin/lessons/lesson-card';
-import { AdminLesson } from '@/types/admin/admin-lesson';
-import { getAdminPastLessons } from '@/lib/api/admin/server/lessons';
+import { LessonCard } from '../../../../components/admin/lessons/lesson-card';
+import { AdminLesson } from '../../../../types/admin/admin-lesson';
+import { getAdminPastLessons } from '../../../../lib/api/admin/server/lessons';
 import { getTranslations } from 'next-intl/server';
 
 export default async function AdminPastLessonsPage() {

@@ -1,9 +1,9 @@
-import { getShopPackage } from '@/lib/api/server/shop-packages';
-import Button from '@/ui/components/button';
-import Card from '@/ui/components/card/card';
+import { getShopPackage } from '../../../../lib/api/server/shop-packages';
+import Button from '../../../../components/button';
+import Card from '../../../../components/card/card';
 import { getLocale, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import CheckoutButton from '@/ui/components/shop/checkout-button';
+import CheckoutButton from '../../../../components/shop/checkout-button';
 
 type ShopPackagePageProps = {
   params: Promise<{ 

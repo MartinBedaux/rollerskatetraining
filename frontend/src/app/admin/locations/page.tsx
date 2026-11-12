@@ -1,5 +1,5 @@
-import { getLocations } from "@/lib/api/server/locations";
-import { LocationCard } from "@/ui/components/admin/locations/location-card";
+import { getLocations } from "../../../lib/api/server/locations";
+import { LocationCard } from "../../../components/admin/locations/location-card";
 import { getTranslations } from "next-intl/server";
 
 

@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { forgotPassword } from '@/lib/api/client/users';
-import Input from '@/ui/components/input';
-import Button from '@/ui/components/button';
+import { forgotPassword } from '../../../lib/api/client/users';
+import Input from '../../../components/input';
+import Button from '../../../components/button';
 import type { SubmitEvent } from 'react';
 import { useTranslations } from 'next-intl';
-import { useFeedback } from '@/ui/components/feedback/use-feedback';
+import { useFeedback } from '../../../components/feedback/use-feedback';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');

@@ -1,15 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { login } from '@/lib/api/client/users';
+import { login } from '../../../lib/api/client/users';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Input from '@/ui/components/input';
-import Button from '@/ui/components/button';
+import Input from '../../../components/input';
+import Button from '../../../components/button';
 import type { SubmitEvent } from 'react';
 import Link from 'next/link';
-import { getSafeReturnUrl } from '@/lib/auth/return-url';
+import { getSafeReturnUrl } from '../../../lib/auth/return-url';
 import { useTranslations } from 'next-intl';
-import { useFeedback } from '@/ui/components/feedback/use-feedback';
+import { useFeedback } from '../../../components/feedback/use-feedback';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');

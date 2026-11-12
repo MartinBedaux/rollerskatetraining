@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getAuthenticatedUser } from '@/lib/auth/auth';
+import { getAuthenticatedUser } from '../../lib/auth/auth';
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
-import Header from "@/ui/components/header/header";
-import BottomNavigation from '@/ui/components/navigation/bottom-navigation';
+import Header from "../../components/header/header";
+import BottomNavigation from '../../components/navigation/bottom-navigation';
 
 import {
   LayoutDashboard,
@@ -14,7 +14,7 @@ import {
   User,
   LogOut,
 } from 'lucide-react';
-import PageContent from "@/ui/components/page-content/page-content";
+import PageContent from "../../components/page-content/page-content";
 
 interface MainDashboardLayoutProps {
   children: ReactNode

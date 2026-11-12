@@ -1,5 +1,5 @@
-import { getLocation } from "@/lib/api/admin/server/locations";
-import LocationForm from "@/ui/components/admin/locations/locations-form";
+import { getLocation } from "../../../../../lib/api/admin/server/locations";
+import LocationForm from "../../../../../components/admin/locations/locations-form";
 
 type AdminLocationsEditPageProps = {
   params: Promise<{

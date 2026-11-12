@@ -1,5 +1,5 @@
-import ShopPackageForm from '@/ui/components/admin/shop/shop-package-form';
-import { getAdminShopPackage } from '@/lib/api/admin/server/shop-packages';
+import ShopPackageForm from '../../../../../components/admin/shop/shop-package-form';
+import { getAdminShopPackage } from '../../../../../lib/api/admin/server/shop-packages';
 
 type AdminShopPackageEditPageProps = {
   params: Promise<{

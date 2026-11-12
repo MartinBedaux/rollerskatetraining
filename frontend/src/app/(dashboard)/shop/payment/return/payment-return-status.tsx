@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { getPurchaseStatus } from '@/lib/api/client/payments';
-import { type PurchaseStatusResponse, CreditPurchaseStatus } from '@/types/payment';
+import { getPurchaseStatus } from '../../../../../lib/api/client/payments';
+import { type PurchaseStatusResponse, CreditPurchaseStatus } from '../../../../../types/payment';
 
 
 type PaymentReturnStatusProps = {

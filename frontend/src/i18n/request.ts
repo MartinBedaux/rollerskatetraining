@@ -1,6 +1,6 @@
 import { getRequestConfig } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
-import { getAuthenticatedUser } from '@/lib/auth/auth';
+import { getAuthenticatedUser } from '../lib/auth/auth';
 import {
   DEFAULT_LOCALE,
   messagesByLocale,

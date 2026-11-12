@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from 'next-intl/server';
-import Header from "@/ui/components/header/header";
-import BottomNavigation from '@/ui/components/navigation/bottom-navigation';
+import Header from "../../components/header/header";
+import BottomNavigation from '../../components/navigation/bottom-navigation';
 
 import {
   Home,
@@ -9,7 +9,7 @@ import {
   LogIn,
   UserPlus,
 } from 'lucide-react';
-import PageContent from "@/ui/components/page-content/page-content";
+import PageContent from "../../components/page-content/page-content";
 
 export default async function PublicLayout({
   children,

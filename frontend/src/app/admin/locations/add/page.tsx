@@ -1,4 +1,4 @@
-import LocationForm from "@/ui/components/admin/locations/locations-form";
+import LocationForm from "../../../../components/admin/locations/locations-form";
 
 export default function AdminLocationsAddPage() {
   return (

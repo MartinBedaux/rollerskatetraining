@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "@/ui/styles/globals.css";
-import Header from "@/ui/components/header/header";
-
-import "@/ui/styles/temp.css";
-import FeedbackRoot from "./ui/components/feedback/feedback-root";
+import "../styles/globals.css";
+import "../styles/temp.css";
+import FeedbackRoot from "../components/feedback/feedback-root";
 
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';

@@ -1,5 +1,5 @@
-import { getCurrentUser } from '@/lib/api/server/users';
-import ProfileActions from '@/ui/components/users/profile-actions';
+import { getCurrentUser } from '../../../lib/api/server/users';
+import ProfileActions from '../../../components/users/profile-actions';
 import { getTranslations } from 'next-intl/server';
 
 export default async function ProfilePage() {

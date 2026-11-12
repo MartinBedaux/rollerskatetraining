@@ -1,4 +1,4 @@
-import { verifyEmail } from "@/lib/api/client/users";
+import { verifyEmail } from "../../../../lib/api/client/users";
 import { getTranslations } from 'next-intl/server';
 
 interface VerifyEmailPageProps {

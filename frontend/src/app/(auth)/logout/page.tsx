@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { logout } from '@/lib/api/client/users';
+import { logout } from '../../../lib/api/client/users';
 import { useRouter } from 'next/navigation';
-import Button from '@/ui/components/button';
+import Button from '../../../components/button';
 import type { SubmitEvent } from 'react';
 import { useTranslations } from 'next-intl';
-import { useFeedback } from '@/ui/components/feedback/use-feedback';
+import { useFeedback } from '../../../components/feedback/use-feedback';
 
 export default function LogoutPage() {
   const [loading, setLoading] = useState(false);

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { getCurrentUser } from '@/lib/api/server/users';
-import { getLesson } from '@/lib/api/server/lessons';
-import { LessonCard } from '@/ui/components/lessons/lesson-card';
-import { Lesson } from '@/types/lesson';
+import { getCurrentUser } from '../../../../lib/api/server/users';
+import { getLesson } from '../../../../lib/api/server/lessons';
+import { LessonCard } from '../../../../components/lessons/lesson-card';
+import { Lesson } from '../../../../types/lesson';
 import { getTranslations } from 'next-intl/server';
 
 type LessonPageProps = {

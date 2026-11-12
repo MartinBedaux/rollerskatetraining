@@ -1,5 +1,5 @@
-import { getShopPackages } from '@/lib/api/server/shop-packages';
-import ShopPackageCard from '@/ui/components/shop/shop-package-card';
+import { getShopPackages } from '../../../lib/api/server/shop-packages';
+import ShopPackageCard from '../../../components/shop/shop-package-card';
 import { getTranslations } from 'next-intl/server';
 
 export default async function ShopPage() {

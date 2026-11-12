@@ -1,10 +1,10 @@
-import { getAuthenticatedUser } from "@/lib/auth/auth";
+import { getAuthenticatedUser } from "../../lib/auth/auth";
 import Link from "next/link";
 import type { ReactNode } from 'react';
-import { Role } from '@/types/user';
+import { Role } from '../../types/user';
 import { redirect } from "next/navigation";
 import { getTranslations } from 'next-intl/server';
-import Header from "@/ui/components/header/header";
+import Header from "../../components/header/header";
 
 interface AdminLayoutProps {
   children: ReactNode;

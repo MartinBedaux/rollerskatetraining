@@ -1,5 +1,5 @@
-import { getAuthenticatedUser } from '@/lib/auth/auth';
-import EmailVerificationNotice from '@/ui/components/email-verification/email-verification-notice';
+import { getAuthenticatedUser } from '../../../lib/auth/auth';
+import EmailVerificationNotice from '../../../components/email-verification/email-verification-notice';
 import { getTranslations } from 'next-intl/server';
 
 export default async function DashboardPage() {

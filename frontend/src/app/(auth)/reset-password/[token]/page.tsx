@@ -1,14 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { resetPassword } from '@/lib/api/client/users';
+import { resetPassword } from '../../../../lib/api/client/users';
 import { useParams, useRouter } from 'next/navigation';
-import Input from '@/ui/components/input';
-import Button from '@/ui/components/button';
+import Input from '../../../../components/input';
+import Button from '../../../../components/button';
 import type { SubmitEvent } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useFeedback } from '@/ui/components/feedback/use-feedback';
+import { useFeedback } from '../../../../components/feedback/use-feedback';
 
 export default function ResetPasswordPage() {
   const params = useParams();

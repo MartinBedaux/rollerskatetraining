@@ -1,14 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { register, RegisterUserInput } from '@/lib/api/client/users';
+import { register, RegisterUserInput } from '../../../lib/api/client/users';
 import { useRouter } from 'next/navigation';
-import Input from '@/ui/components/input';
-import UserForm from '@/ui/components/users/user-form';
-import type { UserFormValues } from '@/ui/components/users/user-form';
+import Input from '../../../components/input';
+import UserForm from '../../../components/users/user-form';
+import type { UserFormValues } from '../../../components/users/user-form';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useFeedback } from '@/ui/components/feedback/use-feedback';
+import { useFeedback } from '../../../components/feedback/use-feedback';
 
 export default function RegisterPage() {
   const [password, setPassword] = useState('');

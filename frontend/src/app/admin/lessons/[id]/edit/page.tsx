@@ -1,6 +1,6 @@
-import { getLocations } from '@/lib/api/server/locations';
-import { getAdminLesson } from '@/lib/api/admin/server/lessons';
-import LessonForm from '@/ui/components/admin/lessons/lesson-form';
+import { getLocations } from '../../../../../lib/api/server/locations';
+import { getAdminLesson } from '../../../../../lib/api/admin/server/lessons';
+import LessonForm from '../../../../../components/admin/lessons/lesson-form';
 
 type AdminLessonsEditPageProps = {
   params: Promise<{

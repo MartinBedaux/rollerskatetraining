@@ -1,7 +1,7 @@
-import { getAuthenticatedUser } from "@/lib/auth/auth";
-import { getLessons } from '@/lib/api/server/lessons';
-import { LessonCard } from '@/ui/components/lessons/lesson-card';
-import { Lesson } from '@/types/lesson';
+import { getAuthenticatedUser } from "../../../lib/auth/auth";
+import { getLessons } from '../../../lib/api/server/lessons';
+import { LessonCard } from '../../../components/lessons/lesson-card';
+import { Lesson } from '../../../types/lesson';
 import { getTranslations } from 'next-intl/server';
 
 export default async function LessonsPage() {

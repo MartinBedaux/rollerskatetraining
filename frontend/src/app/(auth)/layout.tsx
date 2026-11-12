@@ -1,4 +1,4 @@
-import Header from "@/ui/components/header/header";
+import Header from "../../components/header/header";
 import { getTranslations } from "next-intl/server";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {

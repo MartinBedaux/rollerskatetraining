@@ -265,7 +265,6 @@ export class LessonService {
     status: LessonStatus = LessonStatus.SCHEDULED,
   ): Promise<LessonResponseDto[]> {
     const today = new Date();
-    today.setHours(0, 0, 0, 0);
 
     const query = this.getLessonQuery(this.lessonRepository, locale);
 
@@ -372,6 +371,17 @@ export class LessonService {
       throw new NotFoundException(`Lesson with id ${id} not found`);
     }
     return lesson.startDateTime;
+  }
+
+  async getUpcomingLessons(
+    userId: number,
+    locale: string = DEFAULT_LOCALE,
+  ): Promise<LessonResponseDto[]> {
+    const lessons = await this.findLessons(LessonLevel.ALL, false, locale);
+
+    return lessons
+      .slice(0, 2)
+      .filter((lesson) => !lesson.attendeeIds.includes(userId));
   }
 
   private getLessonQuery(

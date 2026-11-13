@@ -13,6 +13,7 @@ import { WaitingListEntity } from '#app/modules/lesson-attendees/entities/waitin
 import { CancelWaitingListResult } from './enums/cancel-waiting-list-result.enum.js';
 import { MailService } from '#app/modules/mail/mail.service.js';
 import { LessonResponseDto } from '../lesson/dto/lesson-response.dto.js';
+import { LessonLevel } from '../lesson/enums/lesson-level.enum.js';
 
 @Injectable()
 export class LessonAttendeesService {
@@ -164,6 +165,34 @@ export class LessonAttendeesService {
     return attendees.map((attendee) => attendee.userId);
   }
 
+  async getUserLessons(
+    userId: number,
+    locale?: string,
+  ): Promise<LessonResponseDto[]> {
+    const attendeeRecords = await this.lessonAttendeesRepository.find({
+      where: {
+        userId,
+        cancelDate: IsNull(),
+      },
+      select: {
+        lessonId: true,
+      },
+    });
+
+    const lessonIds = attendeeRecords.map((attendee) => attendee.lessonId);
+
+    if (lessonIds.length === 0) {
+      return [];
+    }
+
+    const lessons = await this.lessonService.getLessons(
+      LessonLevel.ALL,
+      locale,
+    );
+
+    return lessons.filter((lesson) => lessonIds.includes(lesson.id));
+  }
+
   private async notifyWaitingList(
     lesson: LessonResponseDto,
     cancellingUserId: number,
@@ -207,6 +236,10 @@ export class LessonAttendeesService {
   ): Promise<AddToWaitingListResult> {
     await this.userService.getById(userId);
     const lesson = await this.lessonService.getLesson(lessonId);
+
+    if (lesson.startDateTime < new Date()) {
+      return AddToWaitingListResult.LESSON_STARTED;
+    }
 
     const capacity = lesson.location?.capacity;
 

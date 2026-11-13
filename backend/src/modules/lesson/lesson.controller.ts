@@ -15,6 +15,8 @@ import { UpdateLessonDto } from '#app/modules/lesson/dto/update-lesson.dto.js';
 import { LessonLevel } from '#app/modules/lesson/enums/lesson-level.enum.js';
 import { AuthGuard } from '#app/guards/auth.guard.js';
 import type { ActionResponse } from '#app/common/types/action-response.interface.js';
+import { User } from '../user/decorators/user.decorator.js';
+import { LessonResponseDto } from './dto/lesson-response.dto.js';
 
 @Controller()
 @UseGuards(AuthGuard)
@@ -32,6 +34,14 @@ export class LessonController {
     @Query('locale') locale: string | undefined,
   ) {
     return this.lessonService.getLessons(level, locale);
+  }
+
+  @Get('lessons/upcoming')
+  async getUpcomingLessons(
+    @User('id') currentUserId: number,
+    @Query('locale') locale?: string,
+  ): Promise<LessonResponseDto[]> {
+    return this.lessonService.getUpcomingLessons(currentUserId, locale);
   }
 
   @Get('lessons/:id')

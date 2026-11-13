@@ -116,7 +116,16 @@
   },
   "DashboardPage": {
     "title": "Dashboard",
-    "notLoggedIn": "You are not logged in."
+    "notLoggedIn": "You are not logged in.",
+    "credits": "Credits",
+    "creditsBalance": "You have <strong>{credits}</strong> credits.",
+    "buyCredits": "Buy credits",
+    "myLessons": "My lessons",
+    "notSignedUp": "You are not signed up for any lessons.",
+    "upcomingLessons": "Upcoming lessons",
+    "DashboardLessonCard": {
+      "viewLesson": "View lesson"
+    }
   },
   "LessonsPage": {
     "title": "Lessons"

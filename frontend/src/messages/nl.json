@@ -116,7 +116,16 @@
   },
   "DashboardPage": {
     "title": "Dashboard",
-    "notLoggedIn": "Je bent niet ingelogd."
+    "notLoggedIn": "Je bent niet ingelogd.",
+    "credits": "Credits",
+    "creditsBalance": "Je hebt <strong>{credits}</strong> credits.",
+    "buyCredits": "Credits kopen",
+    "myLessons": "Mijn lessen",
+    "notSignedUp": "Je bent nog niet ingeschreven voor een les.",
+    "upcomingLessons": "Eerstvolgende lessen",
+    "DashboardLessonCard": {
+      "viewLesson": "Bekijk les"
+    }
   },
   "LessonsPage": {
     "title": "Lessen"

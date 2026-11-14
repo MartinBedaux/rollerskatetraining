@@ -14,6 +14,8 @@ import { AdminLessonModule } from './modules/admin/admin-lesson/admin-lesson.mod
 import { ShopModule } from './modules/shop/shop.module.js';
 import { AdminShopModule } from './modules/admin/admin-shop/admin-shop.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -28,9 +30,21 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
     ShopModule,
     AdminShopModule,
     PaymentsModule,
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60_000,
+        limit: 10,
+      },
+    ]),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {

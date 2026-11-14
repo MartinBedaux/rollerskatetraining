@@ -20,12 +20,15 @@ import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 import type { UserType } from '#app/types/user.types.js';
 import { UpdatePreferredLocaleDto } from './dto/update-preferred-locale.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller()
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post('users/register')
+  @Throttle({ default: { limit: 5, ttl: 900_000 } })
   async createUser(
     @Body() createUserDto: CreateUserDto,
   ): Promise<ActionResponse> {
@@ -34,6 +37,7 @@ export class UserController {
   }
 
   @Post('users/login')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   async loginUser(
     @Body('user') loginUserDto: LoginUserDto,
     @Res({ passthrough: true }) response: Response,
@@ -68,6 +72,7 @@ export class UserController {
 
   @Post('users/resend-verification-email')
   @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: 3, ttl: 900_000 } })
   async resendVerificationEmail(
     @User('id') userId: number,
   ): Promise<ActionResponse> {
@@ -75,6 +80,7 @@ export class UserController {
   }
 
   @Post('users/forgot-password')
+  @Throttle({ default: { limit: 5, ttl: 900_000 } })
   async forgotPassword(
     @Body() forgotPasswordDto: ForgotPasswordDto,
   ): Promise<ActionResponse> {
@@ -82,10 +88,20 @@ export class UserController {
   }
 
   @Post('users/reset-password')
+  @Throttle({ default: { limit: 5, ttl: 900_000 } })
   async resetPassword(
     @Body() resetPasswordDto: ResetPasswordDto,
   ): Promise<ActionResponse> {
     return this.userService.resetPassword(resetPasswordDto);
+  }
+
+  @Patch('users/change-password')
+  @UseGuards(AuthGuard)
+  async changePassword(
+    @User('id') userId: number,
+    @Body() changePasswordDto: ChangePasswordDto,
+  ): Promise<ActionResponse> {
+    return this.userService.changePassword(userId, changePasswordDto);
   }
 
   @Get('users')

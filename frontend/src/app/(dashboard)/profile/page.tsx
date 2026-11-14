@@ -41,6 +41,7 @@ export default async function ProfilePage() {
 
       <ProfileActions
         editLabel={t('editProfile')}
+        editPasswordLabel={t('editPassword')}
         logoutLabel={t('logout')}
       />
     </>

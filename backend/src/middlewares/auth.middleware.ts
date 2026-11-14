@@ -33,6 +33,17 @@ export class AuthMiddleware implements NestMiddleware {
       }
 
       const user = await this.userService.getById(decoded.id);
+
+      if (
+        !('tokenVersion' in decoded) ||
+        typeof decoded.tokenVersion !== 'number' ||
+        decoded.tokenVersion !== user.tokenVersion
+      ) {
+        req.user = undefined;
+        next();
+        return;
+      }
+
       req.user = user;
       next();
     } catch (error) {

@@ -78,7 +78,8 @@
     "loginFailed": "Login failed",
     "registrationSuccess": "Registration successful. You can now log in with your new account.",
     "passwordResetSuccess": "Password reset successful. You can now log in with your new password.",
-    "forgotPassword": "Forgot password"
+    "forgotPassword": "Forgot password",
+    "accountTemporarilyLocked": "Your account has been temporarily locked due to too many failed login attempts. Please try again later."
   },
   "LogoutPage": {
     "title": "Log out",
@@ -99,6 +100,40 @@
     "goToLogin": "Go to login",
     "forgotPassword": "Forgot password"
   },
+  "ChangePasswordForm": {
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "submit": "Change password",
+    "success": "Your password has been changed successfully.",
+    "failed": "Changing your password failed."
+  },
+  "PasswordInput": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "checkingStrength": "Checking password strength...",
+    "minimumLength": "At least 15 characters",
+    "maximumLength": "No more than 128 characters",
+    "strength": {
+      "0": "Very weak",
+      "1": "Weak",
+      "2": "Fair",
+      "3": "Strong",
+      "4": "Very strong"
+    }
+  },
+  "PasswordErrors": {
+    "PASSWORD_TOO_SHORT": "Your password must contain at least 15 characters.",
+    "PASSWORD_TOO_LONG": "Your password cannot contain more than 128 characters.",
+    "PASSWORD_COMPROMISED": "This password has been found in a data breach. Please choose another password.",
+    "PASSWORD_CHECK_UNAVAILABLE": "Password security checks are temporarily unavailable. Please try again later.",
+    "CURRENT_PASSWORD_INCORRECT": "Your current password is incorrect."
+  },
+  "UserErrors": {
+    "EMAIL_ALREADY_EXISTS": "An account with this email already exists.",
+    "USERNAME_ALREADY_EXISTS": "An account with this username already exists.",
+    "EMAIL_NOT_FOUND": "No account with this email was found.",
+    "USERNAME_NOT_FOUND": "No account with this username was found."
+  },
   "VerifyEmailPage": {
     "title": "Email verification",
     "email_verified": "Your email address has been verified successfully.",
@@ -112,7 +147,8 @@
     "description": "Your email address needs to be verified.",
     "button": "Resend verification email",
     "newVerfificationMailSent": "A new verification email has been sent.",
-    "somethingWentWrong": "Something went wrong. Please try again."
+    "somethingWentWrong": "Something went wrong. Please try again.",
+    "tooManyRequests": "You have requested a verification email too many times. Please try again in 15 minutes."
   },
   "DashboardPage": {
     "title": "Dashboard",
@@ -235,11 +271,15 @@
     "title": "Profile",
     "personalDetails": "Personal details",
     "editProfile": "Edit profile",
+    "editPassword": "Change password",
     "logout": "Logout",
     "EditProfilePage": {
       "title": "Edit profile",
       "profileUpdated": "Your profile has been updated.",
       "updateFailed": "Failed to update your profile."
+    },
+    "EditPasswordPage": {
+      "title": "Change password"
     }
   },
   "Admin" : {

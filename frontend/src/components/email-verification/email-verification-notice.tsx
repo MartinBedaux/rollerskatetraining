@@ -5,6 +5,7 @@ import Button from '../button';
 import { resendVerificationEmail } from '../../lib/api/client/users';
 import { useTranslations } from 'next-intl';
 import { useFeedback } from '../feedback/use-feedback';
+import { ApiError } from '../../lib/api/client';
 
 interface EmailVerificationNoticeProps {
   emailVerified: boolean;
@@ -22,13 +23,33 @@ export default function EmailVerificationNotice({ emailVerified }: EmailVerifica
   }
   
   async function handleClick() {
-    const result = await runWithLoading(() => resendVerificationEmail());
+    try {
+      const result = await runWithLoading(() => resendVerificationEmail());
 
-    if (result.success) {
-      showToast({ type: 'success', message: t('newVerfificationMailSent') });
-      setDisabled(true);
-    } else {
-      showToast({ type: 'error', message: t('somethingWentWrong') });
+      if (result.success) {
+        showToast({
+          type: 'success',
+          message: t('newVerfificationMailSent'),
+        });
+        setDisabled(true);
+      } else {
+        showToast({
+          type: 'error',
+          message: t('somethingWentWrong'),
+        });
+      }
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 429) {
+        showToast({
+          type: 'error',
+          message: t('tooManyRequests'),
+        });
+      } else {
+        showToast({
+          type: 'error',
+          message: t('somethingWentWrong'),
+        });
+      }
     }
   }
 

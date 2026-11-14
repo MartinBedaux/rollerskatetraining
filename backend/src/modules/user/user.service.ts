@@ -1,4 +1,9 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { CreateUserDto } from '#app/modules/user/dto/create-user.dto.js';
 import { UserEntity } from './entities/user.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -12,7 +17,6 @@ import {
 import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '#app/config/app.config.js';
 import { LoginUserDto } from '#app/modules/user/dto/login-user.dto.js';
-import { compare, hash } from 'bcrypt';
 import { UpdateUserDto } from '#app/modules/user/dto/update-user.dto.js';
 import { CreditBalanceEntity } from '../credits/entities/credit-balance.entity.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
@@ -25,6 +29,10 @@ import type { ActionResponse } from '#app/common/types/action-response.interface
 import { VerifyEmailResult } from './enums/verify-email-result.enum.js';
 import { UserType } from '#app/types/user.types.js';
 import { Locale } from '#app/common/types/locale.types.js';
+import { PasswordPolicyService } from './password/password-policy.service.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { ChangePasswordError } from './password/change-password.errors.js';
+import { PasswordHashService } from './password/password-hash.service.js';
 
 @Injectable()
 export class UserService {
@@ -41,9 +49,15 @@ export class UserService {
     private readonly emailVerificationRepository: Repository<EmailVerificationEntity>,
 
     private readonly mailerService: MailerService,
+
+    private readonly passwordPolicyService: PasswordPolicyService,
+
+    private readonly passwordHashService: PasswordHashService,
   ) {}
 
   async createUser(createUserDto: CreateUserDto): Promise<UserEntity> {
+    await this.passwordPolicyService.validatePassword(createUserDto.password);
+
     const userByEmail = await this.userRepository.findOne({
       where: {
         email: createUserDto.email,
@@ -62,8 +76,13 @@ export class UserService {
       const creditBalanceRepository =
         manager.getRepository(CreditBalanceEntity);
 
+      const hashedPassword = await this.passwordHashService.hashPassword(
+        createUserDto.password,
+      );
+
       const newUser = userRepository.create({
         ...createUserDto,
+        password: hashedPassword,
         shoeSize: createUserDto.hasOwnSkates ? null : createUserDto.shoeSize,
       });
 
@@ -241,37 +260,100 @@ export class UserService {
   }
 
   async loginUser(loginUserDto: LoginUserDto): Promise<UserEntity> {
-    const userByEmail = await this.userRepository.findOne({
-      where: {
-        email: loginUserDto.email,
-      },
-      select: {
-        id: true,
-        email: true,
-        password: true,
-        firstName: true,
-        lastName: true,
-        middleName: true,
-      },
+    const result = await this.dataSource.transaction(async (manager) => {
+      const userRepository = manager.getRepository(UserEntity);
+
+      const userByEmail = await userRepository.findOne({
+        where: { email: loginUserDto.email },
+        select: {
+          id: true,
+          email: true,
+          password: true,
+          firstName: true,
+          lastName: true,
+          middleName: true,
+          failedLoginAttempts: true,
+          failedLoginAttemptsStartedAt: true,
+          loginLockedUntil: true,
+          tokenVersion: true,
+        },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!userByEmail) {
+        return { kind: 'invalid' as const };
+      }
+
+      if (
+        userByEmail.loginLockedUntil &&
+        userByEmail.loginLockedUntil > new Date()
+      ) {
+        return { kind: 'locked' as const };
+      }
+
+      const isPasswordCorrect = await this.passwordHashService.verifyPassword(
+        loginUserDto.password,
+        userByEmail.password,
+      );
+
+      if (!isPasswordCorrect) {
+        const now = new Date();
+
+        const attemptsWindowExpired =
+          !userByEmail.failedLoginAttemptsStartedAt ||
+          now.getTime() - userByEmail.failedLoginAttemptsStartedAt.getTime() >
+            15 * 60 * 1000;
+
+        if (attemptsWindowExpired) {
+          userByEmail.failedLoginAttempts = 0;
+          userByEmail.failedLoginAttemptsStartedAt = now;
+        }
+
+        userByEmail.failedLoginAttempts += 1;
+
+        if (userByEmail.failedLoginAttempts >= 5) {
+          userByEmail.loginLockedUntil = new Date(
+            now.getTime() + 15 * 60 * 1000,
+          );
+          userByEmail.failedLoginAttempts = 0;
+          userByEmail.failedLoginAttemptsStartedAt = null;
+        }
+
+        await userRepository.save(userByEmail);
+
+        return { kind: 'invalid' as const };
+      }
+
+      if (
+        userByEmail.failedLoginAttempts > 0 ||
+        userByEmail.loginLockedUntil !== null ||
+        userByEmail.failedLoginAttemptsStartedAt !== null
+      ) {
+        userByEmail.failedLoginAttempts = 0;
+        userByEmail.loginLockedUntil = null;
+        userByEmail.failedLoginAttemptsStartedAt = null;
+
+        await userRepository.save(userByEmail);
+      }
+
+      return { kind: 'success' as const, user: userByEmail };
     });
-    const httpException = new HttpException(
-      'Login credentals are incorrect',
-      HttpStatus.UNPROCESSABLE_ENTITY,
-    );
 
-    if (!userByEmail) {
-      throw httpException;
+    if (result.kind === 'locked') {
+      throw new HttpException(
+        'Too many failed login attempts. Please try again later.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
-    const isPasswordCorrect = await compare(
-      loginUserDto.password,
-      userByEmail.password,
-    );
-    if (!isPasswordCorrect) {
-      throw httpException;
+    if (result.kind === 'invalid') {
+      throw new HttpException(
+        'Login credentials are incorrect',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
     }
 
-    return userByEmail;
+    return result.user;
   }
 
   async forgotPassword(
@@ -330,6 +412,8 @@ export class UserService {
   ): Promise<ActionResponse> {
     const { token, password } = resetPasswordDto;
 
+    await this.passwordPolicyService.validatePassword(password);
+
     const resetPasswordToken = await this.resetPasswordTokenRepository.findOne({
       where: {
         tokenHashed: createHash('sha256').update(token).digest('hex'),
@@ -353,8 +437,10 @@ export class UserService {
       return { success: false };
     }
 
-    const hashedPassword = await hash(password, 10);
-    user.password = hashedPassword;
+    user.password = await this.passwordHashService.hashPassword(password);
+
+    user.tokenVersion++;
+
     await this.userRepository.save(user);
 
     await this.resetPasswordTokenRepository.update(
@@ -370,6 +456,50 @@ export class UserService {
     return { success: true };
   }
 
+  async changePassword(
+    userId: number,
+    changePasswordDto: ChangePasswordDto,
+  ): Promise<ActionResponse> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      select: {
+        id: true,
+        password: true,
+        tokenVersion: true,
+      },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+
+    const isCurrentPasswordCorrect =
+      await this.passwordHashService.verifyPassword(
+        changePasswordDto.currentPassword,
+        user.password,
+      );
+
+    if (!isCurrentPasswordCorrect) {
+      throw new UnauthorizedException({
+        code: ChangePasswordError.CURRENT_PASSWORD_INCORRECT,
+      });
+    }
+
+    await this.passwordPolicyService.validatePassword(
+      changePasswordDto.newPassword,
+    );
+
+    user.password = await this.passwordHashService.hashPassword(
+      changePasswordDto.newPassword,
+    );
+
+    user.tokenVersion++;
+
+    await this.userRepository.save(user);
+
+    return { success: true };
+  }
+
   generateJwt(user: UserEntity): string {
     return jwt.sign(
       {
@@ -378,6 +508,7 @@ export class UserService {
         firstName: user.firstName,
         lastName: user.lastName,
         middleName: user.middleName,
+        tokenVersion: user.tokenVersion,
       },
       JWT_SECRET,
     );

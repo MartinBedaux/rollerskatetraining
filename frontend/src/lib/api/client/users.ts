@@ -126,3 +126,19 @@ export async function updateUser(input: UpdateUserInput): Promise<ActionResponse
 
   return response.json();
 }
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export async function changePassword(
+  input: ChangePasswordInput,
+): Promise<ActionResponse> {
+  const response = await apiClient('/users/change-password', {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+
+  return response.json();
+}

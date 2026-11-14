@@ -1,5 +1,4 @@
-import { BeforeInsert, Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { hash } from 'bcrypt';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { Role } from '#app/enums/role.enum.js';
 import type { Locale } from '#app/common/types/locale.types.js';
 import type { ShoeSize } from '../constants/shoe-sizes.js';
@@ -78,12 +77,31 @@ export class UserEntity {
   })
   preferredLocale!: Locale | null;
 
-  @BeforeInsert()
-  async hashPassword() {
-    try {
-      this.password = await hash(this.password, 10);
-    } catch (error) {
-      throw new Error('Failed to hash password, error: ' + error);
-    }
-  }
+  @Column({
+    name: 'failed_login_attempts',
+    type: 'int',
+    default: 0,
+  })
+  failedLoginAttempts!: number;
+
+  @Column({
+    name: 'failed_login_attempts_started_at',
+    type: 'timestamp',
+    nullable: true,
+  })
+  failedLoginAttemptsStartedAt!: Date | null;
+
+  @Column({
+    name: 'login_locked_until',
+    type: 'timestamp',
+    nullable: true,
+  })
+  loginLockedUntil!: Date | null;
+
+  @Column({
+    name: 'token_version',
+    type: 'int',
+    default: 0,
+  })
+  tokenVersion!: number;
 }

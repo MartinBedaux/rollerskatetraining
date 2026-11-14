@@ -10,11 +10,13 @@ import { useFeedback } from '../feedback/use-feedback';
 
 interface ProfileActionsProps {
   editLabel: string;
+  editPasswordLabel: string;
   logoutLabel: string;
 }
 
 export default function ProfileActions({
   editLabel,
+  editPasswordLabel,
   logoutLabel,
 }: ProfileActionsProps) {
   const [loading, setLoading] = useState(false);
@@ -43,6 +45,14 @@ export default function ProfileActions({
       >
         <Pencil size={20} />
         {editLabel}
+      </Link>
+
+      <Link
+        href="/profile/edit-password"
+        className="flex items-center gap-2 rounded-md border px-4 py-2"
+      >
+        <Pencil size={20} />
+        {editPasswordLabel}
       </Link>
 
       <button

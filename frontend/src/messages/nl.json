@@ -78,7 +78,8 @@
     "loginFailed": "Inloggen mislukt. Probeer het opnieuw.",
     "registrationSuccess": "Registratie geslaagd. Je kunt nu inloggen met je nieuwe account.",
     "passwordResetSuccess": "Je wachtwoord is opnieuw ingesteld. Je kunt nu inloggen met je nieuwe wachtwoord.",
-    "forgotPassword": "Wachtwoord vergeten"
+    "forgotPassword": "Wachtwoord vergeten",
+    "accountTemporarilyLocked": "Je account is tijdelijk geblokkeerd vanwege te veel mislukte inlogpogingen. Probeer het later opnieuw."
   },
   "LogoutPage": {
     "title": "Uitloggen",
@@ -99,6 +100,40 @@
     "goToLogin": "Ga naar inloggen",
     "forgotPassword": "Wachtwoord vergeten"
   },
+  "ChangePasswordForm": {
+    "currentPassword": "Huidig wachtwoord",
+    "newPassword": "Nieuw wachtwoord",
+    "submit": "Wachtwoord wijzigen",
+    "success": "Je wachtwoord is succesvol gewijzigd.",
+    "failed": "Het wijzigen van je wachtwoord is mislukt."
+  },
+  "PasswordInput": {
+    "showPassword": "Toon wachtwoord",
+    "hidePassword": "Verberg wachtwoord",
+    "checkingStrength": "Wachtwoordsterkte controleren...",
+    "minimumLength": "Minimaal 15 tekens",
+    "maximumLength": "Maximaal 128 tekens",
+    "strength": {
+      "0": "Zeer zwak",
+      "1": "Zwak",
+      "2": "Redelijk",
+      "3": "Sterk",
+      "4": "Zeer sterk"
+    }
+  },
+  "PasswordErrors": {
+    "PASSWORD_TOO_SHORT": "Je wachtwoord moet minimaal 15 tekens bevatten.",
+    "PASSWORD_TOO_LONG": "Je wachtwoord mag maximaal 128 tekens bevatten.",
+    "PASSWORD_COMPROMISED": "Dit wachtwoord is aangetroffen bij een datalek. Kies een ander wachtwoord.",
+    "PASSWORD_CHECK_UNAVAILABLE": "De wachtwoordbeveiliging is momenteel niet beschikbaar. Probeer het later opnieuw.",
+    "CURRENT_PASSWORD_INCORRECT": "Je huidige wachtwoord is onjuist."
+  },
+  "UserErrors": {
+    "EMAIL_ALREADY_EXISTS": "Er bestaat al een account met dit e-mailadres.",
+    "USERNAME_ALREADY_EXISTS": "Er bestaat al een account met deze gebruikersnaam.",
+    "EMAIL_NOT_FOUND": "Er bestaat geen account met dit e-mailadres.",
+    "USERNAME_NOT_FOUND": "Er bestaat geen account met deze gebruikersnaam."
+  },
   "VerifyEmailPage": {
     "title": "E-mailadres verifiëren",
     "email_verified": "Je e-mailadres is succesvol geverifieerd.",
@@ -112,7 +147,8 @@
     "description": "Je e-mailadres moet nog worden geverifieerd.",
     "button": "Verificatie-e-mail opnieuw versturen",
     "newVerfificationMailSent": "Er is een nieuwe verificatie-e-mail verstuurd.",
-    "somethingWentWrong": "Er is iets misgegaan. Probeer het opnieuw."
+    "somethingWentWrong": "Er is iets misgegaan. Probeer het opnieuw.",
+    "tooManyRequests": "Je hebt te vaak een verificatie-e-mail aangevraagd. Probeer het over 15 minuten opnieuw."
   },
   "DashboardPage": {
     "title": "Dashboard",
@@ -235,11 +271,15 @@
     "title": "Profiel",
     "personalDetails": "Persoonlijke gegevens",
     "editProfile": "Bewerk profiel",
+    "editPassword": "Wachtwoord wijzigen",
     "logout": "Uitloggen",
     "EditProfilePage": {
       "title": "Profiel bewerken",
       "profileUpdated": "Je profiel is bijgewerkt.",
       "updateFailed": "Het bijwerken van je profiel is mislukt."
+    },
+    "EditPasswordPage": {
+      "title": "Wachtwoord wijzigen"
     }
   },
   "Admin": {

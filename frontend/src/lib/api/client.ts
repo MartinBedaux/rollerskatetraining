@@ -14,15 +14,28 @@ export async function apiClient(
   });
 
   if (!response.ok) {
-    // throw new Error(`API request failed: ${response.status}`);
     const error = await response.json().catch(() => null);
 
     console.error('API error:', error);
 
-    throw new Error(
+    throw new ApiError(
+      response.status,
       error?.message ?? `API request failed: ${response.status}`,
+      error?.code,
     );
   }
 
   return response;
+}
+
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(status: number, message: string, code?: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+  }
 }

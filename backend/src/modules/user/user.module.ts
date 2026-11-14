@@ -7,6 +7,8 @@ import { AuthGuard } from '../../guards/auth.guard.js';
 import { ResetPasswordTokenEntity } from './entities/reset-password-token.entity.js';
 import { MailModule } from '../mail/mail.module.js';
 import { EmailVerificationEntity } from './entities/email-verification.entity.js';
+import { PasswordPolicyService } from './password/password-policy.service.js';
+import { PasswordHashService } from './password/password-hash.service.js';
 
 @Module({
   imports: [
@@ -18,7 +20,12 @@ import { EmailVerificationEntity } from './entities/email-verification.entity.js
     MailModule,
   ],
   controllers: [UserController],
-  providers: [UserService, AuthGuard],
+  providers: [
+    UserService,
+    AuthGuard,
+    PasswordPolicyService,
+    PasswordHashService,
+  ],
   exports: [UserService],
 })
 export class UserModule {}

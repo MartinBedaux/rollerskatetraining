@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { getSafeReturnUrl } from '../../../lib/auth/return-url';
 import { useTranslations } from 'next-intl';
 import { useFeedback } from '../../../components/feedback/use-feedback';
+import { ApiError } from '../../../lib/api/client';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -35,9 +36,18 @@ export default function LoginPage() {
       );
 
       router.replace(returnUrl);
-    } catch {
-      showToast({type: 'error', message: t('loginFailed'),
-      })
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 429) {
+        showToast({
+          type: 'error',
+          message: t('accountTemporarilyLocked'),
+        });
+      } else {
+        showToast({
+          type: 'error',
+          message: t('loginFailed'),
+        });
+      }
     } finally {
       setLoading(false);
     }

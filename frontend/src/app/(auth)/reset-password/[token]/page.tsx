@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import { resetPassword } from '../../../../lib/api/client/users';
+import { ApiError } from '../../../../lib/api/client';
 import { useParams, useRouter } from 'next/navigation';
-import Input from '../../../../components/input';
 import Button from '../../../../components/button';
 import type { SubmitEvent } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useFeedback } from '../../../../components/feedback/use-feedback';
+import PasswordInput from '../../../../components/password/password-input';
 
 export default function ResetPasswordPage() {
   const params = useParams();
@@ -21,6 +22,7 @@ export default function ResetPasswordPage() {
   
   const t = useTranslations('ResetPasswordPage');
   const tUser = useTranslations('Common.User');
+  const tPasswordErrors = useTranslations('PasswordErrors');
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
@@ -41,8 +43,23 @@ export default function ResetPasswordPage() {
       }
 
       router.push('/login?passwordReset=true');
-    } catch {
-      showToast({ type: 'error', message: t('passwordResetFailed') });
+    } catch (error) {
+      if (error instanceof ApiError && error.code) {
+        try {
+          showToast({
+            type: 'error',
+            message: tPasswordErrors(error.code),
+          });
+          return;
+        } catch {
+          // No translation available.
+        }
+      }
+
+      showToast({
+        type: 'error',
+        message: t('passwordResetFailed'),
+      });
     } finally {
       setLoading(false);
     }
@@ -53,22 +70,26 @@ export default function ResetPasswordPage() {
       <h1>{t('title')}</h1>
 
       <form onSubmit={handleSubmit}>
-        <Input 
+        <PasswordInput
           id="password"
           label={tUser('password')}
-          type="password"
           value={password}
           onChange={setPassword}
           required
+          showStrength
+          showRequirements
+          autoComplete="new-password"
         />
 
-        <Input 
+        <PasswordInput
           id="passwordConfirmation"
           label={tUser('passwordConfirmation')}
-          type="password"
           value={passwordConfirmation}
           onChange={setPasswordConfirmation}
           required
+          showStrength={false}
+          showRequirements={false}
+          autoComplete="new-password"
         />
 
         <Button

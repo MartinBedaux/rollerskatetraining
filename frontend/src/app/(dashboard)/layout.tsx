@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from '../../lib/auth/auth';
 import type { ReactNode } from 'react';
@@ -12,7 +11,6 @@ import {
   GraduationCap,
   ShoppingBag,
   User,
-  LogOut,
 } from 'lucide-react';
 import PageContent from "../../components/page-content/page-content";
 

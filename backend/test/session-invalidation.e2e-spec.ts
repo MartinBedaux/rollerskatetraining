@@ -15,7 +15,6 @@ import request from 'supertest';
 import type { Server } from 'node:http';
 
 import { AuthMiddleware } from '#app/middlewares/auth.middleware.js';
-// import { AuthGuard } from '#app/guards/auth.guard.js';
 import { UserController } from '#app/modules/user/user.controller.js';
 import { UserService } from '#app/modules/user/user.service.js';
 import { JWT_SECRET } from '#app/config/app.config.js';

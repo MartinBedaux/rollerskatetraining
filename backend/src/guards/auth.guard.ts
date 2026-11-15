@@ -1,9 +1,8 @@
 import {
   CanActivate,
   ExecutionContext,
-  HttpException,
-  HttpStatus,
   Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ExpressRequestInterface } from '#app/common/types/express-request.interface.js';
 
@@ -18,6 +17,6 @@ export class AuthGuard implements CanActivate {
       return true;
     }
 
-    throw new HttpException('Not authorized', HttpStatus.UNAUTHORIZED);
+    throw new UnauthorizedException();
   }
 }

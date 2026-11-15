@@ -20,7 +20,5 @@ export async function getAdminShopPackage(id: string): Promise<AdminShopPackage>
     cache: 'no-store',
   });
 
-  console.log(response);
-
   return response.json();
 }

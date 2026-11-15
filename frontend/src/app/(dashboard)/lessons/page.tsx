@@ -3,6 +3,7 @@ import { getLessons } from '../../../lib/api/server/lessons';
 import { LessonCard } from '../../../components/lessons/lesson-card';
 import { Lesson } from '../../../types/lesson';
 import { getTranslations } from 'next-intl/server';
+import LessonLevelFilter from '../../../components/lessons/lesson-level-filter';
 
 export default async function LessonsPage() {
   const user = await getAuthenticatedUser();
@@ -13,7 +14,10 @@ export default async function LessonsPage() {
   return (
     <>
       <h1>{t('title')}</h1>
-        <div className="space-y-4">
+
+      <LessonLevelFilter lessons={lessons} />
+
+      <div className="space-y-4">
         {lessons.map((lesson: Lesson) => (
           <LessonCard
             key={lesson.id}

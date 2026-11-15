@@ -14,13 +14,10 @@ export type AdminShopPackageInput = {
 export async function createAdminShopPackage(
   shopPackage: AdminShopPackageInput,
 ) {
-  console.log(shopPackage);
   const response = await apiClient('/admin/shop-packages', {
     method: 'POST',
     body: JSON.stringify(shopPackage),
   });
-
-  console.log(response);
 
   return response.json();
 }

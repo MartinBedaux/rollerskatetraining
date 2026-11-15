@@ -25,7 +25,7 @@ export async function LessonCard({
   const tLessonLevel = await getTranslations('LessonLevel');
 
   return (
-    <Card>
+    <Card data-level={lesson.level}>
       {lesson.title && <h4 className="font-bold mb-2">{lesson.title}</h4>}
 
       {lesson.description && <p className="mb-2 italic">{lesson.description}</p>}

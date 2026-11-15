@@ -55,20 +55,34 @@ export class UserService {
     private readonly passwordHashService: PasswordHashService,
   ) {}
 
-  async createUser(createUserDto: CreateUserDto): Promise<UserEntity> {
+  async createUser(createUserDto: CreateUserDto): Promise<ActionResponse> {
     await this.passwordPolicyService.validatePassword(createUserDto.password);
+
+    const email = createUserDto.email.trim().toLowerCase();
 
     const userByEmail = await this.userRepository.findOne({
       where: {
-        email: createUserDto.email,
+        email: email,
       },
     });
 
     if (userByEmail) {
-      throw new HttpException(
-        'Email already exists',
-        HttpStatus.UNPROCESSABLE_ENTITY,
-      );
+      return { success: false };
+    }
+
+    if (createUserDto.phoneNumber) {
+      const userByPhoneNumber = await this.userRepository.findOne({
+        where: {
+          phoneNumber: createUserDto.phoneNumber.trim(),
+        },
+      });
+
+      if (userByPhoneNumber) {
+        return {
+          success: false,
+          code: 'PHONE_NUMBER_ALREADY_EXISTS',
+        };
+      }
     }
 
     return this.dataSource.transaction(async (manager) => {
@@ -82,6 +96,7 @@ export class UserService {
 
       const newUser = userRepository.create({
         ...createUserDto,
+        email,
         password: hashedPassword,
         shoeSize: createUserDto.hasOwnSkates ? null : createUserDto.shoeSize,
       });
@@ -95,7 +110,7 @@ export class UserService {
 
       await this.sendVerificationEmail(savedUser, manager);
 
-      return savedUser;
+      return { success: true };
     });
   }
 
@@ -122,17 +137,27 @@ export class UserService {
       };
     }
 
-    await this.emailVerificationRepository.update(
-      { id: emailVerification.id },
-      { tokenUsed: true, tokenValid: false },
-    );
+    return this.dataSource.transaction(async (manager) => {
+      const verificationRepository = manager.getRepository(
+        EmailVerificationEntity,
+      );
+      const userRepository = manager.getRepository(UserEntity);
 
-    await this.userRepository.update(
-      { id: emailVerification.userId },
-      { emailVerified: true },
-    );
+      await verificationRepository.update(
+        { id: emailVerification.id },
+        { tokenUsed: true, tokenValid: false },
+      );
 
-    return { success: true, code: VerifyEmailResult.EMAIL_VERIFIED };
+      await userRepository.update(
+        { id: emailVerification.userId },
+        { emailVerified: true },
+      );
+
+      return {
+        success: true,
+        code: VerifyEmailResult.EMAIL_VERIFIED,
+      };
+    });
   }
 
   async resendVerificationEmail(userId: number): Promise<ActionResponse> {
@@ -260,11 +285,13 @@ export class UserService {
   }
 
   async loginUser(loginUserDto: LoginUserDto): Promise<UserEntity> {
+    const email = loginUserDto.email.trim().toLowerCase();
+
     const result = await this.dataSource.transaction(async (manager) => {
       const userRepository = manager.getRepository(UserEntity);
 
       const userByEmail = await userRepository.findOne({
-        where: { email: loginUserDto.email },
+        where: { email },
         select: {
           id: true,
           email: true,
@@ -359,9 +386,11 @@ export class UserService {
   async forgotPassword(
     forgotPasswordDto: ForgotPasswordDto,
   ): Promise<ActionResponse> {
+    const email = forgotPasswordDto.email.trim().toLowerCase();
+
     const user = await this.userRepository.findOne({
       where: {
-        email: forgotPasswordDto.email,
+        email,
       },
     });
 
@@ -437,23 +466,27 @@ export class UserService {
       return { success: false };
     }
 
-    user.password = await this.passwordHashService.hashPassword(password);
+    return this.dataSource.transaction(async (manager) => {
+      const userRepository = manager.getRepository(UserEntity);
+      const resetTokenRepository = manager.getRepository(
+        ResetPasswordTokenEntity,
+      );
 
-    user.tokenVersion++;
+      user.password = await this.passwordHashService.hashPassword(password);
+      user.tokenVersion++;
 
-    await this.userRepository.save(user);
+      await userRepository.save(user);
 
-    await this.resetPasswordTokenRepository.update(
-      {
-        id: resetPasswordToken.id,
-      },
-      {
-        tokenUsed: true,
-        tokenValid: false,
-      },
-    );
+      await resetTokenRepository.update(
+        { id: resetPasswordToken.id },
+        {
+          tokenUsed: true,
+          tokenValid: false,
+        },
+      );
 
-    return { success: true };
+      return { success: true };
+    });
   }
 
   async changePassword(

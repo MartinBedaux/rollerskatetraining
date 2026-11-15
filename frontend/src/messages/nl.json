@@ -132,7 +132,8 @@
     "EMAIL_ALREADY_EXISTS": "Er bestaat al een account met dit e-mailadres.",
     "USERNAME_ALREADY_EXISTS": "Er bestaat al een account met deze gebruikersnaam.",
     "EMAIL_NOT_FOUND": "Er bestaat geen account met dit e-mailadres.",
-    "USERNAME_NOT_FOUND": "Er bestaat geen account met deze gebruikersnaam."
+    "USERNAME_NOT_FOUND": "Er bestaat geen account met deze gebruikersnaam.",
+    "PHONE_NUMBER_ALREADY_EXISTS": "Dit telefoonnummer is al in gebruik bij een ander account."
   },
   "VerifyEmailPage": {
     "title": "E-mailadres verifiëren",
@@ -165,6 +166,9 @@
   },
   "LessonsPage": {
     "title": "Lessen"
+  },
+  "LessonsList" : {
+    "noLessonsFound": "Geen lessen gevonden"
   },
   "LessonPage": {
     "title": "Les",

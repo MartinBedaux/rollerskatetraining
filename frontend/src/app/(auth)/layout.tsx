@@ -1,5 +1,6 @@
 import Header from "../../components/header/header";
 import { getTranslations } from "next-intl/server";
+import PageContent from "../../components/page-content/page-content";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const tApp = await getTranslations('App');
@@ -7,11 +8,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   return (
     <>
       <Header title={tApp('title')} />
-      <div className="flex justify-center items-center">
-        <div className="flex-1 max-w-3xs">
-          {children}
-        </div>
-      </div>
+      <PageContent>
+        {children}
+      </PageContent>
     </>
   );
 }

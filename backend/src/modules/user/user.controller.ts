@@ -32,8 +32,7 @@ export class UserController {
   async createUser(
     @Body() createUserDto: CreateUserDto,
   ): Promise<ActionResponse> {
-    await this.userService.createUser(createUserDto);
-    return { success: true };
+    return this.userService.createUser(createUserDto);
   }
 
   @Post('users/login')
@@ -96,6 +95,7 @@ export class UserController {
   }
 
   @Patch('users/change-password')
+  @Throttle({ default: { limit: 5, ttl: 900_000 } })
   @UseGuards(AuthGuard)
   async changePassword(
     @User('id') userId: number,

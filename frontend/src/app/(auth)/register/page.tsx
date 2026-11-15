@@ -22,6 +22,7 @@ export default function RegisterPage() {
   const t = useTranslations('RegisterPage');
   const tUser = useTranslations('Common.User');
   const tPasswordErrors = useTranslations('PasswordErrors');
+  const tUserErrors = useTranslations('UserErrors');
 
   async function handleSubmit(values: UserFormValues) {
     if (password !== passwordConfirmation) {
@@ -45,7 +46,15 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      await runWithLoading(() => register(input));
+      const response = await runWithLoading(() => register(input));
+
+      if (!response.success && response.code === 'PHONE_NUMBER_ALREADY_EXISTS') {
+        showToast({
+          type: 'error',
+          message: tUserErrors('PHONE_NUMBER_ALREADY_EXISTS'),
+        });
+        return;
+      }
 
       router.push('/login?registrationSuccess=true');
     } catch (error) {

@@ -11,6 +11,7 @@ import { EU_SHOE_SIZES, type ShoeSize } from '../constants/shoe-sizes.js';
 
 export class UpdateUserDto {
   @IsOptional()
+  @IsString()
   @IsEmail()
   readonly email?: string;
 

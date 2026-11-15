@@ -28,8 +28,6 @@ export default async function DashboardPage() {
     getUpcomingLessons(locale),
   ]);
 
-  console.log({ credits, userLessons, upcomingLessons });
-  
   return (
     <div className="p-2">
       <EmailVerificationNotice emailVerified={user.emailVerified} />

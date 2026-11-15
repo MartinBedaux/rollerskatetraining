@@ -2,10 +2,10 @@ import { Location } from './location';
 import type { Locale } from '@i18n/i18n.config';
 
 export enum LessonLevel {
+  ALL = 'all',
   BEGINNER = 'beginner',
   INTERMEDIATE = 'intermediate',
   ADVANCED = 'advanced',
-  ALL = 'all',
 }
 
 export enum LessonStatus {

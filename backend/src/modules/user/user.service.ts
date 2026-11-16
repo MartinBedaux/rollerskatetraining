@@ -27,7 +27,7 @@ import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { EmailVerificationEntity } from './entities/email-verification.entity.js';
 import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 import { VerifyEmailResult } from './enums/verify-email-result.enum.js';
-import { UserType } from '#app/types/user.types.js';
+import type { UserType } from '#app/modules/user/types/user.types.js';
 import { Locale } from '#app/common/types/locale.types.js';
 import { PasswordPolicyService } from './password/password-policy.service.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';

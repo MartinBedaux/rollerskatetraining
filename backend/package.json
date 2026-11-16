@@ -30,7 +30,8 @@
     "db:drop": "npm run typeorm -- schema:drop --dataSource=src/config/typeorm.config.ts",
     "db:create": "npm run typeorm -- migration:generate --dataSource=src/config/typeorm.config.ts",
     "db:migrate": "npm run typeorm -- migration:run --dataSource=src/config/typeorm.config.ts",
-    "db:revert": "npm run typeorm -- migration:revert --dataSource=src/config/typeorm.config.ts"
+    "db:revert": "npm run typeorm -- migration:revert --dataSource=src/config/typeorm.config.ts",
+    "db:migrate:prod": "node ./node_modules/typeorm/cli.js migration:run --dataSource=dist/config/typeorm.config.js"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "^2.3.7",

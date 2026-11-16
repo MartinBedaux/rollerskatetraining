@@ -12,13 +12,10 @@ const dataSource = new DataSource({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
-  // entities: [__dirname + '/**/*.entity.ts'],
-  // entities: [__dirname + '/**/*.entity{.ts,.js}'],
   entities: [resolve(__dirname, '../modules/**/*.entity{.ts,.js}')],
   synchronize: false,
-  // migrations: [__dirname + '/migrations/**/*{.ts,.js}'],
-  // migrations: [__dirname + '/migrations/**/*.ts'],
-  migrations: [resolve(__dirname, '../migrations/**/*.ts')],
+  // migrations: [resolve(__dirname, '../migrations/**/*.ts')],
+  migrations: [resolve(__dirname, '../migrations/**/*{.ts,.js}')],
 });
 
 export default dataSource;

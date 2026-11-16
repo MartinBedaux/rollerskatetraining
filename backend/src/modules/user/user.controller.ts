@@ -18,7 +18,7 @@ import type { Response } from 'express';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import type { ActionResponse } from '#app/common/types/action-response.interface.js';
-import type { UserType } from '#app/types/user.types.js';
+import type { UserType } from '#app/modules/user/types/user.types.js';
 import { UpdatePreferredLocaleDto } from './dto/update-preferred-locale.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { Throttle } from '@nestjs/throttler';

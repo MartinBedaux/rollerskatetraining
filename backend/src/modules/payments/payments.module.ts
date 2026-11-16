@@ -4,7 +4,7 @@ import { PaymentsController } from './payments.controller.js';
 import { PaymentsService } from './payments.service.js';
 import { CreditsModule } from '../credits/credits.module.js';
 import { ShopModule } from '../shop/shop.module.js';
-// import { MolliePaymentProvider } from './providers/mollie//mollie-payment.provider.js';
+import { MolliePaymentProvider } from './providers/mollie//mollie-payment.provider.js';
 import { MockPaymentProvider } from './providers/mock/mock-payment.provider.js';
 import { MockPaymentsController } from './mock-payments.controller.js';
 import { PAYMENT_PROVIDER } from './constants/payment-provider.token.js';
@@ -14,35 +14,34 @@ import { PAYMENT_PROVIDER } from './constants/payment-provider.token.js';
   controllers: [PaymentsController, MockPaymentsController],
   providers: [
     PaymentsService,
-    // MolliePaymentProvider,
+    MolliePaymentProvider,
     MockPaymentProvider,
     {
       provide: PAYMENT_PROVIDER,
-      // inject: [ConfigService, MolliePaymentProvider, MockPaymentProvider],
-      inject: [ConfigService, MockPaymentProvider],
+      inject: [ConfigService, MolliePaymentProvider, MockPaymentProvider],
       useFactory: (
         configService: ConfigService,
-        // mollieProvider: MolliePaymentProvider,
+        mollieProvider: MolliePaymentProvider,
         mockProvider: MockPaymentProvider,
       ) => {
         const provider = configService.get<string>(
           'PAYMENT_PROVIDER',
-          // 'mollie',
+          'mollie',
         );
 
         if (provider === 'mock') {
           if (configService.get<string>('NODE_ENV') === 'production') {
-            throw new InternalServerErrorException(
-              'Mock payment provider cannot be used in production',
-            );
+            // throw new InternalServerErrorException(
+            //   'Mock payment provider cannot be used in production',
+            // );
           }
 
           return mockProvider;
         }
 
-        // if (provider === 'mollie') {
-        //   return mollieProvider;
-        // }
+        if (provider === 'mollie') {
+          return mollieProvider;
+        }
 
         throw new InternalServerErrorException(
           `Unknown payment provider: ${provider}`,

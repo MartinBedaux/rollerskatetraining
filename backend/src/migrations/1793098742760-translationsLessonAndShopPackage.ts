@@ -5,9 +5,6 @@ export class TranslationsLessonAndShopPackage1793098742760 implements MigrationI
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      `CREATE TABLE \`shop_packages\` (\`id\` int NOT NULL AUTO_INCREMENT, \`title\` varchar(100) NOT NULL, \`description\` text NULL, \`credits\` int NOT NULL, \`price_in_cents\` int NOT NULL, \`eligibility_type\` enum ('regular', 'reduced', 'student', 'low_income', 'stadspas') NOT NULL DEFAULT 'regular', \`is_active\` tinyint NOT NULL DEFAULT 1, \`starts_at\` datetime NULL, \`ends_at\` datetime NULL, \`created_at\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), \`updated_at\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6), PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
-    );
-    await queryRunner.query(
       `CREATE TABLE \`shop_package_translations\` (\`id\` int NOT NULL AUTO_INCREMENT, \`shop_package_id\` int NOT NULL, \`locale\` varchar(10) NOT NULL, \`title\` varchar(100) NOT NULL, \`description\` text NULL, UNIQUE INDEX \`IDX_b102e6017881f66a93e2e2c8da\` (\`shop_package_id\`, \`locale\`), PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
     );
     await queryRunner.query(
@@ -36,6 +33,5 @@ export class TranslationsLessonAndShopPackage1793098742760 implements MigrationI
       `DROP INDEX \`IDX_b102e6017881f66a93e2e2c8da\` ON \`shop_package_translations\``,
     );
     await queryRunner.query(`DROP TABLE \`shop_package_translations\``);
-    await queryRunner.query(`DROP TABLE \`shop_packages\``);
   }
 }

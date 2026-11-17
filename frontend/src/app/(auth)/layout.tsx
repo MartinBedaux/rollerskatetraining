@@ -9,7 +9,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
     <>
       <Header title={tApp('title')} />
       <PageContent>
-        {children}
+        <div className="max-w-72">
+          {children}
+        </div>
       </PageContent>
     </>
   );

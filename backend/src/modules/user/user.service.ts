@@ -20,7 +20,7 @@ import { LoginUserDto } from '#app/modules/user/dto/login-user.dto.js';
 import { UpdateUserDto } from '#app/modules/user/dto/update-user.dto.js';
 import { CreditBalanceEntity } from '../credits/entities/credit-balance.entity.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
-import { MailerService } from '@nestjs-modules/mailer';
+import { MailService } from '#app/modules/mail/mail.service.js';
 import { ResetPasswordTokenEntity } from './entities/reset-password-token.entity.js';
 import { createHash, randomBytes } from 'crypto';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
@@ -48,7 +48,7 @@ export class UserService {
     @InjectRepository(EmailVerificationEntity)
     private readonly emailVerificationRepository: Repository<EmailVerificationEntity>,
 
-    private readonly mailerService: MailerService,
+    private readonly mailService: MailService,
 
     private readonly passwordPolicyService: PasswordPolicyService,
 
@@ -219,16 +219,16 @@ export class UserService {
 
     const verificationUrl = `${process.env.FRONTEND_URL}/verify-email/${token}`;
 
-    await this.mailerService.sendMail({
-      to: user.email,
-      subject: 'Email verification',
-      template: 'email-verification',
-      context: {
+    await this.mailService.sendEmail(
+      user.email,
+      'Email verification',
+      'email-verification',
+      {
         name: user.firstName,
         verificationUrl,
         appName: process.env.APP_NAME,
       },
-    });
+    );
   }
 
   async getById(id: number): Promise<UserEntity> {
@@ -422,16 +422,15 @@ export class UserService {
 
     const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${token}`;
 
-    await this.mailerService.sendMail({
-      to: user.email,
-      from: process.env.SMTP_FROM,
-      subject: 'Reset password',
-      template: 'reset-password',
-      context: {
+    await this.mailService.sendEmail(
+      user.email,
+      'Reset password',
+      'reset-password',
+      {
         name: user.firstName,
         resetUrl,
       },
-    });
+    );
 
     return { success: true };
   }

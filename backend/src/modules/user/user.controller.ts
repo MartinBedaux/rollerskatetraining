@@ -47,7 +47,11 @@ export class UserController {
     response.cookie('access_token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      sameSite: process.env.NODE_ENV === 'production' ? 'lax' : 'lax',
+      domain:
+        process.env.NODE_ENV === 'production'
+          ? '.rollerskatetraining.nl'
+          : undefined,
       path: '/',
     });
 
@@ -59,7 +63,11 @@ export class UserController {
     response.clearCookie('access_token', {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      sameSite: process.env.NODE_ENV === 'production' ? 'lax' : 'lax',
+      domain:
+        process.env.NODE_ENV === 'production'
+          ? '.rollerskatetraining.nl'
+          : undefined,
       path: '/',
     });
 

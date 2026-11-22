@@ -3,11 +3,16 @@ import { AppModule } from './app.module.js';
 import cookieParser from 'cookie-parser';
 import { ValidationPipe } from '@nestjs/common';
 import { urlencoded } from 'express';
+import { Logger } from 'nestjs-pino';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+  });
 
-  // added for Mollie
+  app.useLogger(app.get(Logger));
+
+  // Required for Mollie webhook form parsing.
   app.use(urlencoded({ extended: false }));
 
   app.enableCors({

@@ -16,6 +16,7 @@ import { AdminShopModule } from './modules/admin/admin-shop/admin-shop.module.js
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { ContactModule } from './modules/contact/contact.module.js';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { APP_GUARD } from '@nestjs/core';
         limit: 10,
       },
     ]),
+    ContactModule,
   ],
   controllers: [AppController],
   providers: [

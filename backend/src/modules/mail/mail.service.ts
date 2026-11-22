@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { MailerService } from '@nestjs-modules/mailer';
 import Handlebars from 'handlebars';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -9,6 +10,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 @Injectable()
 export class MailService {
+  private readonly transport = process.env.MAIL_TRANSPORT;
+
+  constructor(@Optional() private readonly mailerService?: MailerService) {}
+
   private async renderTemplate(
     template: string,
     context: object,
@@ -25,10 +30,40 @@ export class MailService {
     return compiledTemplate(context);
   }
 
+  private async sendViaSmtp(
+    to: string,
+    subject: string,
+    html: string,
+    options?: {
+      replyTo?: string;
+    },
+  ): Promise<void> {
+    if (!this.mailerService) {
+      throw new Error('SMTP mailer is not configured.');
+    }
+
+    const from = process.env.MAIL_FROM;
+
+    if (!from) {
+      throw new Error('MAIL_FROM is not configured.');
+    }
+
+    await this.mailerService.sendMail({
+      from,
+      to,
+      subject,
+      html,
+      ...(options?.replyTo ? { replyTo: options.replyTo } : {}),
+    });
+  }
+
   private async sendViaLettermint(
     to: string,
     subject: string,
     html: string,
+    options?: {
+      replyTo?: string;
+    },
   ): Promise<void> {
     const token = process.env.LETTERMINT_API_TOKEN;
     const from = process.env.MAIL_FROM;
@@ -52,6 +87,7 @@ export class MailService {
         to: [to],
         subject,
         html,
+        ...(options?.replyTo ? { reply_to: [options.replyTo] } : {}),
       }),
     });
 
@@ -71,10 +107,25 @@ export class MailService {
     subject: string,
     template: string,
     context: object,
+    options?: {
+      replyTo?: string;
+    },
   ): Promise<void> {
     const html = await this.renderTemplate(template, context);
 
-    await this.sendViaLettermint(to, subject, html);
+    if (this.transport === 'smtp') {
+      await this.sendViaSmtp(to, subject, html, options);
+      return;
+    }
+
+    if (this.transport === 'lettermint-api') {
+      await this.sendViaLettermint(to, subject, html, options);
+      return;
+    }
+
+    throw new Error(
+      `Invalid MAIL_TRANSPORT: "${this.transport}". Expected "smtp" or "lettermint-api".`,
+    );
   }
 
   async sendLessonSpotAvailableMail({
@@ -139,5 +190,33 @@ export class MailService {
       lesson,
       formatDateTime,
     });
+  }
+
+  async sendContactMessage(contactMessage: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }): Promise<void> {
+    const contactEmail = process.env.CONTACT_EMAIL;
+
+    if (!contactEmail) {
+      throw new Error('CONTACT_EMAIL is not configured');
+    }
+
+    await this.sendEmail(
+      contactEmail,
+      `New contact message: ${contactMessage.subject}`,
+      'contact-message',
+      {
+        name: contactMessage.name,
+        email: contactMessage.email,
+        subject: contactMessage.subject,
+        message: contactMessage.message,
+      },
+      {
+        replyTo: contactMessage.email,
+      },
+    );
   }
 }

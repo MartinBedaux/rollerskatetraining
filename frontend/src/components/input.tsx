@@ -8,6 +8,7 @@ type InputProps = {
   onChange: (value: string) => void;
   required?: boolean;
   step?: number;
+  maxLength?: number;
 }
 
 export default function Input({
@@ -18,6 +19,7 @@ export default function Input({
   onChange,
   required = false,
   step,
+  maxLength,
 }: InputProps) {
   return (
     <div className="relative bg-gray-300 rounded-lg p-2 my-1">
@@ -34,6 +36,7 @@ export default function Input({
         onChange={(event) => onChange(event.target.value)}
         required={required}
         step={step}
+        maxLength={maxLength}
       />
     </div>
   );

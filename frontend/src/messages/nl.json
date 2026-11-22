@@ -66,6 +66,19 @@
   "HomePage": {
     "title": "Welkom skaters!"
   },
+  "ContactPage": {
+  "title": "Contact",
+    "form": {
+      "name": "Naam",
+      "email": "E-mailadres",
+      "subject": "Onderwerp",
+      "message": "Bericht",
+      "send": "Verzenden",
+      "success": "Je bericht is succesvol verzonden.",
+      "errorTitle": "Bericht niet verzonden",
+      "error": "Er is iets misgegaan bij het verzenden van je bericht. Probeer het opnieuw."
+    }
+  },
   "RegisterPage": {
     "title": "Registreren",
     "register": "Registreren",

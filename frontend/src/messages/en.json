@@ -66,6 +66,19 @@
   "HomePage": {
     "title": "Welcome skaters!"
   },
+  "ContactPage": {
+  "title": "Contact",
+    "form": {
+      "name": "Name",
+      "email": "Email address",
+      "subject": "Subject",
+      "message": "Message",
+      "send": "Send",
+      "success": "Your message has been sent successfully.",
+      "errorTitle": "Message not sent",
+      "error": "Something went wrong while sending your message. Please try again."
+    }
+  },
   "RegisterPage": {
     "title": "Register",
     "register": "Register",

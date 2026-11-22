@@ -43,7 +43,10 @@ export class PaymentsService {
         description: `Credits package ${shopPackage.id} - ${shopPackage.credits} credits`,
         redirectUrl: `${frontendUrl}/shop/payment/return?purchaseId=${purchase.id}`,
         cancelUrl: `${frontendUrl}/shop/payment/cancel?purchaseId=${purchase.id}`,
-        webhookUrl: `${backendUrl}/payments/webhook`,
+        webhookUrl:
+          provider === 'stripe'
+            ? `${backendUrl}/payments/stripe/webhook`
+            : `${backendUrl}/payments/webhook`,
         idempotencyKey: `rst-purchase-${purchase.id}`,
       });
 
@@ -62,12 +65,22 @@ export class PaymentsService {
     }
   }
 
-  async handleWebhook(paymentId: string): Promise<void> {
+  async handleWebhook(
+    paymentId: string,
+    expectedPurchaseId?: number,
+  ): Promise<void> {
     const purchase =
       await this.creditsService.findPurchaseByPaymentProviderId(paymentId);
 
     if (!purchase) {
       throw new NotFoundException('Purchase not found');
+    }
+
+    if (
+      expectedPurchaseId !== undefined &&
+      purchase.id !== expectedPurchaseId
+    ) {
+      throw new Error('Purchase ID does not match Stripe metadata');
     }
 
     const payment = await this.paymentProvider.getPayment(paymentId);
@@ -92,6 +105,34 @@ export class PaymentsService {
     ) {
       await this.creditsService.failPurchase(purchase.id, paymentId);
     }
+  }
+
+  async handleFailedWebhook(
+    paymentId: string,
+    expectedPurchaseId: number,
+    amountInCents: number,
+    currency: string,
+  ): Promise<void> {
+    const purchase =
+      await this.creditsService.findPurchaseByPaymentProviderId(paymentId);
+
+    if (!purchase) {
+      throw new NotFoundException('Purchase not found');
+    }
+
+    if (purchase.id !== expectedPurchaseId) {
+      throw new Error('Purchase ID does not match Stripe metadata');
+    }
+
+    if (amountInCents !== purchase.amountInCents) {
+      throw new Error('Payment amount does not match purchase');
+    }
+
+    if (currency !== 'EUR') {
+      throw new Error('Payment currency does not match');
+    }
+
+    await this.creditsService.failPurchase(purchase.id, paymentId);
   }
 
   async getPurchaseStatus(userId: number, purchaseId: number) {

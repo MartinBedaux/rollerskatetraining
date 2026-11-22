@@ -8,10 +8,16 @@ import { MolliePaymentProvider } from './providers/mollie//mollie-payment.provid
 import { MockPaymentProvider } from './providers/mock/mock-payment.provider.js';
 import { MockPaymentsController } from './mock-payments.controller.js';
 import { PAYMENT_PROVIDER } from './constants/payment-provider.token.js';
+import { StripePaymentProvider } from './providers/stripe/stripe-payment.provider.js';
+import { StripeWebhookController } from './stripe-webhook.controller.js';
 
 @Module({
   imports: [ConfigModule, CreditsModule, ShopModule],
-  controllers: [PaymentsController, MockPaymentsController],
+  controllers: [
+    PaymentsController,
+    MockPaymentsController,
+    StripeWebhookController,
+  ],
   providers: [
     PaymentsService,
     MolliePaymentProvider,
@@ -24,16 +30,13 @@ import { PAYMENT_PROVIDER } from './constants/payment-provider.token.js';
         mollieProvider: MolliePaymentProvider,
         mockProvider: MockPaymentProvider,
       ) => {
-        const provider = configService.get<string>(
-          'PAYMENT_PROVIDER',
-          'mollie',
-        );
+        const provider = configService.get<string>('PAYMENT_PROVIDER');
 
         if (provider === 'mock') {
           if (configService.get<string>('NODE_ENV') === 'production') {
-            // throw new InternalServerErrorException(
-            //   'Mock payment provider cannot be used in production',
-            // );
+            throw new InternalServerErrorException(
+              'Mock payment provider cannot be used in production',
+            );
           }
 
           return mockProvider;
@@ -41,6 +44,10 @@ import { PAYMENT_PROVIDER } from './constants/payment-provider.token.js';
 
         if (provider === 'mollie') {
           return mollieProvider;
+        }
+
+        if (provider === 'stripe') {
+          return new StripePaymentProvider();
         }
 
         throw new InternalServerErrorException(

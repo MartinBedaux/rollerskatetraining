@@ -12,6 +12,7 @@ const dataSource = new DataSource({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
+  timezone: 'Z',
   entities: [resolve(__dirname, '../modules/**/*.entity{.ts,.js}')],
   synchronize: false,
   // migrations: [resolve(__dirname, '../migrations/**/*.ts')],

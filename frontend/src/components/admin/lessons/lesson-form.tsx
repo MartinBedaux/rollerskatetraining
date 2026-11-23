@@ -22,6 +22,9 @@ import { Location } from '../../../types/location';
 import { LessonLevel, type LessonTranslation } from '../../../types/lesson';
 import type { AdminLesson } from '../../../types/admin/admin-lesson';
 import { useUnsavedChanges } from '../../feedback/use-unsaved-changes';
+import { formatInTimeZone } from 'date-fns-tz';
+
+const LESSON_TIMEZONE = 'Europe/Amsterdam';
 
 type LessonFormProps = {
   locations: Location[];
@@ -52,11 +55,29 @@ function buildInitialTranslations(
 
 function buildInitialValues(lesson?: AdminLesson) {
   return {
-    startDate: lesson?.startDateTime.slice(0, 10) ?? '',
+    startDate: lesson
+      ? formatInTimeZone(
+          lesson.startDateTime,
+          LESSON_TIMEZONE,
+          'yyyy-MM-dd',
+        )
+      : '',
     repeatWeekly: false,
     repeatUntil: '',
-    startTime: lesson?.startDateTime.slice(11, 16) ?? '',
-    endTime: lesson?.endDateTime.slice(11, 16) ?? '',
+    startTime: lesson
+      ? formatInTimeZone(
+          lesson.startDateTime,
+          LESSON_TIMEZONE,
+          'HH:mm',
+        )
+      : '',
+    endTime: lesson
+      ? formatInTimeZone(
+          lesson.endDateTime,
+          LESSON_TIMEZONE,
+          'HH:mm',
+        )
+      : '',
     level: lesson?.level ?? LessonLevel.BEGINNER,
     locationId: String(lesson?.location.id ?? ''),
     translations: buildInitialTranslations(lesson),

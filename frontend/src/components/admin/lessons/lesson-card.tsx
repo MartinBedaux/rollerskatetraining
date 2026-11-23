@@ -1,11 +1,13 @@
 import { AdminLesson } from '../../../types/admin/admin-lesson';
 import type { Location } from '../../../types/location';
-import { format } from 'date-fns';
+import { formatInTimeZone } from 'date-fns-tz';
 import { UserList } from '../user-list';
 import { getTranslations } from 'next-intl/server';
 import AdminCard from '../card/admin-card';
 import CancelLessonButton from './cancel-lesson-button';
 import { LessonStatus } from '../../../types/lesson';
+
+const LESSON_TIMEZONE = 'Europe/Amsterdam';
 
 type LessonCardProps = {
   lesson: AdminLesson;
@@ -35,13 +37,25 @@ export async function LessonCard({
     >
       <div className="flex *:mr-2">
         <div className="font-semibold">
-          {format(new Date(lesson.startDateTime), 'dd-MM-yyyy')}
+          {formatInTimeZone(
+            new Date(lesson.startDateTime),
+            LESSON_TIMEZONE,
+            'dd-MM-yyyy',
+          )}
         </div>
 
         <div>
-          {format(new Date(lesson.startDateTime), 'HH:mm')}
+          {formatInTimeZone(
+            new Date(lesson.startDateTime),
+            LESSON_TIMEZONE,
+            'HH:mm',
+          )}
           {' – '}
-          {format(new Date(lesson.endDateTime), 'HH:mm')}
+          {formatInTimeZone(
+            new Date(lesson.endDateTime),
+            LESSON_TIMEZONE,
+            'HH:mm',
+          )}
         </div>
       </div>
 

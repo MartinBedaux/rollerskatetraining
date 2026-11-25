@@ -2,7 +2,7 @@ import { getAuthenticatedUser } from '../../../lib/auth/auth';
 import EmailVerificationNotice from '../../../components/email-verification/email-verification-notice';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getCreditsBalance } from '../../../lib/api/server/credits';
-import { getUpcomingLessons, getUserLessons } from '../../../lib/api/server/lessons';
+import { getUserLessons } from '../../../lib/api/server/lessons';
 import DashboardSection from '../../../components/dashboard/dashboard-section';
 import DashboardLessonCard from '../../../components/dashboard/dashboard-lesson-card';
 import Link from 'next/link';
@@ -22,10 +22,9 @@ export default async function DashboardPage() {
 
   const locale = await getLocale();
 
-  const [credits, userLessons, upcomingLessons] = await Promise.all([
+  const [credits, userLessons] = await Promise.all([
     getCreditsBalance(),
     getUserLessons(locale),
-    getUpcomingLessons(locale),
   ]);
 
   return (
@@ -60,17 +59,6 @@ export default async function DashboardPage() {
             <p>{t('notSignedUp')}</p>
           )}
         </DashboardSection>
-
-        {upcomingLessons.length > 0 && (
-          <DashboardSection title={t('upcomingLessons')}>
-            {upcomingLessons.map((lesson) => (
-              <DashboardLessonCard
-                key={lesson.id}
-                lesson={lesson}
-              />
-            ))}
-          </DashboardSection>
-        )}
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 import { apiClient } from '../../client';
 import type { ShopPackageEligibilityType, ShopPackageTranslations } from '../../../../types/shop-package';
+import type { ActionResponse } from '../../../../types/action-response.interface';
+import type { ReorderAdminShopPackagesInput } from '../../../../types/admin/admin-shop-package';
 
 export type AdminShopPackageInput = {
   translations: ShopPackageTranslations;
@@ -41,6 +43,17 @@ export async function setAdminShopPackageActive(
   const response = await apiClient(`/admin/shop-packages/${packageId}/active`, {
     method: 'PATCH',
     body: JSON.stringify({ isActive }),
+  });
+
+  return response.json();
+}
+
+export async function reorderAdminShopPackages(
+  input: ReorderAdminShopPackagesInput,
+): Promise<ActionResponse> {
+  const response = await apiClient('/admin/shop-packages/order', {
+    method: 'PATCH',
+    body: JSON.stringify(input),
   });
 
   return response.json();

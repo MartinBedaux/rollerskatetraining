@@ -1,4 +1,4 @@
-import { ShopPackageEligibilityType } from '#app/modules/shop/enums/shop-package-eligibility-type.enum.js';
+import type { ShopPackageEligibilityType } from '#app/modules/shop/enums/shop-package-eligibility-type.enum.js';
 
 export interface ShopPackageTranslationResponseDto {
   title: string;

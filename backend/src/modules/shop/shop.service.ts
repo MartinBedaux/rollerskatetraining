@@ -24,7 +24,7 @@ export class ShopService {
       .andWhere('(shopPackage.endsAt IS NULL OR shopPackage.endsAt >= :now)', {
         now,
       })
-      .orderBy('shopPackage.credits', 'ASC')
+      .orderBy('shopPackage.sortOrder', 'ASC')
       .addOrderBy('shopPackage.priceInCents', 'ASC')
       .getMany();
   }

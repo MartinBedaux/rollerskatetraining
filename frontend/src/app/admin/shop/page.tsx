@@ -1,5 +1,6 @@
 import { getAdminShopPackages } from '../../../lib/api/admin/server/shop-packages';
 import { getTranslations } from 'next-intl/server';
+import ShopPackageList from '../../../components/admin/shop/shop-package-list';
 import { ShopPackageCard } from '../../../components/admin/shop/shop-package-card';
 
 export default async function AdminShopPage() {
@@ -10,14 +11,17 @@ export default async function AdminShopPage() {
     <>
       <h1>{t('title')}</h1>
 
-      <div className="space-y-4">
-        {packages.map((shopPackage) => (
-          <ShopPackageCard
-            key={shopPackage.id}
-            shopPackage={shopPackage}
-          />
-        ))}
-      </div>
+       <ShopPackageList
+        packages={packages.map((shopPackage) => ({
+          id: shopPackage.id,
+          card: (
+            <ShopPackageCard
+              key={shopPackage.id}
+              shopPackage={shopPackage}
+            />
+          ),
+        }))}
+      />
     </>
   );
 }

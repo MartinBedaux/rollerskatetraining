@@ -8,3 +8,7 @@ export interface ShopPackageTranslation {
 export interface AdminShopPackage extends ShopPackage {
   translations: ShopPackageTranslations;
 }
+
+export type ReorderAdminShopPackagesInput = {
+  ids: number[];
+};

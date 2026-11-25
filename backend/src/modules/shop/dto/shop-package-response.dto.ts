@@ -1,4 +1,4 @@
-import { ShopPackageEligibilityType } from '../enums/shop-package-eligibility-type.enum.js';
+import type { ShopPackageEligibilityType } from '../enums/shop-package-eligibility-type.enum.js';
 
 export class ShopPackageResponseDto {
   id!: number;

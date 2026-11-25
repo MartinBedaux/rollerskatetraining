@@ -38,6 +38,9 @@ export class ShopPackageEntity {
   @Column({ type: 'datetime', nullable: true, name: 'ends_at' })
   endsAt!: Date | null;
 
+  @Column({ type: 'int', default: 0, name: 'sort_order' })
+  sortOrder!: number;
+
   @CreateDateColumn({ type: 'datetime', name: 'created_at' })
   createdAt!: Date;
 

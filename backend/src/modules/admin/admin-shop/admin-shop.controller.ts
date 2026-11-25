@@ -18,6 +18,7 @@ import { UpdateShopPackageDto } from './dto/update-shop-package.dto.js';
 import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 import { SetShopPackageActiveDto } from './dto/set-shop-package-active.dto.js';
 import { AdminShopPackageResponseDto } from './dto/admin-shop-package-response.dto.js';
+import { ReorderShopPackagesDto } from './dto/reorder-shop-packages.dto.js';
 
 @Controller('admin/shop-packages')
 @Roles(Role.ADMIN)
@@ -42,6 +43,13 @@ export class AdminShopController {
     @Body() createShopPackageDto: CreateShopPackageDto,
   ): Promise<AdminShopPackageResponseDto> {
     return this.adminShopService.createPackage(createShopPackageDto);
+  }
+
+  @Patch('order')
+  reorderPackages(
+    @Body() reorderShopPackagesDto: ReorderShopPackagesDto,
+  ): Promise<ActionResponse> {
+    return this.adminShopService.reorderPackages(reorderShopPackagesDto.ids);
   }
 
   @Patch(':id')

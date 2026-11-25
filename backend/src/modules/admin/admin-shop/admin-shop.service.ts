@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { ShopPackageEntity } from '#app/modules/shop/entities/shop-package.entity.js';
 import { ShopPackageTranslationEntity } from '#app/modules/shop/entities/shop-package-translation.entity.js';
 import { CreateShopPackageDto } from './dto/create-shop-package.dto.js';
@@ -21,12 +21,16 @@ export class AdminShopService {
 
     @InjectRepository(ShopPackageTranslationEntity)
     private readonly translationRepository: Repository<ShopPackageTranslationEntity>,
+
+    private readonly dataSource: DataSource,
   ) {}
 
   async getPackages(): Promise<AdminShopPackageResponseDto[]> {
     const packages = await this.shopPackageRepository.find({
       relations: { translations: true },
-      order: { createdAt: 'DESC' },
+      order: {
+        sortOrder: 'ASC',
+      },
     });
 
     return packages.map(mapToAdminShopPackageResponseDto);
@@ -154,6 +158,56 @@ export class AdminShopService {
         ? 'Shop package activated successfully.'
         : 'Shop package deactivated successfully.',
     };
+  }
+
+  async reorderPackages(ids: number[]): Promise<ActionResponse> {
+    return this.dataSource.transaction(async (manager) => {
+      const repository = manager.getRepository(ShopPackageEntity);
+
+      const allPackages = await repository.find();
+
+      if (allPackages.length !== ids.length) {
+        throw new BadRequestException(
+          'The package list must contain all packages',
+        );
+      }
+
+      const packages = await repository.findBy({
+        id: In(ids),
+      });
+
+      if (packages.length !== ids.length) {
+        throw new BadRequestException('The package list contains invalid IDs');
+      }
+
+      const packagesById = new Map(
+        packages.map((shopPackage) => [shopPackage.id, shopPackage]),
+      );
+
+      const orderedPackages = ids.map((id) => {
+        const shopPackage = packagesById.get(id);
+
+        if (!shopPackage) {
+          throw new BadRequestException(
+            'The package list contains invalid IDs',
+          );
+        }
+
+        return shopPackage;
+      });
+
+      orderedPackages.forEach((shopPackage, index) => {
+        shopPackage.sortOrder = index;
+      });
+
+      await repository.save(orderedPackages);
+
+      return {
+        success: true,
+        code: 'SHOP_PACKAGES_REORDERED',
+        message: 'Shop packages reordered successfully.',
+      };
+    });
   }
 
   private async getPackageById(id: number): Promise<ShopPackageEntity> {

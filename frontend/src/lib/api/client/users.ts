@@ -39,6 +39,26 @@ export interface RegisterUserInput {
   birthDate?: string;
   hasOwnSkates: boolean;
   shoeSize?: number;
+  registrationSourceId: number;
+  registrationSourceOther?: string;
+}
+
+export interface RegistrationSource {
+  id: number;
+  name: string;
+  isOther: boolean;
+}
+
+export async function getRegistrationSources(
+  locale: Locale,
+): Promise<RegistrationSource[]> {
+  const response = await apiClient('/registration-sources', {
+    headers: {
+      'Accept-Language': locale,
+    },
+  });
+
+  return response.json();
 }
 
 export async function register(input: RegisterUserInput): Promise<ActionResponse> {

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -11,6 +12,7 @@ import {
   DataSource,
   EntityManager,
   In,
+  IsNull,
   MoreThanOrEqual,
   Repository,
 } from 'typeorm';
@@ -33,6 +35,8 @@ import { PasswordPolicyService } from './password/password-policy.service.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { ChangePasswordError } from './password/change-password.errors.js';
 import { PasswordHashService } from './password/password-hash.service.js';
+import { RegistrationSourceEntity } from '../registration-source/entities/registration-source.entity.js';
+import { RefreshSessionEntity } from './entities/refresh-session.entity.js';
 
 @Injectable()
 export class UserService {
@@ -89,16 +93,51 @@ export class UserService {
       const userRepository = manager.getRepository(UserEntity);
       const creditBalanceRepository =
         manager.getRepository(CreditBalanceEntity);
+      const registrationSourceRepository = manager.getRepository(
+        RegistrationSourceEntity,
+      );
+
+      const registrationSource = await registrationSourceRepository.findOne({
+        where: {
+          id: createUserDto.registrationSourceId,
+          isActive: true,
+        },
+      });
+
+      if (!registrationSource) {
+        throw new BadRequestException('Invalid registration source');
+      }
+
+      if (
+        registrationSource.isOther &&
+        !createUserDto.registrationSourceOther?.trim()
+      ) {
+        throw new BadRequestException(
+          'Registration source explanation is required',
+        );
+      }
 
       const hashedPassword = await this.passwordHashService.hashPassword(
         createUserDto.password,
       );
 
+      const {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        registrationSourceId: _registrationSourceId,
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        registrationSourceOther: _registrationSourceOther,
+        ...userData
+      } = createUserDto;
+
       const newUser = userRepository.create({
-        ...createUserDto,
+        ...userData,
         email,
         password: hashedPassword,
         shoeSize: createUserDto.hasOwnSkates ? null : createUserDto.shoeSize,
+        registrationSource,
+        registrationSourceOther: registrationSource.isOther
+          ? createUserDto.registrationSourceOther!.trim()
+          : null,
       });
 
       const savedUser = await userRepository.save(newUser);
@@ -442,39 +481,51 @@ export class UserService {
 
     await this.passwordPolicyService.validatePassword(password);
 
-    const resetPasswordToken = await this.resetPasswordTokenRepository.findOne({
-      where: {
-        tokenHashed: createHash('sha256').update(token).digest('hex'),
-        tokenUsed: false,
-        tokenValid: true,
-        expiresAt: MoreThanOrEqual(new Date()),
-      },
-    });
-
-    if (!resetPasswordToken) {
-      return { success: false };
-    }
-
-    const user = await this.userRepository.findOne({
-      where: {
-        id: resetPasswordToken.userId,
-      },
-    });
-
-    if (!user) {
-      return { success: false };
-    }
-
     return this.dataSource.transaction(async (manager) => {
       const userRepository = manager.getRepository(UserEntity);
       const resetTokenRepository = manager.getRepository(
         ResetPasswordTokenEntity,
       );
+      const refreshSessionRepository =
+        manager.getRepository(RefreshSessionEntity);
+
+      const resetPasswordToken = await resetTokenRepository.findOne({
+        where: {
+          tokenHashed: createHash('sha256').update(token).digest('hex'),
+          tokenUsed: false,
+          tokenValid: true,
+          expiresAt: MoreThanOrEqual(new Date()),
+        },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!resetPasswordToken) {
+        return { success: false };
+      }
+
+      const user = await userRepository.findOne({
+        where: { id: resetPasswordToken.userId },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!user) {
+        return { success: false };
+      }
 
       user.password = await this.passwordHashService.hashPassword(password);
       user.tokenVersion++;
 
       await userRepository.save(user);
+
+      await refreshSessionRepository.update(
+        {
+          userId: user.id,
+          revokedAt: IsNull(),
+        },
+        {
+          revokedAt: new Date(),
+        },
+      );
 
       await resetTokenRepository.update(
         { id: resetPasswordToken.id },
@@ -492,44 +543,61 @@ export class UserService {
     userId: number,
     changePasswordDto: ChangePasswordDto,
   ): Promise<ActionResponse> {
-    const user = await this.userRepository.findOne({
-      where: { id: userId },
-      select: {
-        id: true,
-        password: true,
-        tokenVersion: true,
-      },
-    });
+    return this.dataSource.transaction(async (manager) => {
+      const userRepository = manager.getRepository(UserEntity);
+      const refreshSessionRepository =
+        manager.getRepository(RefreshSessionEntity);
 
-    if (!user) {
-      throw new UnauthorizedException();
-    }
+      const user = await userRepository.findOne({
+        where: { id: userId },
+        select: {
+          id: true,
+          password: true,
+          tokenVersion: true,
+        },
+        lock: { mode: 'pessimistic_write' },
+      });
 
-    const isCurrentPasswordCorrect =
-      await this.passwordHashService.verifyPassword(
-        changePasswordDto.currentPassword,
-        user.password,
+      if (!user) {
+        throw new UnauthorizedException();
+      }
+
+      const isCurrentPasswordCorrect =
+        await this.passwordHashService.verifyPassword(
+          changePasswordDto.currentPassword,
+          user.password,
+        );
+
+      if (!isCurrentPasswordCorrect) {
+        throw new UnauthorizedException({
+          code: ChangePasswordError.CURRENT_PASSWORD_INCORRECT,
+        });
+      }
+
+      await this.passwordPolicyService.validatePassword(
+        changePasswordDto.newPassword,
       );
 
-    if (!isCurrentPasswordCorrect) {
-      throw new UnauthorizedException({
-        code: ChangePasswordError.CURRENT_PASSWORD_INCORRECT,
-      });
-    }
+      user.password = await this.passwordHashService.hashPassword(
+        changePasswordDto.newPassword,
+      );
 
-    await this.passwordPolicyService.validatePassword(
-      changePasswordDto.newPassword,
-    );
+      user.tokenVersion++;
 
-    user.password = await this.passwordHashService.hashPassword(
-      changePasswordDto.newPassword,
-    );
+      await userRepository.save(user);
 
-    user.tokenVersion++;
+      await refreshSessionRepository.update(
+        {
+          userId,
+          revokedAt: IsNull(),
+        },
+        {
+          revokedAt: new Date(),
+        },
+      );
 
-    await this.userRepository.save(user);
-
-    return { success: true };
+      return { success: true };
+    });
   }
 
   generateJwt(user: UserEntity): string {
@@ -543,6 +611,7 @@ export class UserService {
         tokenVersion: user.tokenVersion,
       },
       JWT_SECRET,
+      { expiresIn: '15m' },
     );
   }
 

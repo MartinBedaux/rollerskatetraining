@@ -84,7 +84,10 @@
     "register": "Register",
     "registrationFailed": "Registration failed",
     "alreadyHaveAccount": "Already have an account? ",
-    "goToLogin": "Go to login"
+    "goToLogin": "Go to login",
+    "registrationSource": "How did you hear about us?",
+    "registrationSourceRequired": "Please select how you heard about us.",
+    "registrationSourcesLoadFailed": "The registration sources could not be loaded. Please try again later."
   },
   "LoginPage": {
     "title": "Log in",
@@ -311,6 +314,7 @@
       "tutorials": "Tutorials",
       "shop": "Shop",
       "profile": "Profile",
+      "settings": "Settings",
       "logout": "Log out"
     },
     "AdminPage": {
@@ -383,7 +387,6 @@
         "successCreate": "Lessons created successfully.",
         "successUpdate": "Lesson updated successfully.",
         "errorSave": "Could not save the lessons.",
-        "missingRequiredFields": "Please fill in all required fields.",
         "capacityMustBePositive": "Capacity must be a positive whole number."
       }
     },
@@ -460,6 +463,38 @@
         "defaultTranslationRequired": "Enter a title for the default language.",
         "endBeforeStart": "The end date cannot be before the start date."
       }
+    },
+    "Settings": {
+      "Navigation": {
+        "registrationSources": "Registration sources"
+      }
+    },
+    "RegistrationSources": {
+      "AdminRegistrationSourcesPage": {
+        "title": "Registration sources",
+        "addRegistrationSource": "Add registration source"
+      },
+      "RegistrationSourceActiveToggle": {
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "successActivate": "Registration source activated.",
+        "successDeactivate": "Registration source deactivated.",
+        "errorUpdate": "The status could not be changed."
+      },
+      "RegistrationSourceForm": {
+        "addRegistrationSource": "Add registration source",
+        "editRegistrationSource": "Edit registration source",
+        "name": "Name",
+        "defaultTranslationRequired": "Enter a name in the default language.",
+        "successCreate": "Registration source created successfully.",
+        "errorCreate": "Could not create the registration source.",
+        "successUpdate": "Registration source updated successfully.",
+        "errorUpdate": "Could not update the registration source."
+      }
+    },
+    "OrderList": {
+      "dragLabel": "Drag and drop to reorder",
+      "errorSave": "The order could not be saved."
     }
   }
 }

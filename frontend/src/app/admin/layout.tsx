@@ -12,6 +12,7 @@ import {
   MapPin,
   GraduationCap,
   ShoppingBag,
+  Settings,
   LogOut,
 } from 'lucide-react';
 import PageContent from "../../components/page-content/page-content";
@@ -62,6 +63,11 @@ export default async function AdminLayout({
       href: '/admin/shop',
       label: tNav('shop'),
       icon: ShoppingBag,
+    },
+    {
+      href: '/admin/settings',
+      label: tNav('settings'),
+      icon: Settings,
     },
     {
       href: '/logout',

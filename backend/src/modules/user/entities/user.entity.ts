@@ -1,7 +1,15 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  type Relation,
+} from 'typeorm';
 import { Role } from '#app/enums/role.enum.js';
 import type { Locale } from '#app/common/types/locale.types.js';
 import type { ShoeSize } from '../constants/shoe-sizes.js';
+import { RegistrationSourceEntity } from '#app/modules/registration-source/entities/registration-source.entity.js';
 
 @Entity({ name: 'users' })
 export class UserEntity {
@@ -76,6 +84,17 @@ export class UserEntity {
     nullable: true,
   })
   preferredLocale!: Locale | null;
+
+  @ManyToOne(() => RegistrationSourceEntity, { nullable: true })
+  @JoinColumn({ name: 'registration_source_id' })
+  registrationSource!: Relation<RegistrationSourceEntity> | null;
+
+  @Column({
+    name: 'registration_source_other',
+    type: 'text',
+    nullable: true,
+  })
+  registrationSourceOther!: string | null;
 
   @Column({
     name: 'failed_login_attempts',

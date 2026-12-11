@@ -22,6 +22,8 @@ import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { PinoLogger } from 'nestjs-pino';
 import { randomUUID } from 'node:crypto';
+import { RegistrationSourceModule } from './modules/registration-source/registration-source.module.js';
+import { CsrfMiddleware } from './middlewares/csrf.middleware.js';
 
 @Module({
   imports: [
@@ -103,6 +105,7 @@ import { randomUUID } from 'node:crypto';
       },
     ]),
     ContactModule,
+    RegistrationSourceModule,
   ],
   controllers: [AppController],
   providers: [
@@ -122,7 +125,7 @@ import { randomUUID } from 'node:crypto';
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
-      .apply(AuthMiddleware)
+      .apply(CsrfMiddleware, AuthMiddleware)
       .forRoutes({ path: '*', method: RequestMethod.ALL });
   }
 }

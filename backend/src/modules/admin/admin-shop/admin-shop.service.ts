@@ -144,7 +144,10 @@ export class AdminShopService {
     };
   }
 
-  async setActive(id: number, isActive: boolean): Promise<ActionResponse> {
+  async setPackageActive(
+    id: number,
+    isActive: boolean,
+  ): Promise<ActionResponse> {
     const shopPackage = await this.getPackageById(id);
 
     shopPackage.isActive = isActive;

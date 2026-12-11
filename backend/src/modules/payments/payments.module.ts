@@ -33,11 +33,11 @@ import { StripeWebhookController } from './stripe-webhook.controller.js';
         const provider = configService.get<string>('PAYMENT_PROVIDER');
 
         if (provider === 'mock') {
-          // if (configService.get<string>('NODE_ENV') === 'production') {
-          //   throw new InternalServerErrorException(
-          //     'Mock payment provider cannot be used in production',
-          //   );
-          // }
+          if (configService.get<string>('NODE_ENV') === 'production') {
+            throw new InternalServerErrorException(
+              'Mock payment provider cannot be used in production',
+            );
+          }
 
           return mockProvider;
         }

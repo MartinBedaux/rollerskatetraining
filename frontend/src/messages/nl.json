@@ -84,7 +84,10 @@
     "register": "Registreren",
     "registrationFailed": "Registratie mislukt. Probeer het opnieuw.",
     "alreadyHaveAccount": "Heb je al een account? ",
-    "goToLogin": "Ga naar inloggen"
+    "goToLogin": "Ga naar inloggen",
+    "registrationSource": "Hoe ben je bij ons gekomen?",
+    "registrationSourceRequired": "Kies hoe je bij ons terecht bent gekomen.",
+    "registrationSourcesLoadFailed": "De manieren waarop je bij ons terecht kunt gekomen bent, konden niet worden geladen. Probeer het later opnieuw."
   },
   "LoginPage": {
     "title": "Inloggen",
@@ -311,6 +314,7 @@
       "tutorials": "Tutorials",
       "shop": "Winkel",
       "profile": "Profiel",
+      "settings": "Instellingen",
       "logout": "Uitloggen"
     },
     "AdminPage": {
@@ -459,6 +463,38 @@
         "defaultTranslationRequired": "Geef een titel voor de standaardtaal.",
         "endBeforeStart": "De einddatum moet vóór de startdatum liggen."
       }
+    },
+    "Settings": {
+      "Navigation": {
+        "registrationSources": "Registratieopties"
+      }
+    },
+    "RegistrationSources": {
+      "AdminRegistrationSourcesPage": {
+        "title": "Registratieopties",
+        "addRegistrationSource": "Registratieoptie toevoegen"
+      },
+      "RegistrationSourceActiveToggle": {
+        "activate": "Activeren",
+        "deactivate": "Deactiveren",
+        "successActivate": "Registratieoptie geactiveerd.",
+        "successDeactivate": "Registratieoptie gedeactiveerd.",
+        "errorUpdate": "De status kon niet worden gewijzigd."
+      },
+      "RegistrationSourceForm": {
+        "addRegistrationSource": "Registratieoptie toevoegen",
+        "editRegistrationSource": "Registratieoptie bewerken",
+        "name": "Naam",
+        "defaultTranslationRequired": "Vul een naam in voor de standaardtaal.",
+        "successCreate": "Registratieoptie succesvol toegevoegd.",
+        "errorCreate": "De registratieoptie kon niet worden toegevoegd.",
+        "successUpdate": "Registratieoptie succesvol bijgewerkt.",
+        "errorUpdate": "De registratieoptie kon niet worden bijgewerkt."
+      }
+    },
+    "OrderList": {
+      "dragLabel": "Sleep om volgorde te wijzigen",
+      "errorSave": "De volgorde kon niet worden opgeslagen."
     }
   }
 }

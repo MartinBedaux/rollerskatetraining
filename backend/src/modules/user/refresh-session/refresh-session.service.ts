@@ -1,0 +1,307 @@
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource, IsNull, Repository } from 'typeorm';
+import { RefreshSessionEntity } from '../entities/refresh-session.entity.js';
+import { RefreshSessionTokenEntity } from '../entities/refresh-session-token.entity.js';
+import {
+  randomBytes,
+  createHash,
+  createCipheriv,
+  createDecipheriv,
+} from 'node:crypto';
+
+const REFRESH_TOKEN_GRACE_PERIOD_MS = 10 * 1000;
+
+@Injectable()
+export class RefreshSessionService {
+  constructor(
+    private readonly dataSource: DataSource,
+
+    @InjectRepository(RefreshSessionEntity)
+    private readonly refreshSessionRepository: Repository<RefreshSessionEntity>,
+
+    @InjectRepository(RefreshSessionTokenEntity)
+    private readonly refreshSessionTokenRepository: Repository<RefreshSessionTokenEntity>,
+  ) {}
+
+  private generateRefreshToken(): string {
+    return randomBytes(32).toString('base64url');
+  }
+
+  private hashRefreshToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
+  }
+
+  private encryptRefreshToken(token: string): string {
+    const key = Buffer.from(
+      process.env.REFRESH_TOKEN_ENCRYPTION_KEY ?? '',
+      'base64',
+    );
+
+    if (key.length !== 32) {
+      throw new Error('Invalid refresh token encryption key');
+    }
+
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', key, iv);
+
+    const encrypted = Buffer.concat([
+      cipher.update(token, 'utf8'),
+      cipher.final(),
+    ]);
+
+    const authTag = cipher.getAuthTag();
+
+    return Buffer.concat([iv, authTag, encrypted]).toString('base64');
+  }
+
+  private decryptRefreshToken(encryptedToken: string): string {
+    const key = Buffer.from(
+      process.env.REFRESH_TOKEN_ENCRYPTION_KEY ?? '',
+      'base64',
+    );
+
+    if (key.length !== 32) {
+      throw new Error('Invalid refresh token encryption key');
+    }
+
+    const payload = Buffer.from(encryptedToken, 'base64');
+
+    if (payload.length < 29) {
+      throw new Error('Invalid encrypted refresh token');
+    }
+
+    const iv = payload.subarray(0, 12);
+    const authTag = payload.subarray(12, 28);
+    const encrypted = payload.subarray(28);
+
+    const decipher = createDecipheriv('aes-256-gcm', key, iv);
+
+    decipher.setAuthTag(authTag);
+
+    return Buffer.concat([
+      decipher.update(encrypted),
+      decipher.final(),
+    ]).toString('utf8');
+  }
+
+  async createSession(
+    userId: number,
+    metadata: {
+      userAgent?: string;
+      ipAddress?: string;
+    },
+  ): Promise<{ refreshToken: string }> {
+    const refreshToken = this.generateRefreshToken();
+    const tokenHashed = this.hashRefreshToken(refreshToken);
+    const tokenFamily = randomBytes(32).toString('hex');
+
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+    await this.dataSource.transaction(async (manager) => {
+      const sessionRepository = manager.getRepository(RefreshSessionEntity);
+      const tokenRepository = manager.getRepository(RefreshSessionTokenEntity);
+
+      const session = await sessionRepository.save(
+        sessionRepository.create({
+          userId,
+          tokenFamily,
+          expiresAt,
+          lastUsedAt: null,
+          revokedAt: null,
+          userAgent: metadata.userAgent ?? null,
+          ipAddress: metadata.ipAddress ?? null,
+        }),
+      );
+
+      await tokenRepository.save(
+        tokenRepository.create({
+          sessionId: session.id,
+          tokenHashed,
+          expiresAt,
+          usedAt: null,
+          replacedByTokenId: null,
+        }),
+      );
+    });
+
+    return { refreshToken };
+  }
+
+  async rotateRefreshToken(
+    refreshToken: string,
+  ): Promise<{ refreshToken: string; userId: number }> {
+    if (!refreshToken) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const tokenHash = this.hashRefreshToken(refreshToken);
+
+    const result = await this.dataSource.transaction(async (manager) => {
+      const tokenRepository = manager.getRepository(RefreshSessionTokenEntity);
+      const sessionRepository = manager.getRepository(RefreshSessionEntity);
+
+      const token = await tokenRepository.findOne({
+        where: { tokenHashed: tokenHash },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!token) {
+        return { status: 'invalid' as const };
+      }
+
+      const session = await sessionRepository.findOne({
+        where: { id: token.sessionId },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!session) {
+        return { status: 'invalid' as const };
+      }
+
+      const now = new Date();
+
+      if (session.revokedAt || session.expiresAt <= now) {
+        return { status: 'invalid' as const };
+      }
+
+      if (token.usedAt) {
+        const timeSinceUsed = now.getTime() - token.usedAt.getTime();
+
+        if (
+          timeSinceUsed >= 0 &&
+          timeSinceUsed <= REFRESH_TOKEN_GRACE_PERIOD_MS &&
+          token.replacedByTokenId &&
+          token.replacementTokenEncrypted
+        ) {
+          const replacementToken = await tokenRepository.findOne({
+            where: {
+              id: token.replacedByTokenId,
+              sessionId: session.id,
+            },
+          });
+
+          if (replacementToken && replacementToken.expiresAt > now) {
+            return {
+              status: 'success' as const,
+              refreshToken: this.decryptRefreshToken(
+                token.replacementTokenEncrypted,
+              ),
+              userId: session.userId,
+            };
+          }
+        }
+
+        session.revokedAt = now;
+        await sessionRepository.save(session);
+
+        return { status: 'reuse' as const };
+      }
+
+      if (token.expiresAt <= now) {
+        return { status: 'invalid' as const };
+      }
+
+      const newRefreshToken = this.generateRefreshToken();
+      const newTokenHash = this.hashRefreshToken(newRefreshToken);
+      const newExpiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+      const newToken = await tokenRepository.save(
+        tokenRepository.create({
+          sessionId: session.id,
+          tokenHashed: newTokenHash,
+          expiresAt: newExpiresAt,
+          usedAt: null,
+          replacedByTokenId: null,
+          replacementTokenEncrypted: null,
+        }),
+      );
+
+      token.usedAt = now;
+      token.replacedByTokenId = newToken.id;
+      token.replacementTokenEncrypted =
+        this.encryptRefreshToken(newRefreshToken);
+
+      await tokenRepository.save(token);
+
+      session.lastUsedAt = now;
+      session.expiresAt = newExpiresAt;
+      await sessionRepository.save(session);
+
+      return {
+        status: 'success' as const,
+        refreshToken: newRefreshToken,
+        userId: session.userId,
+      };
+    });
+
+    if (result.status !== 'success') {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    return {
+      refreshToken: result.refreshToken,
+      userId: result.userId,
+    };
+  }
+
+  async revokeSession(sessionId: number, userId: number): Promise<void> {
+    await this.refreshSessionRepository.update(
+      {
+        id: sessionId,
+        userId,
+        revokedAt: IsNull(),
+      },
+      {
+        revokedAt: new Date(),
+      },
+    );
+  }
+
+  async revokeSessionByToken(refreshToken: string): Promise<void> {
+    if (!refreshToken) {
+      return;
+    }
+
+    const tokenHash = this.hashRefreshToken(refreshToken);
+
+    await this.dataSource.transaction(async (manager) => {
+      const tokenRepository = manager.getRepository(RefreshSessionTokenEntity);
+      const sessionRepository = manager.getRepository(RefreshSessionEntity);
+
+      const token = await tokenRepository.findOne({
+        where: { tokenHashed: tokenHash },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!token) {
+        return;
+      }
+
+      const session = await sessionRepository.findOne({
+        where: { id: token.sessionId },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (!session || session.revokedAt) {
+        return;
+      }
+
+      session.revokedAt = new Date();
+      await sessionRepository.save(session);
+    });
+  }
+
+  async revokeAllUserSessions(userId: number): Promise<void> {
+    await this.refreshSessionRepository.update(
+      {
+        userId,
+        revokedAt: IsNull(),
+      },
+      {
+        revokedAt: new Date(),
+      },
+    );
+  }
+}

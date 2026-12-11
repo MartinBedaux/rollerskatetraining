@@ -2,9 +2,12 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
+  Ip,
   Patch,
   Post,
   Put,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
@@ -14,7 +17,7 @@ import { LoginUserDto } from '#app/modules/user/dto/login-user.dto.js';
 import { User } from './decorators/user.decorator.js';
 import { AuthGuard } from '#app/guards/auth.guard.js';
 import { UpdateUserDto } from '#app/modules/user/dto/update-user.dto.js';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import type { ActionResponse } from '#app/common/types/action-response.interface.js';
@@ -22,10 +25,14 @@ import type { UserType } from '#app/modules/user/types/user.types.js';
 import { UpdatePreferredLocaleDto } from './dto/update-preferred-locale.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { Throttle } from '@nestjs/throttler';
+import { RefreshSessionService } from './refresh-session/refresh-session.service.js';
 
 @Controller()
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly refreshSessionService: RefreshSessionService,
+  ) {}
 
   @Post('users/register')
   @Throttle({ default: { limit: 5, ttl: 900_000 } })
@@ -40,35 +47,143 @@ export class UserController {
   async loginUser(
     @Body('user') loginUserDto: LoginUserDto,
     @Res({ passthrough: true }) response: Response,
+    @Ip() ipAddress: string,
+    @Headers('user-agent') userAgent?: string,
   ): Promise<ActionResponse> {
     const user = await this.userService.loginUser(loginUserDto);
 
     const token = this.userService.generateJwt(user);
+
+    const { refreshToken } = await this.refreshSessionService.createSession(
+      user.id,
+      {
+        ipAddress,
+        userAgent,
+      },
+    );
+
+    const isProduction = process.env.NODE_ENV === 'production';
+    const cookieDomain = process.env.COOKIE_DOMAIN;
+
     response.cookie('access_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'lax' : 'lax',
-      domain:
-        process.env.NODE_ENV === 'production'
-          ? '.rollerskatetraining.nl'
-          : undefined,
+      secure: isProduction,
+      sameSite: 'lax',
       path: '/',
+      domain: cookieDomain,
+      maxAge: 15 * 60 * 1000,
+    });
+
+    response.cookie('refresh_token', refreshToken, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      path: '/users',
+      domain: cookieDomain,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return { success: true };
+  }
+
+  @Post('users/refresh')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ActionResponse> {
+    const cookies = request.cookies as Record<string, string | undefined>;
+    const refreshToken = cookies.refresh_token ?? '';
+
+    const result =
+      await this.refreshSessionService.rotateRefreshToken(refreshToken);
+
+    const user = await this.userService.getById(result.userId);
+    const accessToken = this.userService.generateJwt(user);
+
+    const isProduction = process.env.NODE_ENV === 'production';
+    const cookieDomain = process.env.COOKIE_DOMAIN;
+
+    response.cookie('access_token', accessToken, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      path: '/',
+      domain: cookieDomain,
+      maxAge: 15 * 60 * 1000,
+    });
+
+    response.cookie('refresh_token', result.refreshToken, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      path: '/users',
+      domain: cookieDomain,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     return { success: true };
   }
 
   @Post('users/logout')
-  logoutUser(@Res({ passthrough: true }) response: Response): ActionResponse {
-    response.clearCookie('access_token', {
+  async logoutUser(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ActionResponse> {
+    const cookies = request.cookies as Record<string, string | undefined>;
+    const refreshToken = cookies.refresh_token ?? '';
+
+    await this.refreshSessionService.revokeSessionByToken(refreshToken);
+
+    const isProduction = process.env.NODE_ENV === 'production';
+    const cookieDomain = process.env.COOKIE_DOMAIN;
+
+    const cookieOptions = {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'lax' : 'lax',
-      domain:
-        process.env.NODE_ENV === 'production'
-          ? '.rollerskatetraining.nl'
-          : undefined,
+      secure: isProduction,
+      sameSite: 'lax' as const,
+      domain: cookieDomain,
+    };
+
+    response.clearCookie('access_token', {
+      ...cookieOptions,
       path: '/',
+    });
+
+    response.clearCookie('refresh_token', {
+      ...cookieOptions,
+      path: '/users',
+    });
+
+    return { success: true };
+  }
+
+  @Post('users/logout-all')
+  @UseGuards(AuthGuard)
+  async logoutAll(
+    @User('id') userId: number,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ActionResponse> {
+    await this.refreshSessionService.revokeAllUserSessions(userId);
+
+    const isProduction = process.env.NODE_ENV === 'production';
+    const cookieDomain = process.env.COOKIE_DOMAIN;
+
+    const cookieOptions = {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax' as const,
+      domain: cookieDomain,
+    };
+
+    response.clearCookie('access_token', {
+      ...cookieOptions,
+      path: '/',
+    });
+
+    response.clearCookie('refresh_token', {
+      ...cookieOptions,
+      path: '/users',
     });
 
     return { success: true };

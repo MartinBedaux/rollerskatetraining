@@ -4,9 +4,11 @@ import {
   IsDefined,
   IsEmail,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
+  Min,
   ValidateIf,
 } from 'class-validator';
 import { EU_SHOE_SIZES, type ShoeSize } from '../constants/shoe-sizes.js';
@@ -44,6 +46,15 @@ export class CreateUserDto {
   @IsOptional()
   @IsDateString()
   readonly birthDate?: Date;
+
+  @IsDefined()
+  @IsInt()
+  @Min(1)
+  readonly registrationSourceId!: number;
+
+  @IsOptional()
+  @IsString()
+  registrationSourceOther?: string;
 
   @IsBoolean()
   readonly hasOwnSkates!: boolean;

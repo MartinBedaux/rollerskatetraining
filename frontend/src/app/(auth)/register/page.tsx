@@ -1,15 +1,23 @@
 'use client';
 
-import { useState } from 'react';
-import { register, RegisterUserInput } from '../../../lib/api/client/users';
+import { useEffect, useState } from 'react';
+import { 
+  register, 
+  RegisterUserInput,
+  getRegistrationSources,
+  type RegistrationSource
+} from '../../../lib/api/client/users';
 import { ApiError } from '../../../lib/api/client';
 import { useRouter } from 'next/navigation';
 import UserForm from '../../../components/users/user-form';
 import type { UserFormValues } from '../../../components/users/user-form';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useFeedback } from '../../../components/feedback/use-feedback';
 import PasswordInput from '../../../components/password/password-input';
+import type { Locale } from '@i18n/i18n.config';
+import Fieldset from '../../../components/fieldset';
+import Input from '../../../components/input';
 
 export default function RegisterPage() {
   const [password, setPassword] = useState('');
@@ -24,9 +32,51 @@ export default function RegisterPage() {
   const tPasswordErrors = useTranslations('PasswordErrors');
   const tUserErrors = useTranslations('UserErrors');
 
+  const locale = useLocale() as Locale;
+
+  const [registrationSources, setRegistrationSources] = useState<
+    RegistrationSource[]
+  >([]);
+  const [registrationSourcesLoading, setRegistrationSourcesLoading] =
+    useState(true);
+  const [registrationSourceId, setRegistrationSourceId] = useState('');
+  const [registrationSourceOther, setRegistrationSourceOther] = useState('');
+
+  const selectedRegistrationSource = registrationSources.find(
+    (source) => String(source.id) === registrationSourceId,
+  );
+
+  const isOtherRegistrationSource = selectedRegistrationSource?.isOther ?? false;
+
+  useEffect(() => {
+    async function loadRegistrationSources() {
+      try {
+        const sources = await getRegistrationSources(locale);
+        setRegistrationSources(sources);
+      } catch {
+        showToast({
+          type: 'error',
+          message: t('registrationSourcesLoadFailed'),
+        });
+      } finally {
+        setRegistrationSourcesLoading(false);
+      }
+    }
+
+    loadRegistrationSources();
+  }, [locale, showToast, t]);
+
   async function handleSubmit(values: UserFormValues) {
     if (password !== passwordConfirmation) {
       showToast({ type: 'error', message: tUser('passwordsDoNotMatch') });
+      return;
+    }
+
+    if (!registrationSourceId) {
+      showToast({
+        type: 'error',
+        message: t('registrationSourceRequired'),
+      });
       return;
     }
 
@@ -41,6 +91,7 @@ export default function RegisterPage() {
       hasOwnSkates: values.hasOwnSkates!,
       shoeSize: !values.hasOwnSkates ? values.shoeSize : undefined,
       password,
+      registrationSourceId: Number(registrationSourceId),
     };
 
     setLoading(true);
@@ -82,7 +133,7 @@ export default function RegisterPage() {
 
       <UserForm
         submitLabel={t('register')}
-        loading={loading}
+        loading={loading || registrationSourcesLoading || registrationSources.length === 0}
         onSubmit={handleSubmit}
       >
         <PasswordInput
@@ -106,6 +157,30 @@ export default function RegisterPage() {
           showRequirements={false}
           autoComplete="new-password"
         />
+
+        <Fieldset
+          id="registrationSource"
+          label={t('registrationSource')}
+          type="radio"
+          value={registrationSourceId}
+          onChange={setRegistrationSourceId}
+          required
+          options={registrationSources.map((source) => ({
+            label: source.name,
+            value: String(source.id),
+          }))}
+        />
+
+        {isOtherRegistrationSource && (
+          <Input
+            id="registrationSourceOther"
+            label={t('registrationSourceOther')}
+            value={registrationSourceOther}
+            onChange={setRegistrationSourceOther}
+            required
+            maxLength={500}
+          />
+        )}
       </UserForm>
 
       <p>

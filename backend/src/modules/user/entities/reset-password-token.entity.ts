@@ -16,7 +16,7 @@ export class ResetPasswordTokenEntity {
   @Column({ name: 'user_id' })
   userId!: number;
 
-  @Index()
+  @Index({ unique: true })
   @Column({ name: 'token_hashed' })
   tokenHashed!: string;
 

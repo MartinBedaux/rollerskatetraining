@@ -6,17 +6,22 @@ export function proxy(request: NextRequest) {
   const hasSession = request.cookies.has('access_token');
 
   if (hasSession) {
-    return NextResponse.next();
+    const requestHeaders = new Headers(request.headers);
+
+    requestHeaders.set('x-rst-path', `${pathname}${search}`);
+
+    return NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
   }
 
-  const loginUrl = new URL('/login', request.url);
+  const refreshUrl = new URL('/users/refresh', request.url);
 
-  loginUrl.searchParams.set(
-    'returnUrl',
-    `${pathname}${search}`,
-  );
+  refreshUrl.searchParams.set('returnUrl', `${pathname}${search}`);
 
-  return NextResponse.redirect(loginUrl);
+  return NextResponse.redirect(refreshUrl);
 }
 
 export const config = {

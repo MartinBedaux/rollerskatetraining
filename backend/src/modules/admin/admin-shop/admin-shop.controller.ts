@@ -61,11 +61,11 @@ export class AdminShopController {
   }
 
   @Patch(':id/active')
-  setActive(
+  setPackageActive(
     @Param('id', ParseIntPipe) id: number,
     @Body() setShopPackageActiveDto: SetShopPackageActiveDto,
   ): Promise<ActionResponse> {
-    return this.adminShopService.setActive(
+    return this.adminShopService.setPackageActive(
       id,
       setShopPackageActiveDto.isActive,
     );

@@ -1,6 +1,7 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
+import { redirect } from 'next/navigation';
 import type { User } from '../../types/user';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -21,6 +22,15 @@ export const getAuthenticatedUser = cache(
       },
       cache: 'no-store',
     });
+
+    if (response.status === 401) {
+      const requestHeaders = await headers();
+      const returnUrl = requestHeaders.get('x-rst-path') || '/';
+
+      redirect(
+        `/users/refresh?returnUrl=${encodeURIComponent(returnUrl)}`,
+      );
+    }
 
     if (!response.ok) {
       return null;

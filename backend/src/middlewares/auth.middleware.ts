@@ -1,7 +1,6 @@
 import { Injectable, NestMiddleware } from '@nestjs/common';
 import { NextFunction, Response } from 'express';
 import { ExpressRequestInterface } from '#app/common/types/express-request.interface.js';
-// import * as jwt from 'jsonwebtoken';
 import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '#app/config/app.config.js';
 import { UserService } from '#app/modules/user/user.service.js';

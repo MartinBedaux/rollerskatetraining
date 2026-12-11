@@ -9,6 +9,10 @@ import { MailModule } from '../mail/mail.module.js';
 import { EmailVerificationEntity } from './entities/email-verification.entity.js';
 import { PasswordPolicyService } from './password/password-policy.service.js';
 import { PasswordHashService } from './password/password-hash.service.js';
+import { RegistrationSourceModule } from '../registration-source/registration-source.module.js';
+import { RefreshSessionEntity } from './entities/refresh-session.entity.js';
+import { RefreshSessionTokenEntity } from './entities/refresh-session-token.entity.js';
+import { RefreshSessionService } from './refresh-session/refresh-session.service.js';
 
 @Module({
   imports: [
@@ -16,8 +20,11 @@ import { PasswordHashService } from './password/password-hash.service.js';
       UserEntity,
       ResetPasswordTokenEntity,
       EmailVerificationEntity,
+      RefreshSessionEntity,
+      RefreshSessionTokenEntity,
     ]),
     MailModule,
+    RegistrationSourceModule,
   ],
   controllers: [UserController],
   providers: [
@@ -25,6 +32,7 @@ import { PasswordHashService } from './password/password-hash.service.js';
     AuthGuard,
     PasswordPolicyService,
     PasswordHashService,
+    RefreshSessionService,
   ],
   exports: [UserService],
 })

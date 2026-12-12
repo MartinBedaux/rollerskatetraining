@@ -1,4 +1,3 @@
-// add .ts to use this file (deleted to avoid tsconfig.json error)
 import type { Config } from 'jest';
 
 const config: Config = {

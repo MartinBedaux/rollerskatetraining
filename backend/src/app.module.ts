@@ -24,6 +24,7 @@ import { PinoLogger } from 'nestjs-pino';
 import { randomUUID } from 'node:crypto';
 import { RegistrationSourceModule } from './modules/registration-source/registration-source.module.js';
 import { CsrfMiddleware } from './middlewares/csrf.middleware.js';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -89,6 +90,7 @@ import { CsrfMiddleware } from './middlewares/csrf.middleware.js';
       },
     }),
     TypeOrmModule.forRoot(dataSource.options),
+    ScheduleModule.forRoot(),
     UserModule,
     AdminModule,
     LessonModule,

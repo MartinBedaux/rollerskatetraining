@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, IsNull, Repository } from 'typeorm';
+import { DataSource, IsNull, LessThanOrEqual, Not, Repository } from 'typeorm';
 import { RefreshSessionEntity } from '../entities/refresh-session.entity.js';
 import { RefreshSessionTokenEntity } from '../entities/refresh-session-token.entity.js';
 import {
@@ -167,30 +168,49 @@ export class RefreshSessionService {
       }
 
       if (token.usedAt) {
-        const timeSinceUsed = now.getTime() - token.usedAt.getTime();
+        let currentToken = token;
+        let replacementToken: string | null = null;
 
-        if (
-          timeSinceUsed >= 0 &&
-          timeSinceUsed <= REFRESH_TOKEN_GRACE_PERIOD_MS &&
-          token.replacedByTokenId &&
-          token.replacementTokenEncrypted
-        ) {
-          const replacementToken = await tokenRepository.findOne({
+        while (currentToken.usedAt) {
+          const timeSinceUsed = now.getTime() - currentToken.usedAt.getTime();
+
+          if (
+            timeSinceUsed < 0 ||
+            timeSinceUsed > REFRESH_TOKEN_GRACE_PERIOD_MS ||
+            !currentToken.replacedByTokenId ||
+            !currentToken.replacementTokenEncrypted
+          ) {
+            break;
+          }
+
+          const nextToken = await tokenRepository.findOne({
             where: {
-              id: token.replacedByTokenId,
+              id: currentToken.replacedByTokenId,
               sessionId: session.id,
             },
+            lock: { mode: 'pessimistic_write' },
           });
 
-          if (replacementToken && replacementToken.expiresAt > now) {
-            return {
-              status: 'success' as const,
-              refreshToken: this.decryptRefreshToken(
-                token.replacementTokenEncrypted,
-              ),
-              userId: session.userId,
-            };
+          if (!nextToken || nextToken.expiresAt <= now) {
+            break;
           }
+
+          if (!nextToken.usedAt) {
+            replacementToken = this.decryptRefreshToken(
+              currentToken.replacementTokenEncrypted,
+            );
+            break;
+          }
+
+          currentToken = nextToken;
+        }
+
+        if (replacementToken) {
+          return {
+            status: 'success' as const,
+            refreshToken: replacementToken,
+            userId: session.userId,
+          };
         }
 
         session.revokedAt = now;
@@ -244,6 +264,21 @@ export class RefreshSessionService {
       refreshToken: result.refreshToken,
       userId: result.userId,
     };
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  async cleanupExpiredReplacementTokens(): Promise<void> {
+    const cutoff = new Date(Date.now() - REFRESH_TOKEN_GRACE_PERIOD_MS);
+
+    await this.refreshSessionTokenRepository.update(
+      {
+        usedAt: LessThanOrEqual(cutoff),
+        replacementTokenEncrypted: Not(IsNull()),
+      },
+      {
+        replacementTokenEncrypted: null,
+      },
+    );
   }
 
   async revokeSession(sessionId: number, userId: number): Promise<void> {

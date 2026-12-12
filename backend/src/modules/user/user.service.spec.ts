@@ -1,14 +1,15 @@
 import { jest } from '@jest/globals';
 // import { createHash } from 'crypto';
 import type { DataSource, Repository, UpdateResult } from 'typeorm';
-import type { MailerService } from '@nestjs-modules/mailer';
+import type { MailService } from '../mail/mail.service.js';
 
 import { UserService } from './user.service.js';
-import type { UserEntity } from './entities/user.entity.js';
-import type { ResetPasswordTokenEntity } from './entities/reset-password-token.entity.js';
+import { UserEntity } from './entities/user.entity.js';
+import { ResetPasswordTokenEntity } from './entities/reset-password-token.entity.js';
 import type { EmailVerificationEntity } from './entities/email-verification.entity.js';
 import type { PasswordPolicyService } from './password/password-policy.service.js';
 import type { PasswordHashService } from './password/password-hash.service.js';
+import { RefreshSessionEntity } from './entities/refresh-session.entity.js';
 
 describe('UserService - resetPassword', () => {
   const user = {
@@ -32,12 +33,43 @@ describe('UserService - resetPassword', () => {
     update: jest.fn<() => Promise<UpdateResult>>(),
   };
 
+  const refreshSessionRepositoryMock = {
+    update: jest.fn<() => Promise<UpdateResult>>(),
+  };
+
   const passwordPolicyMock = {
     validatePassword: jest.fn<() => Promise<void>>(),
   };
 
   const passwordHashMock = {
     hashPassword: jest.fn<() => Promise<string>>(),
+  };
+
+  const dataSourceMock = {
+    transaction: jest.fn(
+      async <T>(
+        callback: (manager: {
+          getRepository: (entity: unknown) => unknown;
+        }) => Promise<T>,
+      ): Promise<T> =>
+        callback({
+          getRepository: jest.fn((entity: unknown) => {
+            if (entity === UserEntity) {
+              return userRepositoryMock;
+            }
+
+            if (entity === ResetPasswordTokenEntity) {
+              return resetPasswordTokenRepositoryMock;
+            }
+
+            if (entity === RefreshSessionEntity) {
+              return refreshSessionRepositoryMock;
+            }
+
+            throw new Error('Unexpected entity in transaction');
+          }),
+        }),
+    ),
   };
 
   let userService: UserService;
@@ -59,15 +91,17 @@ describe('UserService - resetPassword', () => {
       {} as UpdateResult,
     );
 
+    refreshSessionRepositoryMock.update.mockResolvedValue({} as UpdateResult);
+
     passwordPolicyMock.validatePassword.mockResolvedValue(undefined);
     passwordHashMock.hashPassword.mockResolvedValue('new-hash');
 
     userService = new UserService(
-      {} as DataSource,
+      dataSourceMock as unknown as DataSource,
       userRepositoryMock as unknown as Repository<UserEntity>,
       resetPasswordTokenRepositoryMock as unknown as Repository<ResetPasswordTokenEntity>,
       {} as Repository<EmailVerificationEntity>,
-      {} as MailerService,
+      {} as MailService,
       passwordPolicyMock as unknown as PasswordPolicyService,
       passwordHashMock as unknown as PasswordHashService,
     );

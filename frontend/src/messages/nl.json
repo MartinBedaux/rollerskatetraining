@@ -87,7 +87,8 @@
     "goToLogin": "Ga naar inloggen",
     "registrationSource": "Hoe ben je bij ons gekomen?",
     "registrationSourceRequired": "Kies hoe je bij ons terecht bent gekomen.",
-    "registrationSourcesLoadFailed": "De manieren waarop je bij ons terecht kunt gekomen bent, konden niet worden geladen. Probeer het later opnieuw."
+    "registrationSourcesLoadFailed": "De manieren waarop je bij ons terecht kunt gekomen bent, konden niet worden geladen. Probeer het later opnieuw.",
+    "registrationSourceOther": "Geef a.u.b. aan hoe je bij ons terecht bent gekomen"
   },
   "LoginPage": {
     "title": "Inloggen",

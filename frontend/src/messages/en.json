@@ -87,7 +87,8 @@
     "goToLogin": "Go to login",
     "registrationSource": "How did you hear about us?",
     "registrationSourceRequired": "Please select how you heard about us.",
-    "registrationSourcesLoadFailed": "The registration sources could not be loaded. Please try again later."
+    "registrationSourcesLoadFailed": "The registration sources could not be loaded. Please try again later.",
+    "registrationSourceOther": "Please specify how you did hear form us"
   },
   "LoginPage": {
     "title": "Log in",

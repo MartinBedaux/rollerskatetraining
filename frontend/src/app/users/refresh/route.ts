@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const PUBLIC_ORIGIN = process.env.PUBLIC_ORIGIN;
 
 
 function isSameOriginRequest(request: NextRequest): boolean {
-  const expectedOrigin = request.nextUrl.origin;
+  const expectedOrigin = PUBLIC_ORIGIN;
   const fetchSite = request.headers.get('sec-fetch-site');
   const fetchMode = request.headers.get('sec-fetch-mode');
   const fetchDest = request.headers.get('sec-fetch-dest');
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
   let destination = '/';
 
   try {
-    const targetUrl = new URL(returnUrl, request.url);
+    const targetUrl = new URL(returnUrl, PUBLIC_ORIGIN);
 
     const isValidReturnUrl =
       returnUrl.startsWith('/') &&
@@ -65,7 +66,7 @@ export async function GET(request: NextRequest) {
     destination = '/';
   }
 
-  const loginUrl = new URL('/login', request.url);
+  const loginUrl = new URL('/login', PUBLIC_ORIGIN);
   loginUrl.searchParams.set('returnUrl', destination);
 
   if (!refreshToken || !API_URL) {
@@ -87,7 +88,7 @@ export async function GET(request: NextRequest) {
     }
 
     const redirectResponse = NextResponse.redirect(
-      new URL(destination, request.url),
+      new URL(destination, PUBLIC_ORIGIN),
     );
 
     for (const cookie of response.headers.getSetCookie()) {

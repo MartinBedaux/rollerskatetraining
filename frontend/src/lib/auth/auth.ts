@@ -12,6 +12,12 @@ export const getAuthenticatedUser = cache(
     const accessToken = cookieStore.get('access_token');
 
     if (!accessToken) {
+      const refreshToken = cookieStore.get('refresh_token');
+
+      if (refreshToken) {
+        redirect('/users/refresh?returnUrl=%2F');
+      }
+
       return null;
     }
 

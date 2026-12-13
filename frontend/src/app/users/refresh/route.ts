@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
       returnUrl.startsWith('/') &&
       !returnUrl.startsWith('//') &&
       !returnUrl.includes('\\') &&
-      targetUrl.origin === request.nextUrl.origin &&
+      targetUrl.origin === new URL(PUBLIC_ORIGIN!).origin &&
       !targetUrl.pathname.startsWith('/users/refresh');
 
     if (isValidReturnUrl) {

@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
       method: 'POST',
       headers: {
         Cookie: `refresh_token=${refreshToken}`,
-        Origin: request.nextUrl.origin,
+        Origin: new URL(PUBLIC_ORIGIN!).origin,
       },
       cache: 'no-store',
     });

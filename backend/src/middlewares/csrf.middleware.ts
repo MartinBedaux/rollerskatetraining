@@ -58,7 +58,19 @@ export class CsrfMiddleware implements NestMiddleware {
 
     const origin = req.headers.origin;
 
+    // debug
+    const originAccepted = Boolean(origin && origin === this.allowedOrigin);
+
+    console.info('[AUTH_REFRESH] csrf_check', {
+      method: req.method,
+      path: req.path,
+      receivedOrigin: origin ?? null,
+      allowedOrigin: this.allowedOrigin,
+      accepted: originAccepted,
+    });
+
     if (!origin || origin !== this.allowedOrigin) {
+      console.warn('[AUTH_REFRESH] csrf_rejected');
       throw new ForbiddenException('Invalid request origin');
     }
 

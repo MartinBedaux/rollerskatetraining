@@ -136,6 +136,7 @@ export class RefreshSessionService {
     refreshToken: string,
   ): Promise<{ refreshToken: string; userId: number }> {
     if (!refreshToken) {
+      console.warn('[AUTH_REFRESH] service_missing_token');
       throw new UnauthorizedException('Invalid refresh token');
     }
 
@@ -151,6 +152,7 @@ export class RefreshSessionService {
       });
 
       if (!token) {
+        console.warn('[AUTH_REFRESH] service_token_not_found');
         return { status: 'invalid' as const };
       }
 
@@ -160,6 +162,7 @@ export class RefreshSessionService {
       });
 
       if (!session) {
+        console.warn('[AUTH_REFRESH] service_session_not_found');
         return { status: 'invalid' as const };
       }
 
@@ -176,6 +179,11 @@ export class RefreshSessionService {
         session.expiresAt <= now ||
         absoluteExpiresAt <= now
       ) {
+        console.warn('[AUTH_REFRESH] service_session_invalid', {
+          revoked: Boolean(session.revokedAt),
+          expired: session.expiresAt <= now,
+        });
+
         return { status: 'invalid' as const };
       }
 
@@ -218,12 +226,16 @@ export class RefreshSessionService {
         }
 
         if (replacementToken) {
+          console.info('[AUTH_REFRESH] service_grace_period_success');
+
           return {
             status: 'success' as const,
             refreshToken: replacementToken,
             userId: session.userId,
           };
         }
+
+        console.warn('[AUTH_REFRESH] service_token_reuse_detected');
 
         session.revokedAt = now;
         await sessionRepository.save(session);
@@ -232,6 +244,7 @@ export class RefreshSessionService {
       }
 
       if (token.expiresAt <= now) {
+        console.warn('[AUTH_REFRESH] service_token_expired');
         return { status: 'invalid' as const };
       }
 
@@ -263,6 +276,8 @@ export class RefreshSessionService {
       session.lastUsedAt = now;
       session.expiresAt = newExpiresAt;
       await sessionRepository.save(session);
+
+      console.info('[AUTH_REFRESH] service_rotation_success');
 
       return {
         status: 'success' as const,

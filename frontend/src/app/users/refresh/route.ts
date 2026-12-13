@@ -39,9 +39,23 @@ function isSameOriginRequest(request: NextRequest): boolean {
 
 
 export async function GET(request: NextRequest) {
+  console.info('[AUTH_REFRESH] route_started', {
+    origin: request.headers.get('origin'),
+    requestOrigin: request.nextUrl.origin,
+    fetchSite: request.headers.get('sec-fetch-site'),
+    hasRefreshCookie: Boolean(
+      request.cookies.get('refresh_token')?.value,
+    ),
+    hasApiUrl: Boolean(API_URL),
+    hasPublicOrigin: Boolean(PUBLIC_ORIGIN),
+  });
+
   if (!isSameOriginRequest(request)) {
+    console.warn('[AUTH_REFRESH] frontend_origin_rejected');
     return new NextResponse(null, { status: 403 });
   }
+
+  console.info('[AUTH_REFRESH] frontend_origin_accepted');
 
   const refreshToken = request.cookies.get('refresh_token')?.value;
 
@@ -70,6 +84,11 @@ export async function GET(request: NextRequest) {
   loginUrl.searchParams.set('returnUrl', destination);
 
   if (!refreshToken || !API_URL) {
+    console.warn('[AUTH_REFRESH] missing_prerequisite', {
+      hasRefreshCookie: Boolean(refreshToken),
+      hasApiUrl: Boolean(API_URL),
+    });
+
     return NextResponse.redirect(loginUrl);
   }
 
@@ -83,7 +102,17 @@ export async function GET(request: NextRequest) {
       cache: 'no-store',
     });
 
+    console.info('[AUTH_REFRESH] backend_response', {
+      status: response.status,
+      ok: response.ok,
+      setCookieCount: response.headers.getSetCookie().length,
+    });
+
     if (!response.ok) {
+      console.warn('[AUTH_REFRESH] backend_rejected_refresh', {
+        status: response.status,
+      });
+
       return NextResponse.redirect(loginUrl);
     }
 
@@ -96,7 +125,11 @@ export async function GET(request: NextRequest) {
     }
 
     return redirectResponse;
-  } catch {
+  } catch (error){
+    console.error('[AUTH_REFRESH] backend_fetch_error', {
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    });
+
     return NextResponse.redirect(loginUrl);
   }
 }

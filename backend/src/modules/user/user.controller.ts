@@ -96,34 +96,55 @@ export class UserController {
     const cookies = request.cookies as Record<string, string | undefined>;
     const refreshToken = cookies.refresh_token ?? '';
 
-    const result =
-      await this.refreshSessionService.rotateRefreshToken(refreshToken);
-
-    const user = await this.userService.getById(result.userId);
-    const accessToken = this.userService.generateJwt(user);
-
-    const isProduction = process.env.NODE_ENV === 'production';
-    const cookieDomain = process.env.COOKIE_DOMAIN;
-
-    response.cookie('access_token', accessToken, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      path: '/',
-      domain: cookieDomain,
-      maxAge: 15 * 60 * 1000,
+    console.info('[AUTH_REFRESH] controller_started', {
+      hasRefreshCookie: Boolean(refreshToken),
+      origin: request.headers.origin ?? null,
     });
 
-    response.cookie('refresh_token', result.refreshToken, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      path: '/users',
-      domain: cookieDomain,
-      maxAge: getRefreshSessionTimeouts().idleTimeoutMs,
-    });
+    try {
+      const result =
+        await this.refreshSessionService.rotateRefreshToken(refreshToken);
 
-    return { success: true };
+      console.info('[AUTH_REFRESH] token_rotation_succeeded');
+
+      const user = await this.userService.getById(result.userId);
+      const accessToken = this.userService.generateJwt(user);
+
+      const isProduction = process.env.NODE_ENV === 'production';
+      const cookieDomain = process.env.COOKIE_DOMAIN;
+
+      response.cookie('access_token', accessToken, {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'lax',
+        path: '/',
+        domain: cookieDomain,
+        maxAge: 15 * 60 * 1000,
+      });
+
+      response.cookie('refresh_token', result.refreshToken, {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'lax',
+        path: '/users',
+        domain: cookieDomain,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      });
+
+      console.info('[AUTH_REFRESH] response_cookies_set', {
+        isProduction,
+        hasCookieDomain: Boolean(cookieDomain),
+      });
+
+      return { success: true };
+    } catch (error) {
+      console.error('[AUTH_REFRESH] controller_failed', {
+        errorName: error instanceof Error ? error.name : 'UnknownError',
+        errorMessage: error instanceof Error ? error.message : 'Unknown error',
+      });
+
+      throw error;
+    }
   }
 
   @Post('users/logout')

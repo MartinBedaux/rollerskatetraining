@@ -26,6 +26,7 @@ import { UpdatePreferredLocaleDto } from './dto/update-preferred-locale.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { Throttle } from '@nestjs/throttler';
 import { RefreshSessionService } from './refresh-session/refresh-session.service.js';
+import { getRefreshSessionTimeouts } from './refresh-session/refresh-session.config.js';
 
 @Controller()
 export class UserController {
@@ -80,7 +81,7 @@ export class UserController {
       sameSite: 'lax',
       path: '/users',
       domain: cookieDomain,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      maxAge: getRefreshSessionTimeouts().idleTimeoutMs,
     });
 
     return { success: true };
@@ -119,7 +120,7 @@ export class UserController {
       sameSite: 'lax',
       path: '/users',
       domain: cookieDomain,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      maxAge: getRefreshSessionTimeouts().idleTimeoutMs,
     });
 
     return { success: true };

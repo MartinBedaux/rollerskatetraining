@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, IsNull, LessThanOrEqual, Not, Repository } from 'typeorm';
 import { RefreshSessionEntity } from '../entities/refresh-session.entity.js';
 import { RefreshSessionTokenEntity } from '../entities/refresh-session-token.entity.js';
+import { getRefreshSessionTimeouts } from './refresh-session.config.js';
 import {
   randomBytes,
   createHash,
@@ -98,7 +99,8 @@ export class RefreshSessionService {
     const tokenFamily = randomBytes(32).toString('hex');
 
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const { idleTimeoutMs } = getRefreshSessionTimeouts();
+    const expiresAt = new Date(now.getTime() + idleTimeoutMs);
 
     await this.dataSource.transaction(async (manager) => {
       const sessionRepository = manager.getRepository(RefreshSessionEntity);
@@ -163,7 +165,17 @@ export class RefreshSessionService {
 
       const now = new Date();
 
-      if (session.revokedAt || session.expiresAt <= now) {
+      const { idleTimeoutMs, absoluteTimeoutMs } = getRefreshSessionTimeouts();
+
+      const absoluteExpiresAt = new Date(
+        session.createdAt.getTime() + absoluteTimeoutMs,
+      );
+
+      if (
+        session.revokedAt ||
+        session.expiresAt <= now ||
+        absoluteExpiresAt <= now
+      ) {
         return { status: 'invalid' as const };
       }
 
@@ -225,7 +237,10 @@ export class RefreshSessionService {
 
       const newRefreshToken = this.generateRefreshToken();
       const newTokenHash = this.hashRefreshToken(newRefreshToken);
-      const newExpiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+      const newExpiresAt = new Date(
+        Math.min(now.getTime() + idleTimeoutMs, absoluteExpiresAt.getTime()),
+      );
 
       const newToken = await tokenRepository.save(
         tokenRepository.create({

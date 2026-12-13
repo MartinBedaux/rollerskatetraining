@@ -23,7 +23,7 @@ describe('RefreshSessionService', () => {
       jest.fn<
         () => Promise<Pick<
           RefreshSessionEntity,
-          'id' | 'userId' | 'expiresAt' | 'revokedAt'
+          'id' | 'userId' | 'createdAt' | 'expiresAt' | 'revokedAt'
         > | null>
       >(),
     save: jest.fn(),
@@ -103,6 +103,7 @@ describe('RefreshSessionService', () => {
       const session = {
         id: 10,
         userId: 42,
+        createdAt: new Date(now - 1000),
         expiresAt: new Date(now + 60000),
         revokedAt: null,
       };
@@ -145,6 +146,7 @@ describe('RefreshSessionService', () => {
       const session = {
         id: 10,
         userId: 42,
+        createdAt: new Date(now - 1000),
         expiresAt: new Date(now + 60000),
         revokedAt: null,
       };
@@ -179,6 +181,7 @@ describe('RefreshSessionService', () => {
       const session = {
         id: 10,
         userId: 42,
+        createdAt: new Date(now - 1000),
         expiresAt: new Date(now + 60000),
         revokedAt: null,
       };
@@ -213,6 +216,7 @@ describe('RefreshSessionService', () => {
       const session = {
         id: 10,
         userId: 42,
+        createdAt: new Date(now - 1000),
         expiresAt: new Date(now + 60000),
         revokedAt: null,
       };
@@ -255,6 +259,7 @@ describe('RefreshSessionService', () => {
       const session = {
         id: 10,
         userId: 42,
+        createdAt: new Date(now - 1000),
         expiresAt: new Date(now + 60000),
         revokedAt: null,
         lastUsedAt: null,
@@ -307,6 +312,7 @@ describe('RefreshSessionService', () => {
       const session = {
         id: 10,
         userId: 42,
+        createdAt: new Date(now - 1000),
         expiresAt: new Date(now + 60000),
         revokedAt: new Date(now - 1000),
         lastUsedAt: null,
@@ -339,7 +345,41 @@ describe('RefreshSessionService', () => {
       const session = {
         id: 10,
         userId: 42,
+        createdAt: new Date(now - 1000),
         expiresAt: new Date(now - 1000),
+        revokedAt: null,
+        lastUsedAt: null,
+      };
+
+      sessionRepository.findOne.mockResolvedValue(session);
+      tokenRepository.findOne.mockResolvedValue(tokenA);
+
+      await expect(
+        service.rotateRefreshToken('token-A'),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+
+      expect(tokenRepository.save).not.toHaveBeenCalled();
+      expect(sessionRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('rejects a refresh token when the session has exceeded its absolute lifetime', async () => {
+      const now = Date.now();
+
+      const tokenA = {
+        id: 1,
+        sessionId: 10,
+        tokenHashed: service['hashRefreshToken']('token-A'),
+        usedAt: null,
+        expiresAt: new Date(now + 60000),
+        replacedByTokenId: null,
+        replacementTokenEncrypted: null,
+      };
+
+      const session = {
+        id: 10,
+        userId: 42,
+        createdAt: new Date(now - 91 * 24 * 60 * 60 * 1000),
+        expiresAt: new Date(now + 60000),
         revokedAt: null,
         lastUsedAt: null,
       };
@@ -371,6 +411,7 @@ describe('RefreshSessionService', () => {
       const session = {
         id: 10,
         userId: 42,
+        createdAt: new Date(now - 1000),
         expiresAt: new Date(now + 60000),
         revokedAt: null,
         lastUsedAt: null,

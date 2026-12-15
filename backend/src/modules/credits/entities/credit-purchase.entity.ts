@@ -43,7 +43,13 @@ export class CreditPurchaseEntity {
   })
   paymentProvider!: string | null;
 
-  @Column({ nullable: true, unique: true, name: 'payment_provider_id' })
+  @Column({
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+    unique: true,
+    name: 'payment_provider_id',
+  })
   paymentProviderId!: string | null;
 
   @Column({

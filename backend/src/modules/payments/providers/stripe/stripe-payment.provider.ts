@@ -4,19 +4,18 @@ import type {
   PaymentProvider,
   PaymentProviderStatus,
 } from '../../interfaces/payment-provider.interface.js';
+import { STRIPE_CONFIG } from '#app/config/app.config.js';
 
 @Injectable()
 export class StripePaymentProvider implements PaymentProvider {
   private readonly stripe: Stripe;
 
   constructor() {
-    const secretKey = process.env.STRIPE_SECRET_KEY;
-
-    if (!secretKey) {
-      throw new Error('STRIPE_SECRET_KEY is not configured');
+    if (!STRIPE_CONFIG) {
+      throw new Error('Stripe payment provider is not configured');
     }
 
-    this.stripe = new Stripe(secretKey);
+    this.stripe = new Stripe(STRIPE_CONFIG.secretKey);
   }
 
   async createPayment(params: {
@@ -25,7 +24,6 @@ export class StripePaymentProvider implements PaymentProvider {
     description: string;
     redirectUrl: string;
     cancelUrl: string;
-    webhookUrl: string;
     idempotencyKey: string;
   }): Promise<{ paymentId: string; checkoutUrl: string }> {
     const session = await this.stripe.checkout.sessions.create(
@@ -77,8 +75,11 @@ export class StripePaymentProvider implements PaymentProvider {
 
     if (session.payment_status === 'paid') {
       status = 'paid';
-    } else if (session.payment_status === 'no_payment_required') {
-      status = 'failed';
+    } else if (
+      session.payment_status === 'no_payment_required' &&
+      session.status === 'complete'
+    ) {
+      status = 'no_payment_required';
     } else if (session.status === 'expired') {
       status = 'expired';
     } else if (session.status === 'complete') {

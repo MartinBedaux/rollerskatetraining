@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/require-await */
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import type {
   PaymentProvider,
   PaymentProviderStatus,
 } from '../../interfaces/payment-provider.interface.js';
+import { FRONTEND_URL } from '#app/config/app.config.js';
 
 type MockPayment = {
   amountInCents: number;
@@ -16,11 +16,6 @@ type MockPayment = {
 @Injectable()
 export class MockPaymentProvider implements PaymentProvider {
   private readonly payments = new Map<string, MockPayment>();
-  private readonly frontendUrl: string;
-
-  constructor(configService: ConfigService) {
-    this.frontendUrl = configService.getOrThrow<string>('FRONTEND_URL');
-  }
 
   async createPayment(params: {
     purchaseId: number;
@@ -28,7 +23,6 @@ export class MockPaymentProvider implements PaymentProvider {
     description: string;
     redirectUrl: string;
     cancelUrl: string;
-    webhookUrl: string;
     idempotencyKey: string;
   }): Promise<{ paymentId: string; checkoutUrl: string }> {
     const paymentId = `mock_${randomUUID()}`;
@@ -41,7 +35,7 @@ export class MockPaymentProvider implements PaymentProvider {
 
     return {
       paymentId,
-      checkoutUrl: `${this.frontendUrl}/shop/payment/mock?purchaseId=${params.purchaseId}`,
+      checkoutUrl: `${FRONTEND_URL}/shop/payment/mock?purchaseId=${params.purchaseId}`,
     };
   }
 

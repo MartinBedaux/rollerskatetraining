@@ -37,6 +37,7 @@ import { ChangePasswordError } from './password/change-password.errors.js';
 import { PasswordHashService } from './password/password-hash.service.js';
 import { RegistrationSourceEntity } from '../registration-source/entities/registration-source.entity.js';
 import { RefreshSessionEntity } from './entities/refresh-session.entity.js';
+import { APP_NAME, FRONTEND_URL } from '#app/config/app.config.js';
 
 @Injectable()
 export class UserService {
@@ -256,7 +257,7 @@ export class UserService {
       expiresAt,
     });
 
-    const verificationUrl = `${process.env.FRONTEND_URL}/verify-email/${token}`;
+    const verificationUrl = `${FRONTEND_URL}/verify-email/${token}`;
 
     await this.mailService.sendEmail(
       user.email,
@@ -265,7 +266,7 @@ export class UserService {
       {
         name: user.firstName,
         verificationUrl,
-        appName: process.env.APP_NAME,
+        appName: APP_NAME,
       },
     );
   }
@@ -459,7 +460,7 @@ export class UserService {
       expiresAt,
     });
 
-    const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${token}`;
+    const resetUrl = `${FRONTEND_URL}/reset-password/${token}`;
 
     await this.mailService.sendEmail(
       user.email,
@@ -611,7 +612,7 @@ export class UserService {
         tokenVersion: user.tokenVersion,
       },
       JWT_SECRET,
-      { expiresIn: '15m' },
+      { expiresIn: '15m', algorithm: 'HS256' },
     );
   }
 

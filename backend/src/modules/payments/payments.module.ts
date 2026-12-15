@@ -4,12 +4,12 @@ import { PaymentsController } from './payments.controller.js';
 import { PaymentsService } from './payments.service.js';
 import { CreditsModule } from '../credits/credits.module.js';
 import { ShopModule } from '../shop/shop.module.js';
-import { MolliePaymentProvider } from './providers/mollie//mollie-payment.provider.js';
 import { MockPaymentProvider } from './providers/mock/mock-payment.provider.js';
 import { MockPaymentsController } from './mock-payments.controller.js';
-import { PAYMENT_PROVIDER } from './constants/payment-provider.token.js';
+import { PAYMENT_PROVIDER_TOKEN } from './constants/payment-provider.token.js';
 import { StripePaymentProvider } from './providers/stripe/stripe-payment.provider.js';
 import { StripeWebhookController } from './stripe-webhook.controller.js';
+import { PAYMENT_PROVIDER } from '#app/config/app.config.js';
 
 @Module({
   imports: [ConfigModule, CreditsModule, ShopModule],
@@ -20,19 +20,15 @@ import { StripeWebhookController } from './stripe-webhook.controller.js';
   ],
   providers: [
     PaymentsService,
-    MolliePaymentProvider,
     MockPaymentProvider,
     {
-      provide: PAYMENT_PROVIDER,
-      inject: [ConfigService, MolliePaymentProvider, MockPaymentProvider],
+      provide: PAYMENT_PROVIDER_TOKEN,
+      inject: [ConfigService, MockPaymentProvider],
       useFactory: (
         configService: ConfigService,
-        mollieProvider: MolliePaymentProvider,
         mockProvider: MockPaymentProvider,
       ) => {
-        const provider = configService.get<string>('PAYMENT_PROVIDER');
-
-        if (provider === 'mock') {
+        if (PAYMENT_PROVIDER === 'mock') {
           if (configService.get<string>('NODE_ENV') === 'production') {
             throw new InternalServerErrorException(
               'Mock payment provider cannot be used in production',
@@ -42,17 +38,11 @@ import { StripeWebhookController } from './stripe-webhook.controller.js';
           return mockProvider;
         }
 
-        if (provider === 'mollie') {
-          return mollieProvider;
-        }
-
-        if (provider === 'stripe') {
+        if (PAYMENT_PROVIDER === 'stripe') {
           return new StripePaymentProvider();
         }
 
-        throw new InternalServerErrorException(
-          `Unknown payment provider: ${provider}`,
-        );
+        throw new InternalServerErrorException(`Unknown payment provider`);
       },
     },
   ],

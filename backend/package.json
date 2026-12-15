@@ -52,7 +52,6 @@
     "dotenv": "^17.4.2",
     "handlebars": "^4.7.9",
     "jsonwebtoken": "^9.0.3",
-    "mollie-api-typescript": "^1.12.44",
     "mysql2": "^3.24.2",
     "nestjs-pino": "^5.3.2",
     "nodemailer": "^10.0.12",

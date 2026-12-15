@@ -2,8 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import cookieParser from 'cookie-parser';
 import { ValidationPipe } from '@nestjs/common';
-import { urlencoded } from 'express';
 import { Logger } from 'nestjs-pino';
+import { FRONTEND_URL, PORT } from './config/app.config.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -13,11 +13,8 @@ async function bootstrap() {
 
   app.useLogger(app.get(Logger));
 
-  // Required for Mollie webhook form parsing.
-  app.use(urlencoded({ extended: false }));
-
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: FRONTEND_URL,
     credentials: true,
   });
 
@@ -31,6 +28,6 @@ async function bootstrap() {
     }),
   );
 
-  await app.listen(process.env.PORT ?? 3001);
+  await app.listen(PORT);
 }
 await bootstrap();

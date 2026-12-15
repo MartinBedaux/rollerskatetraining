@@ -26,7 +26,10 @@ import { UpdatePreferredLocaleDto } from './dto/update-preferred-locale.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { Throttle } from '@nestjs/throttler';
 import { RefreshSessionService } from './refresh-session/refresh-session.service.js';
-import { getRefreshSessionTimeouts } from './refresh-session/refresh-session.config.js';
+import {
+  COOKIE_DOMAIN,
+  REFRESH_SESSION_TIMEOUTS,
+} from '#app/config/app.config.js';
 
 @Controller()
 export class UserController {
@@ -64,7 +67,7 @@ export class UserController {
     );
 
     const isProduction = process.env.NODE_ENV === 'production';
-    const cookieDomain = process.env.COOKIE_DOMAIN;
+    const cookieDomain = COOKIE_DOMAIN;
 
     response.cookie('access_token', token, {
       httpOnly: true,
@@ -81,7 +84,7 @@ export class UserController {
       sameSite: 'lax',
       path: '/users',
       domain: cookieDomain,
-      maxAge: getRefreshSessionTimeouts().idleTimeoutMs,
+      maxAge: REFRESH_SESSION_TIMEOUTS.idleTimeoutMs,
     });
 
     return { success: true };
@@ -111,7 +114,7 @@ export class UserController {
       const accessToken = this.userService.generateJwt(user);
 
       const isProduction = process.env.NODE_ENV === 'production';
-      const cookieDomain = process.env.COOKIE_DOMAIN;
+      const cookieDomain = COOKIE_DOMAIN;
 
       response.cookie('access_token', accessToken, {
         httpOnly: true,
@@ -128,7 +131,7 @@ export class UserController {
         sameSite: 'lax',
         path: '/users',
         domain: cookieDomain,
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+        maxAge: Math.max(0, result.expiresAt.getTime() - Date.now()),
       });
 
       console.info('[AUTH_REFRESH] response_cookies_set', {
@@ -140,7 +143,6 @@ export class UserController {
     } catch (error) {
       console.error('[AUTH_REFRESH] controller_failed', {
         errorName: error instanceof Error ? error.name : 'UnknownError',
-        errorMessage: error instanceof Error ? error.message : 'Unknown error',
       });
 
       throw error;
@@ -158,7 +160,7 @@ export class UserController {
     await this.refreshSessionService.revokeSessionByToken(refreshToken);
 
     const isProduction = process.env.NODE_ENV === 'production';
-    const cookieDomain = process.env.COOKIE_DOMAIN;
+    const cookieDomain = COOKIE_DOMAIN;
 
     const cookieOptions = {
       httpOnly: true,
@@ -189,7 +191,7 @@ export class UserController {
     await this.refreshSessionService.revokeAllUserSessions(userId);
 
     const isProduction = process.env.NODE_ENV === 'production';
-    const cookieDomain = process.env.COOKIE_DOMAIN;
+    const cookieDomain = COOKIE_DOMAIN;
 
     const cookieOptions = {
       httpOnly: true,

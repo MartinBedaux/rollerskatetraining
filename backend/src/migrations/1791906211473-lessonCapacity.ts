@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class LessonCapacity1791906211473 implements MigrationInterface {
   name = 'LessonCapacity1791906211473';

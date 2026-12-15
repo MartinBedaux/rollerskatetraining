@@ -24,7 +24,7 @@ export class RoleGuard implements CanActivate {
 
     const user = request.user;
 
-    if (!user || !requiredRoles.includes(user.role)) {
+    if (!user || !requiredRoles?.length || !requiredRoles.includes(user.role)) {
       throw new ForbiddenException('Access denied for non-admin users');
     }
 

@@ -250,9 +250,46 @@ export class CreditsService {
         amountInCents,
         status: CreditPurchaseStatus.PENDING,
         paymentProvider,
-        // paymentProviderId: null,
       });
     });
+  }
+
+  async registerStripePaymentAttempt(
+    purchaseId: number,
+  ): Promise<CreditPurchaseEntity> {
+    const purchaseRepository =
+      this.dataSource.getRepository(CreditPurchaseEntity);
+
+    await purchaseRepository
+      .createQueryBuilder()
+      .update(CreditPurchaseEntity)
+      .set({
+        paymentAttemptedAt: () =>
+          'COALESCE(payment_attempted_at, CURRENT_TIMESTAMP)',
+      })
+      .where('id = :purchaseId', { purchaseId })
+      .andWhere('paymentProvider = :provider', { provider: 'stripe' })
+      .andWhere('status = :status', {
+        status: CreditPurchaseStatus.PENDING,
+      })
+      .execute();
+
+    const purchase = await purchaseRepository.findOne({
+      where: { id: purchaseId },
+    });
+
+    if (
+      !purchase ||
+      purchase.paymentProvider !== 'stripe' ||
+      purchase.status !== CreditPurchaseStatus.PENDING ||
+      !purchase.paymentAttemptedAt
+    ) {
+      throw new BadRequestException(
+        'Stripe payment attempt could not be registered',
+      );
+    }
+
+    return purchase;
   }
 
   async setPaymentProviderId(
@@ -283,6 +320,94 @@ export class CreditsService {
     purchase.paymentProviderId = paymentProviderId;
 
     return purchaseRepository.save(purchase);
+  }
+
+  async attachPaymentProviderId(
+    purchaseId: number,
+    paymentProviderId: string,
+  ): Promise<CreditPurchaseEntity> {
+    const purchaseRepository =
+      this.dataSource.getRepository(CreditPurchaseEntity);
+
+    await purchaseRepository
+      .createQueryBuilder()
+      .update(CreditPurchaseEntity)
+      .set({ paymentProviderId })
+      .where('id = :purchaseId', { purchaseId })
+      .andWhere('paymentProvider = :provider', { provider: 'stripe' })
+      .andWhere('status = :status', {
+        status: CreditPurchaseStatus.PENDING,
+      })
+      .andWhere(
+        '(payment_provider_id IS NULL OR payment_provider_id = :paymentProviderId)',
+        { paymentProviderId },
+      )
+      .execute();
+
+    const purchase = await purchaseRepository.findOne({
+      where: { id: purchaseId },
+    });
+
+    if (
+      !purchase ||
+      purchase.paymentProvider !== 'stripe' ||
+      purchase.status !== CreditPurchaseStatus.PENDING ||
+      purchase.paymentProviderId !== paymentProviderId
+    ) {
+      throw new BadRequestException(
+        'Stripe payment ID could not be attached to purchase',
+      );
+    }
+
+    return purchase;
+  }
+
+  async attachStripeCheckout(
+    purchaseId: number,
+    paymentProviderId: string,
+    checkoutUrl: string,
+  ): Promise<CreditPurchaseEntity> {
+    const purchaseRepository =
+      this.dataSource.getRepository(CreditPurchaseEntity);
+
+    await purchaseRepository
+      .createQueryBuilder()
+      .update(CreditPurchaseEntity)
+      .set({
+        paymentProviderId,
+        checkoutUrl,
+      })
+      .where('id = :purchaseId', { purchaseId })
+      .andWhere('paymentProvider = :provider', { provider: 'stripe' })
+      .andWhere('status = :status', {
+        status: CreditPurchaseStatus.PENDING,
+      })
+      .andWhere(
+        '(payment_provider_id IS NULL OR payment_provider_id = :paymentProviderId)',
+        { paymentProviderId },
+      )
+      .andWhere('(checkout_url IS NULL OR checkout_url = :checkoutUrl)', {
+        checkoutUrl,
+      })
+      .execute();
+
+    const purchase = await purchaseRepository.findOne({
+      where: { id: purchaseId },
+    });
+
+    if (
+      !purchase ||
+      purchase.paymentProvider !== 'stripe' ||
+      purchase.status !== CreditPurchaseStatus.PENDING ||
+      purchase.paymentProviderId !== paymentProviderId ||
+      purchase.checkoutUrl !== checkoutUrl
+    ) {
+      throw new BadRequestException(
+        'Stripe checkout could not be attached to purchase',
+      );
+    }
+
+    return purchase;
   }
 
   async completePurchase(
@@ -440,6 +565,31 @@ export class CreditsService {
       where: {
         id: purchaseId,
         userId,
+      },
+    });
+  }
+
+  async findPendingPurchaseForUser(
+    purchaseId: number,
+    userId: number,
+  ): Promise<CreditPurchaseEntity | null> {
+    return this.dataSource.getRepository(CreditPurchaseEntity).findOne({
+      where: {
+        id: purchaseId,
+        userId,
+        status: CreditPurchaseStatus.PENDING,
+      },
+    });
+  }
+
+  async findPendingStripePurchase(
+    purchaseId: number,
+  ): Promise<CreditPurchaseEntity | null> {
+    return this.dataSource.getRepository(CreditPurchaseEntity).findOne({
+      where: {
+        id: purchaseId,
+        paymentProvider: 'stripe',
+        status: CreditPurchaseStatus.PENDING,
       },
     });
   }

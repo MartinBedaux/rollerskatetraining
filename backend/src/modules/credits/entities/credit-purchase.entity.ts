@@ -44,7 +44,21 @@ export class CreditPurchaseEntity {
   paymentProvider!: string | null;
 
   @Column({ nullable: true, unique: true, name: 'payment_provider_id' })
-  paymentProviderId!: string;
+  paymentProviderId!: string | null;
+
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'checkout_url',
+  })
+  checkoutUrl!: string | null;
+
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    name: 'payment_attempted_at',
+  })
+  paymentAttemptedAt!: Date | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

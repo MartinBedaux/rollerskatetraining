@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class UsersAlterPhoneNumber1787135396771 implements MigrationInterface {
   name = 'UsersAlterPhoneNumber1787135396771';

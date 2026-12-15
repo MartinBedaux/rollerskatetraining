@@ -1,1 +1,1 @@
-export const PAYMENT_PROVIDER = Symbol('PAYMENT_PROVIDER');
+export const PAYMENT_PROVIDER_TOKEN = Symbol('PAYMENT_PROVIDER');

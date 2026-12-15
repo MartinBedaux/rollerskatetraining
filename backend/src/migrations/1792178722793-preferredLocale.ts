@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class PreferredLocale1792178722793 implements MigrationInterface {
   name = 'PreferredLocale1792178722793';

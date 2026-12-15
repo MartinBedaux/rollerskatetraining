@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class WaitingList1791018591960 implements MigrationInterface {
   name = 'WaitingList1791018591960';

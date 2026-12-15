@@ -9,6 +9,7 @@ import type { Server } from 'node:http';
 
 import { UserController } from '#app/modules/user/user.controller.js';
 import { UserService } from '#app/modules/user/user.service.js';
+import { RefreshSessionService } from '#app/modules/user/refresh-session/refresh-session.service.js';
 
 describe('Rate limiting (e2e)', () => {
   let app: INestApplication;
@@ -22,6 +23,12 @@ describe('Rate limiting (e2e)', () => {
     verifyEmail: jest
       .fn<() => Promise<{ success: boolean }>>()
       .mockResolvedValue({ success: true }),
+  };
+
+  const refreshSessionServiceMock = {
+    createSession: jest
+      .fn<() => Promise<{ refreshToken: string }>>()
+      .mockResolvedValue({ refreshToken: 'test-refresh-token' }),
   };
 
   beforeEach(async () => {
@@ -45,6 +52,10 @@ describe('Rate limiting (e2e)', () => {
         {
           provide: APP_GUARD,
           useClass: ThrottlerGuard,
+        },
+        {
+          provide: RefreshSessionService,
+          useValue: refreshSessionServiceMock,
         },
       ],
     }).compile();

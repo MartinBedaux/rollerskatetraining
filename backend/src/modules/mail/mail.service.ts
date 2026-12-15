@@ -5,12 +5,13 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Locale } from '#app/common/types/locale.types.js';
+import { FRONTEND_URL, MAIL_CONFIG } from '#app/config/app.config.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 @Injectable()
 export class MailService {
-  private readonly transport = process.env.MAIL_TRANSPORT;
+  private readonly transport = MAIL_CONFIG.transport;
 
   constructor(@Optional() private readonly mailerService?: MailerService) {}
 
@@ -42,14 +43,8 @@ export class MailService {
       throw new Error('SMTP mailer is not configured.');
     }
 
-    const from = process.env.MAIL_FROM;
-
-    if (!from) {
-      throw new Error('MAIL_FROM is not configured.');
-    }
-
     await this.mailerService.sendMail({
-      from,
+      from: MAIL_CONFIG.from,
       to,
       subject,
       html,
@@ -65,25 +60,14 @@ export class MailService {
       replyTo?: string;
     },
   ): Promise<void> {
-    const token = process.env.LETTERMINT_API_TOKEN;
-    const from = process.env.MAIL_FROM;
-
-    if (!token) {
-      throw new Error('LETTERMINT_API_TOKEN is not configured');
-    }
-
-    if (!from) {
-      throw new Error('MAIL_FROM is not configured');
-    }
-
     const response = await fetch('https://api.lettermint.co/v1/send', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-lettermint-token': token,
+        'x-lettermint-token': MAIL_CONFIG.lettermintApiToken!,
       },
       body: JSON.stringify({
-        from,
+        from: MAIL_CONFIG.from,
         to: [to],
         subject,
         html,
@@ -124,7 +108,7 @@ export class MailService {
     }
 
     throw new Error(
-      `Invalid MAIL_TRANSPORT: "${this.transport}". Expected "smtp" or "lettermint-api".`,
+      `Invalid MAIL_TRANSPORT: Expected "smtp" or "lettermint-api".`,
     );
   }
 
@@ -142,7 +126,7 @@ export class MailService {
       title: string;
     };
   }): Promise<void> {
-    const lessonUrl = `${process.env.FRONTEND_URL}/lessons/${lesson.id}`;
+    const lessonUrl = `${FRONTEND_URL}/lessons/${lesson.id}`;
 
     await this.sendEmail(
       email,
@@ -198,7 +182,7 @@ export class MailService {
     subject: string;
     message: string;
   }): Promise<void> {
-    const contactEmail = process.env.CONTACT_EMAIL;
+    const contactEmail = MAIL_CONFIG.contactEmail;
 
     if (!contactEmail) {
       throw new Error('CONTACT_EMAIL is not configured');

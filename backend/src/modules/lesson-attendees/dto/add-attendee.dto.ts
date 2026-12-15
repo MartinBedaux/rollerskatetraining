@@ -1,9 +1,9 @@
-import { IsNotEmpty } from "class-validator";
+import { IsNotEmpty } from 'class-validator';
 
 export class AddAttendeeDto {
   @IsNotEmpty()
-  userId: number;
+  userId!: number;
 
   @IsNotEmpty()
-  lessonId: number;
+  lessonId!: number;
 }

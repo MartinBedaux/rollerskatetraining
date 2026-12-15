@@ -2,20 +2,18 @@ import 'dotenv/config';
 import { DataSource } from 'typeorm';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { getDatabaseConfig } from './database.config.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+const databaseConfig = getDatabaseConfig();
+
 const dataSource = new DataSource({
   type: 'mysql',
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT),
-  username: process.env.DB_USERNAME,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_DATABASE,
+  ...databaseConfig,
   timezone: 'Z',
   entities: [resolve(__dirname, '../modules/**/*.entity{.ts,.js}')],
   synchronize: false,
-  // migrations: [resolve(__dirname, '../migrations/**/*.ts')],
   migrations: [resolve(__dirname, '../migrations/**/*{.ts,.js}')],
 });
 

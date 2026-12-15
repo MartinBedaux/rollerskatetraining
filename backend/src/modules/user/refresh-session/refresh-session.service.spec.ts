@@ -1,12 +1,21 @@
+import { jest } from '@jest/globals';
+import { UnauthorizedException } from '@nestjs/common';
 import type { DataSource, Repository } from 'typeorm';
 import type { RefreshSessionEntity } from '../entities/refresh-session.entity.js';
 import { RefreshSessionTokenEntity } from '../entities/refresh-session-token.entity.js';
-import { RefreshSessionService } from './refresh-session.service.js';
-import { jest } from '@jest/globals';
-import { UnauthorizedException } from '@nestjs/common';
+
+jest.unstable_mockModule('#app/config/app.config.js', () => ({
+  REFRESH_TOKEN_ENCRYPTION_KEY: Buffer.alloc(32),
+  REFRESH_SESSION_TIMEOUTS: {
+    idleTimeoutMs: 30 * 24 * 60 * 60 * 1000,
+    absoluteTimeoutMs: 90 * 24 * 60 * 60 * 1000,
+  },
+}));
+
+const { RefreshSessionService } = await import('./refresh-session.service.js');
 
 describe('RefreshSessionService', () => {
-  let service: RefreshSessionService;
+  let service: InstanceType<typeof RefreshSessionService>;
 
   const tokenRepository = {
     findOne:
@@ -48,18 +57,11 @@ describe('RefreshSessionService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    process.env.REFRESH_TOKEN_ENCRYPTION_KEY =
-      Buffer.alloc(32).toString('base64');
-
     service = new RefreshSessionService(
       dataSource as unknown as DataSource,
       sessionRepository as unknown as Repository<RefreshSessionEntity>,
       tokenRepository as unknown as Repository<RefreshSessionTokenEntity>,
     );
-  });
-
-  afterAll(() => {
-    delete process.env.REFRESH_TOKEN_ENCRYPTION_KEY;
   });
 
   describe('rotateRefreshToken', () => {
@@ -120,6 +122,7 @@ describe('RefreshSessionService', () => {
       expect(result).toEqual({
         refreshToken: 'token-C',
         userId: 42,
+        expiresAt: tokenC.expiresAt,
       });
 
       expect(tokenRepository.findOne).toHaveBeenCalledTimes(3);
@@ -284,6 +287,7 @@ describe('RefreshSessionService', () => {
       expect(result.userId).toBe(42);
       expect(result.refreshToken).toBeDefined();
       expect(result.refreshToken).not.toBe('token-A');
+      expect(result.expiresAt).toEqual(session.expiresAt);
 
       expect(tokenA.usedAt).toBeInstanceOf(Date);
       expect(tokenA.replacedByTokenId).toBe(2);

@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class VerifyEmailAdjustments1791460745248 implements MigrationInterface {
   name = 'VerifyEmailAdjustments1791460745248';

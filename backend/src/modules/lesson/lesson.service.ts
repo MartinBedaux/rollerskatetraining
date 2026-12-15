@@ -18,23 +18,22 @@ import { UpdateLessonDto } from './dto/update-lesson.dto.js';
 import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 import { LessonTranslationEntity } from './entities/lesson-translation.entity.js';
 import { DEFAULT_LOCALE } from '#app/config/i18n.config.js';
-import { ConfigService } from '@nestjs/config';
 import { expandLessonDatetimes } from './helpers/expand-lesson-dates.js';
 import { LessonStatus } from './enums/lesson-status.enum.js';
+import { LESSON_TIMEZONE } from '#app/config/app.config.js';
 
 @Injectable()
 export class LessonService {
   constructor(
     @InjectRepository(LessonEntity)
     private readonly lessonRepository: Repository<LessonEntity>,
-    private readonly config: ConfigService,
     private readonly userService: UserService,
   ) {}
 
   async createLesson(
     dto: CreateLessonDto,
   ): Promise<LessonEntity | LessonEntity[]> {
-    const timezone = this.config.getOrThrow<string>('LESSON_TIMEZONE');
+    const timezone = LESSON_TIMEZONE;
     const datetimes = expandLessonDatetimes(
       {
         startDate: dto.startDate,
@@ -75,7 +74,7 @@ export class LessonService {
     lesson: UpdateLessonDto,
   ): Promise<ActionResponse> {
     return this.lessonRepository.manager.transaction(async (manager) => {
-      const timezone = this.config.getOrThrow<string>('LESSON_TIMEZONE');
+      const timezone = LESSON_TIMEZONE;
       const datetimes = expandLessonDatetimes(
         {
           startDate: lesson.startDate,

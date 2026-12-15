@@ -3,6 +3,7 @@ export type PaymentProviderStatus =
   | 'pending'
   | 'authorized'
   | 'paid'
+  | 'no_payment_required'
   | 'canceled'
   | 'expired'
   | 'failed';
@@ -14,7 +15,6 @@ export interface PaymentProvider {
     description: string;
     redirectUrl: string;
     cancelUrl: string;
-    webhookUrl: string;
     idempotencyKey: string;
   }): Promise<{
     paymentId: string;

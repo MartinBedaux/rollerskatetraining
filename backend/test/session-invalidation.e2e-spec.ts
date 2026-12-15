@@ -20,6 +20,7 @@ import { UserService } from '#app/modules/user/user.service.js';
 import { JWT_SECRET } from '#app/config/app.config.js';
 import type { ExpressRequestInterface } from '#app/common/types/express-request.interface.js';
 import type { Request, Response, NextFunction } from 'express';
+import { RefreshSessionService } from '#app/modules/user/refresh-session/refresh-session.service.js';
 
 describe('Session invalidation (e2e)', () => {
   let app: INestApplication;
@@ -49,6 +50,12 @@ describe('Session invalidation (e2e)', () => {
     getById: jest.fn<(id: number) => Promise<TestUser>>(),
     changePassword: jest.fn<() => Promise<{ success: boolean }>>(),
     mapToUserType: jest.fn<(user: TestUser) => { id: number }>(),
+  };
+
+  const refreshSessionServiceMock = {
+    createSession: jest
+      .fn<() => Promise<{ refreshToken: string }>>()
+      .mockResolvedValue({ refreshToken: 'test-refresh-token' }),
   };
 
   beforeEach(async () => {
@@ -86,6 +93,10 @@ describe('Session invalidation (e2e)', () => {
         {
           provide: UserService,
           useValue: userServiceMock,
+        },
+        {
+          provide: RefreshSessionService,
+          useValue: refreshSessionServiceMock,
         },
       ],
     }).compile();

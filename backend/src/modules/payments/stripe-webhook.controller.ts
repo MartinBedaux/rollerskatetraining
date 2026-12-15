@@ -3,6 +3,7 @@ import type { Request } from 'express';
 import Stripe from 'stripe';
 import { PaymentsService } from './payments.service.js';
 import { PinoLogger } from 'nestjs-pino';
+import { STRIPE_CONFIG } from '#app/config/app.config.js';
 
 @common.Controller('payments/stripe')
 export class StripeWebhookController {
@@ -17,10 +18,7 @@ export class StripeWebhookController {
     @common.Req() request: common.RawBodyRequest<Request>,
     @common.Headers('stripe-signature') signature: string,
   ) {
-    const secretKey = process.env.STRIPE_SECRET_KEY;
-    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-
-    if (!secretKey || !webhookSecret) {
+    if (!STRIPE_CONFIG) {
       throw new common.InternalServerErrorException('Stripe is not configured');
     }
 
@@ -30,7 +28,7 @@ export class StripeWebhookController {
       );
     }
 
-    const stripe = new Stripe(secretKey);
+    const stripe = new Stripe(STRIPE_CONFIG.secretKey);
 
     let event: Stripe.Event;
 
@@ -38,7 +36,7 @@ export class StripeWebhookController {
       event = stripe.webhooks.constructEvent(
         request.rawBody,
         signature,
-        webhookSecret,
+        STRIPE_CONFIG.webhookSecret,
       );
     } catch {
       throw new common.BadRequestException('Invalid Stripe webhook signature');
@@ -46,27 +44,28 @@ export class StripeWebhookController {
 
     if (
       event.type === 'checkout.session.async_payment_failed' ||
+      event.type === 'checkout.session.expired' ||
       event.type === 'checkout.session.completed' ||
       event.type === 'checkout.session.async_payment_succeeded'
     ) {
       const session = event.data.object;
 
+      const purchaseId = Number(session.metadata?.purchaseId);
+
       if (
-        session.metadata?.purchaseId &&
-        session.client_reference_id === session.metadata.purchaseId
+        Number.isSafeInteger(purchaseId) &&
+        purchaseId > 0 &&
+        session.client_reference_id === session.metadata?.purchaseId
       ) {
         if (event.type === 'checkout.session.async_payment_failed') {
           await this.paymentsService.handleFailedWebhook(
             session.id,
-            Number(session.metadata?.purchaseId),
+            purchaseId,
             session.amount_total ?? 0,
             (session.currency ?? '').toUpperCase(),
           );
         } else {
-          await this.paymentsService.handleWebhook(
-            session.id,
-            Number(session.metadata?.purchaseId),
-          );
+          await this.paymentsService.handleWebhook(session.id, purchaseId);
         }
       } else {
         this.logger.warn(

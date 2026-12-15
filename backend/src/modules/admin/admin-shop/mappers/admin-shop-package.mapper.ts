@@ -1,5 +1,5 @@
-import { ShopPackageEntity } from '#app/modules/shop/entities/shop-package.entity.js';
-import { AdminShopPackageResponseDto } from '../dto/admin-shop-package-response.dto.js';
+import type { ShopPackageEntity } from '#app/modules/shop/entities/shop-package.entity.js';
+import type { AdminShopPackageResponseDto } from '../dto/admin-shop-package-response.dto.js';
 
 export function mapToAdminShopPackageResponseDto(
   shopPackage: ShopPackageEntity,

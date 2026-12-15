@@ -3,13 +3,29 @@ import { jest } from '@jest/globals';
 import type { DataSource, Repository, UpdateResult } from 'typeorm';
 import type { MailService } from '../mail/mail.service.js';
 
-import { UserService } from './user.service.js';
 import { UserEntity } from './entities/user.entity.js';
 import { ResetPasswordTokenEntity } from './entities/reset-password-token.entity.js';
 import type { EmailVerificationEntity } from './entities/email-verification.entity.js';
 import type { PasswordPolicyService } from './password/password-policy.service.js';
 import type { PasswordHashService } from './password/password-hash.service.js';
 import { RefreshSessionEntity } from './entities/refresh-session.entity.js';
+
+jest.unstable_mockModule('#app/config/app.config.js', () => ({
+  APP_NAME: 'Roller Skate Training',
+  FRONTEND_URL: 'https://frontend.example',
+  JWT_SECRET: 'test-secret-that-is-at-least-32-bytes-long',
+  MAIL_CONFIG: {
+    transport: 'smtp',
+    from: 'noreply@example.com',
+    smtp: {
+      host: 'localhost',
+      port: 1025,
+      secure: false,
+    },
+  },
+}));
+
+const { UserService } = await import('./user.service.js');
 
 describe('UserService - resetPassword', () => {
   const user = {
@@ -72,7 +88,7 @@ describe('UserService - resetPassword', () => {
     ),
   };
 
-  let userService: UserService;
+  let userService: InstanceType<typeof UserService>;
 
   beforeEach(() => {
     jest.clearAllMocks();

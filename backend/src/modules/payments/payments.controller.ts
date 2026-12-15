@@ -42,4 +42,13 @@ export class PaymentsController {
   ) {
     return this.paymentsService.getPurchaseStatus(userId, purchaseId);
   }
+
+  @Post('purchases/:purchaseId/retry')
+  @UseGuards(AuthGuard)
+  async retryPayment(
+    @User('id') userId: number,
+    @Param('purchaseId', ParseIntPipe) purchaseId: number,
+  ) {
+    return this.paymentsService.retryPayment(userId, purchaseId);
+  }
 }

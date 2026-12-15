@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class ForgotPassword1790675002142 implements MigrationInterface {
   name = 'ForgotPassword1790675002142';

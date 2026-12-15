@@ -8,7 +8,6 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { ConfigService } from '@nestjs/config';
 import { AuthGuard } from '#app/guards/auth.guard.js';
 import { User } from '#app/modules/user/decorators/user.decorator.js';
 
@@ -16,12 +15,12 @@ import { CreditsService } from '../credits/credits.service.js';
 import { PaymentsService } from './payments.service.js';
 import { MockPaymentProvider } from './providers/mock/mock-payment.provider.js';
 import { CreditPurchaseStatus } from '../credits/enums/credit-purchase-status.enum.js';
+import { PAYMENT_PROVIDER } from '#app/config/app.config.js';
 
 @Controller('payments/mock')
 @UseGuards(AuthGuard)
 export class MockPaymentsController {
   constructor(
-    private readonly configService: ConfigService,
     private readonly creditsService: CreditsService,
     private readonly paymentsService: PaymentsService,
     private readonly mockProvider: MockPaymentProvider,
@@ -33,10 +32,7 @@ export class MockPaymentsController {
     @Param('purchaseId', ParseIntPipe) purchaseId: number,
     @Param('result') result: string,
   ) {
-    if (
-      this.configService.get<string>('NODE_ENV') === 'production' ||
-      this.configService.get<string>('PAYMENT_PROVIDER') !== 'mock'
-    ) {
+    if (process.env.NODE_ENV === 'production' || PAYMENT_PROVIDER !== 'mock') {
       throw new NotFoundException();
     }
 

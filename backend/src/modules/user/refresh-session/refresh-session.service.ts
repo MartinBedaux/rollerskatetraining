@@ -4,7 +4,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, IsNull, LessThanOrEqual, Not, Repository } from 'typeorm';
 import { RefreshSessionEntity } from '../entities/refresh-session.entity.js';
 import { RefreshSessionTokenEntity } from '../entities/refresh-session-token.entity.js';
-import { getRefreshSessionTimeouts } from './refresh-session.config.js';
+import {
+  REFRESH_SESSION_TIMEOUTS,
+  REFRESH_TOKEN_ENCRYPTION_KEY,
+} from '#app/config/app.config.js';
 import {
   randomBytes,
   createHash,
@@ -16,6 +19,8 @@ const REFRESH_TOKEN_GRACE_PERIOD_MS = 10 * 1000;
 
 @Injectable()
 export class RefreshSessionService {
+  private readonly encryptionKey: Buffer;
+
   constructor(
     private readonly dataSource: DataSource,
 
@@ -24,7 +29,9 @@ export class RefreshSessionService {
 
     @InjectRepository(RefreshSessionTokenEntity)
     private readonly refreshSessionTokenRepository: Repository<RefreshSessionTokenEntity>,
-  ) {}
+  ) {
+    this.encryptionKey = REFRESH_TOKEN_ENCRYPTION_KEY;
+  }
 
   private generateRefreshToken(): string {
     return randomBytes(32).toString('base64url');
@@ -35,14 +42,7 @@ export class RefreshSessionService {
   }
 
   private encryptRefreshToken(token: string): string {
-    const key = Buffer.from(
-      process.env.REFRESH_TOKEN_ENCRYPTION_KEY ?? '',
-      'base64',
-    );
-
-    if (key.length !== 32) {
-      throw new Error('Invalid refresh token encryption key');
-    }
+    const key = this.encryptionKey;
 
     const iv = randomBytes(12);
     const cipher = createCipheriv('aes-256-gcm', key, iv);
@@ -58,14 +58,7 @@ export class RefreshSessionService {
   }
 
   private decryptRefreshToken(encryptedToken: string): string {
-    const key = Buffer.from(
-      process.env.REFRESH_TOKEN_ENCRYPTION_KEY ?? '',
-      'base64',
-    );
-
-    if (key.length !== 32) {
-      throw new Error('Invalid refresh token encryption key');
-    }
+    const key = this.encryptionKey;
 
     const payload = Buffer.from(encryptedToken, 'base64');
 
@@ -99,7 +92,7 @@ export class RefreshSessionService {
     const tokenFamily = randomBytes(32).toString('hex');
 
     const now = new Date();
-    const { idleTimeoutMs } = getRefreshSessionTimeouts();
+    const { idleTimeoutMs } = REFRESH_SESSION_TIMEOUTS;
     const expiresAt = new Date(now.getTime() + idleTimeoutMs);
 
     await this.dataSource.transaction(async (manager) => {
@@ -134,7 +127,7 @@ export class RefreshSessionService {
 
   async rotateRefreshToken(
     refreshToken: string,
-  ): Promise<{ refreshToken: string; userId: number }> {
+  ): Promise<{ refreshToken: string; userId: number; expiresAt: Date }> {
     if (!refreshToken) {
       console.warn('[AUTH_REFRESH] service_missing_token');
       throw new UnauthorizedException('Invalid refresh token');
@@ -168,7 +161,7 @@ export class RefreshSessionService {
 
       const now = new Date();
 
-      const { idleTimeoutMs, absoluteTimeoutMs } = getRefreshSessionTimeouts();
+      const { idleTimeoutMs, absoluteTimeoutMs } = REFRESH_SESSION_TIMEOUTS;
 
       const absoluteExpiresAt = new Date(
         session.createdAt.getTime() + absoluteTimeoutMs,
@@ -190,6 +183,7 @@ export class RefreshSessionService {
       if (token.usedAt) {
         let currentToken = token;
         let replacementToken: string | null = null;
+        let replacementExpiresAt: Date | null = null;
 
         while (currentToken.usedAt) {
           const timeSinceUsed = now.getTime() - currentToken.usedAt.getTime();
@@ -219,19 +213,20 @@ export class RefreshSessionService {
             replacementToken = this.decryptRefreshToken(
               currentToken.replacementTokenEncrypted,
             );
+            replacementExpiresAt = nextToken.expiresAt;
             break;
           }
 
           currentToken = nextToken;
         }
 
-        if (replacementToken) {
+        if (replacementToken && replacementExpiresAt) {
           console.info('[AUTH_REFRESH] service_grace_period_success');
-
           return {
             status: 'success' as const,
             refreshToken: replacementToken,
             userId: session.userId,
+            expiresAt: replacementExpiresAt,
           };
         }
 
@@ -283,6 +278,7 @@ export class RefreshSessionService {
         status: 'success' as const,
         refreshToken: newRefreshToken,
         userId: session.userId,
+        expiresAt: newExpiresAt,
       };
     });
 
@@ -293,6 +289,7 @@ export class RefreshSessionService {
     return {
       refreshToken: result.refreshToken,
       userId: result.userId,
+      expiresAt: result.expiresAt,
     };
   }
 

@@ -1,7 +1,7 @@
 import { IsInt, Min } from 'class-validator';
 
-export class CreateCreditPurchaseDto {
+export class LessonIdDto {
   @IsInt()
   @Min(1)
-  shopPackageId!: number;
+  lessonId!: number;
 }

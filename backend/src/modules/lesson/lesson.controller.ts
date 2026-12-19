@@ -17,12 +17,17 @@ import { AuthGuard } from '#app/guards/auth.guard.js';
 import type { ActionResponse } from '#app/common/types/action-response.interface.js';
 import { User } from '../user/decorators/user.decorator.js';
 import { LessonResponseDto } from './dto/lesson-response.dto.js';
+import { RoleGuard } from '#app/guards/role.guard.js';
+import { Roles } from '#app/decorators/roles.decorator.js';
+import { Role } from '#app/enums/role.enum.js';
 
 @Controller()
 @UseGuards(AuthGuard)
 export class LessonController {
   constructor(private readonly lessonService: LessonService) {}
 
+  @Roles(Role.ADMIN)
+  @UseGuards(RoleGuard)
   @Post('lesson')
   async createLesson(@Body() dto: CreateLessonDto) {
     return this.lessonService.createLesson(dto);
@@ -52,6 +57,8 @@ export class LessonController {
     return this.lessonService.getLesson(id, locale);
   }
 
+  @Roles(Role.ADMIN)
+  @UseGuards(RoleGuard)
   @Put('lesson/:id')
   async updateLesson(
     @Param('id', ParseIntPipe) id: number,

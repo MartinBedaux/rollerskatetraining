@@ -1,15 +1,8 @@
-import {
-  Body,
-  Controller,
-  Get,
-  ParseIntPipe,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { LessonAttendeesService } from './lesson-attendees.service.js';
 import { AuthGuard } from '#app/guards/auth.guard.js';
 import { User } from '../user/decorators/user.decorator.js';
+import { LessonIdDto } from './dto/lesson-id.dto.js';
 import { LessonResponseDto } from '../lesson/dto/lesson-response.dto.js';
 
 @Controller()
@@ -21,11 +14,11 @@ export class LessonAttendeesController {
 
   @Post('addattendee')
   async addAttendee(
-    @Body('lessonId') lessonId: number,
+    @Body() dto: LessonIdDto,
     @User('id') currentUserId: number,
   ) {
     const result = await this.lessonAttendeesService.addAttendee(
-      lessonId,
+      dto.lessonId,
       currentUserId,
     );
 
@@ -34,11 +27,11 @@ export class LessonAttendeesController {
 
   @Post('cancelattendee')
   async cancelAttendee(
-    @Body('lessonId') lessonId: number,
+    @Body() dto: LessonIdDto,
     @User('id') currentUserId: number,
   ) {
     const result = await this.lessonAttendeesService.cancelAttendee(
-      lessonId,
+      dto.lessonId,
       currentUserId,
     );
 
@@ -47,11 +40,11 @@ export class LessonAttendeesController {
 
   @Post('addtowaitinglist')
   async addToWaitingList(
-    @Body('lessonId') lessonId: number,
+    @Body() dto: LessonIdDto,
     @User('id') currentUserId: number,
   ) {
     const result = await this.lessonAttendeesService.addToWaitingList(
-      lessonId,
+      dto.lessonId,
       currentUserId,
     );
 
@@ -60,23 +53,13 @@ export class LessonAttendeesController {
 
   @Post('cancelwaitinglist')
   async cancelWaitingList(
-    @Body('lessonId') lessonId: number,
+    @Body() dto: LessonIdDto,
     @User('id') currentUserId: number,
   ) {
     const result = await this.lessonAttendeesService.cancelWaitingList(
-      lessonId,
+      dto.lessonId,
       currentUserId,
     );
-
-    return { result };
-  }
-
-  @Get('lessonattendees')
-  async getLessonAttendees(
-    @Query('lessonId', ParseIntPipe) lessonId: number,
-  ): Promise<{ result: number[] }> {
-    const result =
-      await this.lessonAttendeesService.getLessonAttendees(lessonId);
 
     return { result };
   }

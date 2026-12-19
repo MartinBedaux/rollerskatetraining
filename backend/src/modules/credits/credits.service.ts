@@ -6,7 +6,6 @@ import { CreditTransactionEntity } from './entities/credit-transaction.entity.js
 import { CreditPurchaseEntity } from './entities/credit-purchase.entity.js';
 import { CreditPurchaseStatus } from './enums/credit-purchase-status.enum.js';
 import { CreditTransactionType } from './enums/credit-transaction-type.enum.js';
-import { CreditPurchaseDto } from './dto/credit-purchase.dto.js';
 
 @Injectable()
 export class CreditsService {
@@ -26,108 +25,6 @@ export class CreditsService {
     });
 
     return balance?.credits ?? 0;
-  }
-
-  async purchase(
-    userId: number,
-    purchaseDto: CreditPurchaseDto,
-  ): Promise<CreditPurchaseEntity> {
-    return this.dataSource.transaction(async (manager) => {
-      const balanceRepository = manager.getRepository(CreditBalanceEntity);
-      const purchaseRepository = manager.getRepository(CreditPurchaseEntity);
-      const transactionRepository = manager.getRepository(
-        CreditTransactionEntity,
-      );
-
-      const { amount, amountInCents, paymentProviderId } = purchaseDto;
-
-      const balance = await balanceRepository.findOne({
-        where: { userId },
-      });
-      if (!balance) {
-        await balanceRepository.save({ userId, credits: 0 });
-      }
-
-      await balanceRepository.increment({ userId }, 'credits', amount);
-
-      const purchase = await purchaseRepository.save({
-        userId,
-        amount,
-        amountInCents,
-        status: CreditPurchaseStatus.COMPLETED,
-        paymentProviderId,
-      });
-
-      await transactionRepository.save({
-        userId,
-        amount,
-        type: CreditTransactionType.PURCHASE,
-        purchaseId: purchase.id,
-        lessonId: null,
-      });
-
-      return purchase;
-    });
-  }
-
-  async refundPurchase(purchaseId: number): Promise<CreditPurchaseEntity> {
-    return this.dataSource.transaction(async (manager) => {
-      const balanceRepository = manager.getRepository(CreditBalanceEntity);
-      const purchaseRepository = manager.getRepository(CreditPurchaseEntity);
-      const transactionRepository = manager.getRepository(
-        CreditTransactionEntity,
-      );
-
-      const purchase = await purchaseRepository.findOne({
-        where: {
-          id: purchaseId,
-        },
-      });
-
-      if (!purchase) {
-        throw new BadRequestException('Purchase not found');
-      }
-
-      if (purchase.status !== CreditPurchaseStatus.COMPLETED) {
-        throw new BadRequestException(
-          'Only completed purchases can be refunded',
-        );
-      }
-
-      const result = await balanceRepository
-        .createQueryBuilder()
-        .update(CreditBalanceEntity)
-        .set({
-          credits: () => `credits - ${purchase.amount}`,
-        })
-        .where('userId = :userId', {
-          userId: purchase.userId,
-        })
-        .andWhere('credits >= :amount', {
-          amount: purchase.amount,
-        })
-        .execute();
-
-      if (result.affected !== 1) {
-        throw new BadRequestException(
-          'User does not have enough credits for this refund',
-        );
-      }
-
-      purchase.status = CreditPurchaseStatus.REFUNDED;
-
-      const updatedPurchase = await purchaseRepository.save(purchase);
-
-      await transactionRepository.save({
-        userId: purchase.userId,
-        amount: purchase.amount,
-        type: CreditTransactionType.REFUND,
-        purchaseId: purchase.id,
-        lessonId: null,
-      });
-
-      return updatedPurchase;
-    });
   }
 
   async refundCancelledLesson(
@@ -203,9 +100,13 @@ export class CreditsService {
   }
 
   async adjust(userId: number, amount: number) {
+    if (!Number.isSafeInteger(amount) || amount === 0) {
+      throw new BadRequestException('Invalid credit adjustment');
+    }
     const balance = await this.creditBalanceRepository.findOne({
       where: { userId },
     });
+
     if (!balance) {
       await this.creditBalanceRepository.save({ userId, credits: 0 });
     }
@@ -214,10 +115,12 @@ export class CreditsService {
       .createQueryBuilder()
       .update(CreditBalanceEntity)
       .set({
-        credits: () => `credits + ${amount}`,
+        credits: () => 'credits + :adjustAmount',
       })
       .where('userId = :userId', { userId })
-      .andWhere(`credits + ${amount} > 0`)
+      .andWhere('credits + :adjustAmount > 0', {
+        adjustAmount: amount,
+      })
       .execute();
 
     if (result.affected !== 1) {

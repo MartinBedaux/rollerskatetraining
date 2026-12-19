@@ -25,6 +25,7 @@ import { randomUUID } from 'node:crypto';
 import { RegistrationSourceModule } from './modules/registration-source/registration-source.module.js';
 import { CsrfMiddleware } from './middlewares/csrf.middleware.js';
 import { ScheduleModule } from '@nestjs/schedule';
+import { getClientIp } from '#app/common/utils/get-client-ip.js';
 
 @Module({
   imports: [
@@ -104,6 +105,7 @@ import { ScheduleModule } from '@nestjs/schedule';
       {
         ttl: 60_000,
         limit: 10,
+        getTracker: (req: Record<string, any>) => getClientIp(req),
       },
     ]),
     ContactModule,

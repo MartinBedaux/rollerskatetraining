@@ -45,12 +45,6 @@ export class LessonAttendeesService {
         return AddAttendeeResult.LESSON_STARTED;
       }
 
-      const capacity = lesson.location?.capacity;
-
-      if (capacity != null && lesson.attendeeCount >= capacity) {
-        return AddAttendeeResult.LESSON_FULL;
-      }
-
       const lessonAttendeesRepository = manager.getRepository(
         LessonAttendeesEntity,
       );
@@ -61,6 +55,12 @@ export class LessonAttendeesService {
 
       if (existingAttendee?.cancelDate === null) {
         return AddAttendeeResult.ALREADY_ATTENDING;
+      }
+
+      const capacity = lesson.location?.capacity;
+
+      if (capacity != null && lesson.attendeeCount >= capacity) {
+        return AddAttendeeResult.LESSON_FULL;
       }
 
       const transaction = await this.creditsService.consume(
@@ -96,18 +96,21 @@ export class LessonAttendeesService {
   ): Promise<CancelAttendeeResult> {
     await this.userService.getById(userId);
 
-    // only cancel if the lesson starts in more then 48 hours from now
-    // const cancellationDeadline = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
-    const cancellationDeadline = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    const lessonStartDateTime =
-      await this.lessonService.getLessonStartDateTime(lessonId);
-    if (lessonStartDateTime < cancellationDeadline) {
-      return CancelAttendeeResult.CANCELLATION_DEADLINE_PASSED;
-    }
-
     const result = await this.dataSource.transaction(async (manager) => {
-      // Load lesson to lock and avoid concurrent updates
-      await this.lessonService.getLessonForUpdate(lessonId, manager);
+      // Load and lock the lesson to avoid concurrent updates.
+      const lesson = await this.lessonService.getLessonForUpdate(
+        lessonId,
+        manager,
+      );
+
+      // Cancellation is only allowed more than 48 hours before the lesson.
+      const cancellationDeadline = new Date(
+        Date.now() + 2 * 24 * 60 * 60 * 1000,
+      );
+
+      if (lesson.startDateTime <= cancellationDeadline) {
+        return CancelAttendeeResult.CANCELLATION_DEADLINE_PASSED;
+      }
 
       const lessonAttendeesRepository = manager.getRepository(
         LessonAttendeesEntity,
@@ -220,13 +223,20 @@ export class LessonAttendeesService {
     }
 
     for (const userId of userIds) {
-      const user = await this.userService.getById(userId);
+      try {
+        const user = await this.userService.getById(userId);
 
-      await this.mailService.sendLessonSpotAvailableMail({
-        email: user.email,
-        firstName: user.firstName,
-        lesson,
-      });
+        await this.mailService.sendLessonSpotAvailableMail({
+          email: user.email,
+          firstName: user.firstName,
+          lesson,
+        });
+      } catch (error) {
+        console.error(
+          `Failed to notify waiting list user ${userId} for lesson ${lesson.id}:`,
+          error,
+        );
+      }
     }
   }
 
@@ -235,39 +245,59 @@ export class LessonAttendeesService {
     userId: number,
   ): Promise<AddToWaitingListResult> {
     await this.userService.getById(userId);
-    const lesson = await this.lessonService.getLesson(lessonId);
 
-    if (lesson.startDateTime < new Date()) {
-      return AddToWaitingListResult.LESSON_STARTED;
-    }
-
-    const capacity = lesson.location?.capacity;
-
-    if (capacity != null && lesson.attendeeCount < capacity) {
-      return AddToWaitingListResult.SPOT_AVAILABLE;
-    }
-
-    const allreadyOnWaitingList = await this.waitingListRepository.findOne({
-      where: { lessonId, userId },
-    });
-
-    if (allreadyOnWaitingList?.cancelDate === null) {
-      return AddToWaitingListResult.ALREADY_ON_WAITING_LIST;
-    }
-
-    if (allreadyOnWaitingList) {
-      await this.waitingListRepository.update(
-        { id: allreadyOnWaitingList.id },
-        { cancelDate: null },
-      );
-    } else {
-      await this.waitingListRepository.save({
+    return this.dataSource.transaction(async (manager) => {
+      const lesson = await this.lessonService.getLessonForUpdate(
         lessonId,
-        userId,
-      });
-    }
+        manager,
+      );
 
-    return AddToWaitingListResult.ADDED;
+      if (lesson.startDateTime < new Date()) {
+        return AddToWaitingListResult.LESSON_STARTED;
+      }
+
+      const lessonAttendeesRepository = manager.getRepository(
+        LessonAttendeesEntity,
+      );
+
+      const existingAttendee = await lessonAttendeesRepository.findOne({
+        where: { lessonId, userId },
+      });
+
+      if (existingAttendee?.cancelDate === null) {
+        return AddToWaitingListResult.ALREADY_ATTENDING;
+      }
+
+      const capacity = lesson.location?.capacity;
+
+      if (capacity != null && lesson.attendeeCount < capacity) {
+        return AddToWaitingListResult.SPOT_AVAILABLE;
+      }
+
+      const waitingListRepository = manager.getRepository(WaitingListEntity);
+
+      const existingRecord = await waitingListRepository.findOne({
+        where: { lessonId, userId },
+      });
+
+      if (existingRecord?.cancelDate === null) {
+        return AddToWaitingListResult.ALREADY_ON_WAITING_LIST;
+      }
+
+      if (existingRecord) {
+        await waitingListRepository.update(
+          { id: existingRecord.id },
+          { cancelDate: null },
+        );
+      } else {
+        await waitingListRepository.save({
+          lessonId,
+          userId,
+        });
+      }
+
+      return AddToWaitingListResult.ADDED;
+    });
   }
 
   async cancelWaitingList(
@@ -275,32 +305,39 @@ export class LessonAttendeesService {
     userId: number,
   ): Promise<CancelWaitingListResult> {
     await this.userService.getById(userId);
-    await this.lessonService.getById(lessonId);
 
-    const waitingListRecord = await this.waitingListRepository.findOne({
-      where: { lessonId, userId },
+    return this.dataSource.transaction(async (manager) => {
+      const lesson = await this.lessonService.getLessonForUpdate(
+        lessonId,
+        manager,
+      );
+
+      const waitingListRepository = manager.getRepository(WaitingListEntity);
+
+      const waitingListRecord = await waitingListRepository.findOne({
+        where: { lessonId, userId },
+      });
+
+      if (!waitingListRecord) {
+        return CancelWaitingListResult.NOT_ON_WAITING_LIST;
+      }
+
+      if (waitingListRecord.cancelDate !== null) {
+        return CancelWaitingListResult.ALREADY_CANCELLED;
+      }
+
+      await waitingListRepository.update(
+        { id: waitingListRecord.id },
+        { cancelDate: new Date() },
+      );
+
+      const capacity = lesson.location?.capacity;
+
+      if (capacity != null && lesson.attendeeCount < capacity) {
+        return CancelWaitingListResult.SPOT_AVAILABLE;
+      }
+
+      return CancelWaitingListResult.CANCELLED;
     });
-
-    if (!waitingListRecord) {
-      return CancelWaitingListResult.NOT_ON_WAITING_LIST;
-    }
-
-    if (waitingListRecord.cancelDate !== null) {
-      return CancelWaitingListResult.ALREADY_CANCELLED;
-    }
-
-    await this.waitingListRepository.update(
-      { id: waitingListRecord.id },
-      { cancelDate: new Date() },
-    );
-
-    const lesson = await this.lessonService.getLesson(lessonId);
-    const capacity = lesson.location?.capacity;
-
-    if (capacity != null && lesson.attendeeCount < capacity) {
-      return CancelWaitingListResult.SPOT_AVAILABLE;
-    }
-
-    return CancelWaitingListResult.CANCELLED;
   }
 }

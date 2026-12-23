@@ -4,8 +4,7 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { LessonButton } from './lesson-button';
 import { getTranslations } from 'next-intl/server';
 import Card from '../card/card';
-
-const LESSON_TIMEZONE = 'Europe/Amsterdam';
+import { LESSON_TIMEZONE } from '../../lib/config';
 
 type LessonCardProps = {
   lesson: Lesson;

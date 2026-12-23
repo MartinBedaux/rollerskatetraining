@@ -17,6 +17,10 @@ export async function getLessons(): Promise<Lesson[]> {
 export async function getLesson(id: string): Promise<Lesson> {
   const response = await apiServer(`/lessons/${id}`);
 
+  if (!response.ok) {
+    throw new Error('Failed to fetch lesson');
+  }
+
   return response.json();
 }
 
@@ -40,17 +44,11 @@ export async function getUpcomingLessons(locale?: string): Promise<Lesson[]> {
     cache: 'no-store',
   });
 
-  
-
   if (!response.ok) {
-     const error = await response.text();
-
-    console.error('Upcoming lessons API error:', {
+    console.error('Upcoming lessons API request failed:', {
       status: response.status,
-      statusText: response.statusText,
-      error,
     });
-    
+
     throw new Error('Failed to fetch upcoming lessons');
   }
 

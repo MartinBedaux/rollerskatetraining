@@ -6,8 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import AdminCard from '../card/admin-card';
 import CancelLessonButton from './cancel-lesson-button';
 import { LessonStatus } from '../../../types/lesson';
-
-const LESSON_TIMEZONE = 'Europe/Amsterdam';
+import { LESSON_TIMEZONE } from '../../../lib/config';
 
 type LessonCardProps = {
   lesson: AdminLesson;

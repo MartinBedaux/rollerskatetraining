@@ -39,8 +39,6 @@ async function handleResponse(response: Response): Promise<Response> {
   if (!response.ok) {
     const error = await response.json().catch(() => null);
 
-    console.error('API error:', error);
-
     throw new ApiError(
       response.status,
       error?.message ?? `API request failed: ${response.status}`,
@@ -58,10 +56,10 @@ export async function apiClient(
   const request = new Request(`${API_URL}${endpoint}`, {
     ...options,
     credentials: 'include',
-    headers: {
+    headers: new Headers({
       'Content-Type': 'application/json',
-      ...options.headers,
-    },
+      ...Object.fromEntries(new Headers(options.headers).entries()),
+    }),
   });
 
   let response = await fetch(request.clone());

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getTranslations } from 'next-intl/server';
 import Header from "../../components/header/header";
 import PrimaryNavigation from '../../components/navigation/primary-navigation';

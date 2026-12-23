@@ -4,6 +4,7 @@ import Button from '../../../../../components/button';
 import { simulateMockPayment } from '../../../../../lib/api/client/payments';
 import { useTranslations } from 'next-intl';
 import { useFeedback } from '../../../../../components/feedback/use-feedback';
+import { useRouter } from 'next/navigation';
 
 type MockCheckoutProps = {
   purchaseId: number;
@@ -14,6 +15,7 @@ export default function MockCheckout({
 }: MockCheckoutProps) {
   const { showDialog, runWithLoading } = useFeedback();
   const t = useTranslations('Shop.MockCheckout');
+  const router = useRouter();
 
   async function handlePayment(result: 'success' | 'fail') {
     try {
@@ -21,8 +23,7 @@ export default function MockCheckout({
         simulateMockPayment(purchaseId, result),
       );
 
-      window.location.href =
-        `/shop/payment/return?purchaseId=${purchaseId}`;
+      router.push(`/shop/payment/return?purchaseId=${purchaseId}`);
     } catch (err) {
       showDialog({
         type: 'error',

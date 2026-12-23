@@ -1,5 +1,4 @@
 import { getShopPackage } from '../../../../lib/api/server/shop-packages';
-import Button from '../../../../components/button';
 import Card from '../../../../components/card/card';
 import { getLocale, getTranslations } from 'next-intl/server';
 import Link from 'next/link';

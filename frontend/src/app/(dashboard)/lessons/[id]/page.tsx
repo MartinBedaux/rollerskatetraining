@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { getCurrentUser } from '../../../../lib/api/server/users';
+import { getAuthenticatedUser } from '../../../../lib/auth/auth';
 import { getLesson } from '../../../../lib/api/server/lessons';
 import { LessonCard } from '../../../../components/lessons/lesson-card';
-import { Lesson } from '../../../../types/lesson';
 import { getTranslations } from 'next-intl/server';
 
 type LessonPageProps = {
@@ -13,8 +12,11 @@ type LessonPageProps = {
 
 export default async function LessonPage({ params }: LessonPageProps) {
   const { id } = await params;
-  const user = await getCurrentUser();
-  const lesson: Lesson = await getLesson(id);
+
+  const [user, lesson] = await Promise.all([
+    getAuthenticatedUser(),
+    getLesson(id),
+  ]);
 
   const t = await getTranslations('LessonPage');
 

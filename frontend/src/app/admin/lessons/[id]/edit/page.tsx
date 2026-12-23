@@ -10,8 +10,11 @@ type AdminLessonsEditPageProps = {
 
 export default async function AdminLessonsEditPage({ params }: AdminLessonsEditPageProps) {
   const { id } = await params;
-  const lesson = await getAdminLesson(id);
-  const locations = await getLocations();
+  
+  const [lesson, locations] = await Promise.all([
+    getAdminLesson(id),
+    getLocations(),
+  ]);
 
   return (
     <>

@@ -20,5 +20,9 @@ export async function getAdminShopPackage(id: string): Promise<AdminShopPackage>
     cache: 'no-store',
   });
 
+  if (!response.ok) {
+    throw new Error('Failed to fetch shop package');
+  }
+
   return response.json();
 }

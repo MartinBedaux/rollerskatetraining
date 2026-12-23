@@ -57,7 +57,6 @@ export default function LocationForm({
 
   const { showToast, showDialog, runWithLoading } = useFeedback();
 
-  const tCommon = useTranslations('Common');
   const tForm = useTranslations('Common.Form');
   const tLocation = useTranslations('Admin.Locations.Location');
   const tLocationForm = useTranslations('Admin.Locations.LocationForm');

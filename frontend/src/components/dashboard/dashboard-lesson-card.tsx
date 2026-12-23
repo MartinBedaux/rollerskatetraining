@@ -1,8 +1,9 @@
 import type { Lesson } from '../../types/lesson';
-import { format } from 'date-fns';
+import { formatInTimeZone } from 'date-fns-tz';
 import Card from '../card/card';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { LESSON_TIMEZONE } from '../../lib/config';
 
 type DashboardLessonCardProps = {
   lesson: Lesson;
@@ -23,11 +24,11 @@ export default async function DashboardLessonCard({
         )}
 
         <p className="text-sm">
-          {format(new Date(lesson.startDateTime), 'dd-MM-yyyy')}
+          {formatInTimeZone(new Date(lesson.startDateTime), LESSON_TIMEZONE, 'dd-MM-yyyy')}
           {' · '}
-          {format(new Date(lesson.startDateTime), 'HH:mm')}
+          {formatInTimeZone(new Date(lesson.startDateTime), LESSON_TIMEZONE, 'HH:mm')}
           {' – '}
-          {format(new Date(lesson.endDateTime), 'HH:mm')}
+          {formatInTimeZone(new Date(lesson.endDateTime), LESSON_TIMEZONE, 'HH:mm')}
         </p>
 
         {lesson.location?.name && (

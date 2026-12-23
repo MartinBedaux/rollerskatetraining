@@ -39,11 +39,11 @@ export const getAuthenticatedUser = cache(
     }
 
     if (!response.ok) {
-      return null;
+      throw new Error(
+        `Failed to fetch authenticated user: ${response.status}`,
+      );
     }
 
-    const user = await response.json();
-
-    return user;
+    return response.json();
   }
 );

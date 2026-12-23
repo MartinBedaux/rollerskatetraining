@@ -1,15 +1,18 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Lesson, LessonLevel } from '../../types/lesson';
+import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { LessonLevel } from '../../types/lesson';
 
 type LessonLevelFilterProps = {
-  lessons: Lesson[];
+  lessons: { level: LessonLevel }[];
+  children: ReactNode;
 };
 
 export default function LessonLevelFilter({
   lessons,
+  children,
 }: LessonLevelFilterProps) {
   const t = useTranslations('LessonLevel');
   const [selectedLevel, setSelectedLevel] = useState('');
@@ -19,7 +22,7 @@ export default function LessonLevelFilter({
     LessonLevel.INTERMEDIATE,
     LessonLevel.ADVANCED,
   ].filter((level) =>
-    lessons.some((lesson) => lesson.level === level)
+    lessons.some((lesson) => lesson.level === level),
   );
 
   const options = [
@@ -30,34 +33,44 @@ export default function LessonLevelFilter({
     })),
   ];
 
-  const handleChange = (level: string) => {
-    setSelectedLevel(level);
-
-    document.querySelectorAll<HTMLElement>('[data-level]').forEach((element) => {
-      element.hidden = !!level && element.dataset.level !== level;
-    });
-  };
-
   return (
-    <div className="sticky top-0 z-20 bg-white py-3">
-      <div className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            onClick={() => handleChange(option.value)}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition-colors
-              ${
-                selectedLevel === option.value
-                  ? 'bg-gray-900 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }
-            `}
-          >
-            {option.label}
-          </button>
-        ))}
+    <>
+      {selectedLevel && (
+        <style>
+          {`
+            [data-selected-level="${selectedLevel}"]
+            [data-level]:not([data-level="${selectedLevel}"]) {
+              display: none;
+            }
+          `}
+        </style>
+      )}
+
+      <div className="sticky top-0 z-20 bg-white py-3">
+        <div className="flex flex-wrap gap-2">
+          {options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setSelectedLevel(option.value)}
+              aria-pressed={selectedLevel === option.value}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors
+                ${
+                  selectedLevel === option.value
+                    ? 'bg-gray-900 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }
+              `}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
+
+      <div data-selected-level={selectedLevel}>
+        {children}
+      </div>
+    </>
   );
 }

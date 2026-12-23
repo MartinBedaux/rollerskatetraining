@@ -40,7 +40,13 @@ export async function getAdminCancelledLessons(): Promise<AdminLesson[]> {
 }
 
 export async function getAdminLesson(id: string): Promise<AdminLesson> {
-  const response = await apiServer(`/admin/lessons/${id}`);
+  const response = await apiServer(`/admin/lessons/${id}`, {
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to fetch lesson');
+  }
 
   return response.json();
 }

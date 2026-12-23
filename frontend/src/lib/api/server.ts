@@ -16,18 +16,27 @@ export async function getAuthHeaders(): Promise<HeadersInit> {
   };
 }
 
+
 export async function apiServer(
   endpoint: string,
   options: RequestInit = {},
-) {
+): Promise<Response> {
   const authHeaders = await getAuthHeaders();
+
+  const headers = new Headers(options.headers);
+
+  if (!headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const authenticationHeaders = new Headers(authHeaders);
+
+  authenticationHeaders.forEach((value, key) => {
+    headers.set(key, value);
+  });
 
   return fetch(`${API_URL}${endpoint}`, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...authHeaders,
-      ...options.headers,
-    },
+    headers,
   });
 }

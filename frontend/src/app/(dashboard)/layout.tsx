@@ -51,11 +51,6 @@ export default async function MainDashboardLayout({
       label: t('profile'),
       icon: User,
     },
-    // {
-    //   href: '/logout',
-    //   label: t('logout'),
-    //   icon: LogOut,
-    // },
   ];
 
   if (!user) {

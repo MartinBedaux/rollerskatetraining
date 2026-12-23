@@ -23,8 +23,7 @@ import { LessonLevel, type LessonTranslation } from '../../../types/lesson';
 import type { AdminLesson } from '../../../types/admin/admin-lesson';
 import { useUnsavedChanges } from '../../feedback/use-unsaved-changes';
 import { formatInTimeZone } from 'date-fns-tz';
-
-const LESSON_TIMEZONE = 'Europe/Amsterdam';
+import { LESSON_TIMEZONE } from '../../../lib/config';
 
 type LessonFormProps = {
   locations: Location[];

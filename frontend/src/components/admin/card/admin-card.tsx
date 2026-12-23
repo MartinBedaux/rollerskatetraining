@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import Card from '../../card/card';
 import Link from 'next/link';
-import Button from '../../button';
 import { getTranslations } from 'next-intl/server';
 
 type CardProps = {

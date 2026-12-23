@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { getTranslations } from 'next-intl/server';
-import SecondaryNavigationLayout from '../../../components/navigation/secondary-navigation-layout';
+// import { getTranslations } from 'next-intl/server';
 
 interface AdminTutorialsLayoutProps {
   children: ReactNode;
@@ -9,9 +8,9 @@ interface AdminTutorialsLayoutProps {
 export default async function AdminTutorialsLayout({
   children,
 }: AdminTutorialsLayoutProps) {
-  const tNav = await getTranslations('Admin.Tutorials.Navigation');
+  // const tNav = await getTranslations('Admin.Tutorials.Navigation');
 
-  const navigationItems = [];      
+  // const navigationItems = [];
 
   return (
     <>

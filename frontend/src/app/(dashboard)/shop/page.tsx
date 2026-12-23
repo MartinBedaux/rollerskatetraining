@@ -12,7 +12,7 @@ export default async function ShopPage() {
       <h1>{t('title')}</h1>
 
       {packages.length === 0 ? (
-        <p>No packages are currently available.</p>
+        <p>{t('noPackagesAvailable')}</p>
       ) : (
         <ul>
           {packages.map((shopPackage) => (

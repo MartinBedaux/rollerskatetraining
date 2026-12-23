@@ -5,8 +5,10 @@ import { getTranslations } from 'next-intl/server';
 import LessonLevelFilter from '../../../components/lessons/lesson-level-filter';
 
 export default async function LessonsPage() {
-  const user = await getAuthenticatedUser();
-  const lessons = await getLessons();
+  const [user, lessons] = await Promise.all([
+    getAuthenticatedUser(),
+    getLessons(),
+  ]);
   
   const t = await getTranslations('LessonsPage');
 
@@ -14,18 +16,22 @@ export default async function LessonsPage() {
     <>
       <h1>{t('title')}</h1>
 
-      <LessonLevelFilter lessons={lessons}>
-        <div className="space-y-4">
-          {lessons.map((lesson) => (
-            <div key={lesson.id} data-level={lesson.level}>
-              <LessonCard
-                lesson={lesson}
-                userId={user?.id ?? null}
-              />
-            </div>
-          ))}
-        </div>
-      </LessonLevelFilter>
+      {lessons.length > 0 ? (
+        <LessonLevelFilter lessons={lessons}>
+          <div className="space-y-4">
+            {lessons.map((lesson) => (
+              <div key={lesson.id} data-level={lesson.level}>
+                <LessonCard
+                  lesson={lesson}
+                  userId={user?.id ?? null}
+                />
+              </div>
+            ))}
+          </div>
+        </LessonLevelFilter>
+      ) : (
+        <p>{t('noLessonsAvailable')}</p>
+      )}
     </>
   );
 }

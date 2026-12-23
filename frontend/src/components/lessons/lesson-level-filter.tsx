@@ -47,7 +47,11 @@ export default function LessonLevelFilter({
       )}
 
       <div className="sticky top-0 z-20 bg-white py-3">
-        <div className="flex flex-wrap gap-2">
+        <div 
+          role="group"
+          aria-label={t('filterByLevel')}
+          className="flex flex-wrap gap-2"
+        >
           {options.map((option) => (
             <button
               key={option.value}

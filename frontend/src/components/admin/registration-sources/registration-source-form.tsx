@@ -180,7 +180,7 @@ export default function RegistrationSourceForm({
         <Button
           label={loading ? tForm('saving') : tForm('save')}
           type="submit"
-          disabled={loading}
+          loading={loading}
         />
       </form>
     </>

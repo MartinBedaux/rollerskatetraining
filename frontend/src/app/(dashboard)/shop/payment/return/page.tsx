@@ -13,7 +13,7 @@ export default async function PaymentReturnPage({
 
   const t = await getTranslations('Shop.PaymentReturnPage');
 
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!Number.isSafeInteger(id) || id <= 0) {
     return <p>{t('invalidPurchaseId')}.</p>;
   }
 

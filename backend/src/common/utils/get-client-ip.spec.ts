@@ -115,4 +115,80 @@ describe('getClientIp', () => {
       ).toThrow(ServiceUnavailableException);
     });
   });
+
+  describe('local development fallback', () => {
+    it('should return the socket remote address when X-Real-IP is missing outside production', () => {
+      const originalNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'development';
+
+      try {
+        const req = {
+          headers: {},
+          socket: {
+            remoteAddress: '127.0.0.1',
+          },
+        };
+
+        expect(getClientIp(req)).toBe('127.0.0.1');
+      } finally {
+        process.env.NODE_ENV = originalNodeEnv;
+      }
+    });
+
+    it('should return an IPv6 socket remote address when X-Real-IP is missing outside production', () => {
+      const originalNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'development';
+
+      try {
+        const req = {
+          headers: {},
+          socket: {
+            remoteAddress: '::1',
+          },
+        };
+
+        expect(getClientIp(req)).toBe('::1');
+      } finally {
+        process.env.NODE_ENV = originalNodeEnv;
+      }
+    });
+
+    it('should throw when the socket remote address is invalid', () => {
+      const originalNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'development';
+
+      try {
+        const req = {
+          headers: {},
+          socket: {
+            remoteAddress: 'invalid-ip',
+          },
+        };
+
+        expect(() => getClientIp(req)).toThrow(ServiceUnavailableException);
+      } finally {
+        process.env.NODE_ENV = originalNodeEnv;
+      }
+    });
+  });
+
+  describe('production behavior', () => {
+    it('should throw when X-Real-IP is missing, even when a socket remote address exists', () => {
+      const originalNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'production';
+
+      try {
+        const req = {
+          headers: {},
+          socket: {
+            remoteAddress: '127.0.0.1',
+          },
+        };
+
+        expect(() => getClientIp(req)).toThrow(ServiceUnavailableException);
+      } finally {
+        process.env.NODE_ENV = originalNodeEnv;
+      }
+    });
+  });
 });

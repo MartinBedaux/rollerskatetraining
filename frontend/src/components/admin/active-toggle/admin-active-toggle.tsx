@@ -63,7 +63,7 @@ export default function AdminActiveToggle({
       }
       type="button"
       onClick={handleToggle}
-      disabled={loading}
+      loading={loading}
     />
   );
 }

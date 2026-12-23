@@ -99,7 +99,10 @@ export default async function AdminLayout({
 
       {/* Mobile bottom navigation */}
       <footer className="shrink-0 border-t bg-gray-200 pb-[env(safe-area-inset-bottom)] md:hidden">
-        <PrimaryNavigation items={navigationItems} />
+        <PrimaryNavigation 
+          items={navigationItems}
+          orientation="horizontal"
+        />
       </footer>
     </div>
   );

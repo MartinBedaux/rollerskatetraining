@@ -392,7 +392,7 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
           <Button
             label={loading ? tForm('saving') : tForm('save')}
             type="submit"
-            disabled={loading}
+            loading={loading}
           />
         </div>
         

@@ -32,7 +32,10 @@ export default function PasswordInput({
   autoComplete = 'new-password',
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
-  const [strength, setStrength] = useState<PasswordStrength>(null);
+  const [strengthResult, setStrengthResult] = useState<{
+    value: string;
+    strength: PasswordStrength;
+  } | null>(null);
 
   const t = useTranslations('PasswordInput');
   
@@ -48,11 +51,17 @@ export default function PasswordInput({
         const result = await calculatePasswordStrength(value);
 
         if (!cancelled) {
-          setStrength(result);
+          setStrengthResult({
+            value,
+            strength: result,
+          });
         }
       } catch {
         if (!cancelled) {
-          setStrength(null);
+          setStrengthResult({
+            value,
+            strength: null,
+          });
         }
       }
     }, 300);
@@ -63,7 +72,10 @@ export default function PasswordInput({
     };
   }, [value, showStrength]);
 
-  const score = showStrength && value ? strength?.score ?? null : null;
+  const score =
+  showStrength && value && strengthResult?.value === value
+    ? strengthResult.strength?.score ?? null
+    : null;
 
   return (
     <div className="relative bg-gray-300 rounded-lg p-2 my-1">

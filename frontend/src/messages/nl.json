@@ -6,6 +6,10 @@
     "save": "Opslaan",
     "cancel": "Annuleren",
     "loading": "Laden...",
+    "Navigation": {
+      "primary": "Hoofdnavigatie",
+      "secondary": "Subnavigatie"
+    },
     "User": {
       "firstName": "Voornaam",
       "lastName": "Achternaam",
@@ -172,7 +176,7 @@
     "title": "E-mailverificatie",
     "description": "Je e-mailadres moet nog worden geverifieerd.",
     "button": "Verificatie-e-mail opnieuw versturen",
-    "newVerfificationMailSent": "Er is een nieuwe verificatie-e-mail verstuurd.",
+    "newVerificationMailSent": "Er is een nieuwe verificatie-e-mail verstuurd.",
     "somethingWentWrong": "Er is iets misgegaan. Probeer het opnieuw.",
     "tooManyRequests": "Je hebt te vaak een verificatie-e-mail aangevraagd. Probeer het over 15 minuten opnieuw."
   },
@@ -190,7 +194,8 @@
     }
   },
   "LessonsPage": {
-    "title": "Lessen"
+    "title": "Lessen",
+    "noLessonsAvailable": "Er zijn momenteel geen lessen beschikbaar."
   },
   "LessonsList" : {
     "noLessonsFound": "Geen lessen gevonden"
@@ -251,10 +256,12 @@
     "all": "Alle",
     "beginner": "Beginner",
     "intermediate": "Gemiddeld",
-    "advanced": "Gevorderd"
+    "advanced": "Gevorderd",
+    "filterByLevel": "Filter op niveau"
   },
   "Shop": {
     "title": "Winkel: Credits kopen",
+    "noPackagesAvailable": "Er zijn momenteel geen pakketten beschikbaar.",
     "ShopPackageCommon": {
       "credits": "Credits",
       "price": "Prijs"

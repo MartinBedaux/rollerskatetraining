@@ -1,5 +1,4 @@
 import type { Lesson } from '../../types/lesson';
-import type { Location } from '../../types/location';
 import { formatInTimeZone } from 'date-fns-tz';
 import { LessonButton } from './lesson-button';
 import { getTranslations } from 'next-intl/server';
@@ -16,8 +15,7 @@ export async function LessonCard({
   userId,
 }: LessonCardProps) {
   const userIsAttendee = userId !== null && lesson.attendeeIds && lesson.attendeeIds.includes(userId);
-  const location: Location = lesson.location ;
-  const capacity = lesson.capacity ?? location.capacity;
+  const capacity = lesson.capacity ?? lesson.location.capacity;
   const lessonIsFull = capacity !== null && lesson.attendeeCount >= capacity;
   const userIsOnWaitingList = userId !== null && lessonIsFull && lesson.waitingListIds.includes(userId);
   const action = userIsAttendee ? 'cancel' : userIsOnWaitingList ? 'cancel-waiting-list' : lessonIsFull ? 'waiting-list' : 'attend';
@@ -58,7 +56,7 @@ export async function LessonCard({
       </div>
 
       <div className="mt-2">
-        {t('location')}: {location?.name}
+        {t('location')}: {lesson.location?.name}
       </div>
 
       <LessonButton

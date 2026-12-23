@@ -13,7 +13,7 @@ export default function FeedbackDialog({
 }: FeedbackDialogProps) {
   const dialogRef = useRef<HTMLElement>(null);
 
-  const t = useTranslations('Feedback.FeedbackDialog');
+  const t = useTranslations('Common.Feedback.FeedbackDialog');
 
 
   useEffect(() => {

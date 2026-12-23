@@ -59,10 +59,11 @@ export default function ProfileActions({
         type="button"
         onClick={handleLogout}
         disabled={loading}
+        aria-busy={loading}
         className="flex items-center gap-2 rounded-md border px-4 py-2 disabled:opacity-50 cursor-pointer"
       >
         <LogOut size={20} />
-        {loading ? '...' : logoutLabel}
+        {logoutLabel}
       </button>
     </div>
   );

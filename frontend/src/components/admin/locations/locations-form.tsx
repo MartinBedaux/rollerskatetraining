@@ -241,7 +241,7 @@ export default function LocationForm({
           <Button
             label={loading ? tForm('saving') : tForm('save')}
             type="submit"
-            disabled={loading}
+            loading={loading}
           />
         </div>
       </form>

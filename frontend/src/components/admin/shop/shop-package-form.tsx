@@ -341,7 +341,7 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
         <Button
           label={loading ? tForm('saving') : tForm('save')}
           type="submit"
-          disabled={loading}
+          loading={loading}
         />
       </form>
     </>

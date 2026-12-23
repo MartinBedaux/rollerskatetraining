@@ -23,9 +23,12 @@ export default function LogoutPage() {
     try {
       await runWithLoading(() => logout());
       router.push('/');  
-    } catch (error) {
-      console.error(error);
-      showToast({ type: 'error', message: t('logoutFailed') });
+    } catch {
+      showToast({
+        type: 'error',
+        message: t('logoutFailed'),
+        autoCloseMs: 0,
+      });
     } finally {
       setLoading(false);
     }
@@ -39,7 +42,7 @@ export default function LogoutPage() {
         <Button
           label={t('logout')}
           type="submit"
-          disabled={loading}>
+          loading={loading}>
         </Button>
       </form>
     </>

@@ -4,27 +4,25 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useFeedback } from '../feedback/use-feedback';
 import { useTranslations } from 'next-intl';
 
+const HIDDEN_PATHS = ['/', '/dashboard', '/admin'];
+
 export default function BackButton() {
   const pathname = usePathname();
   const router = useRouter();
   const { hasUnsavedChanges, showDialog } = useFeedback();
   const t = useTranslations('BackButton');
 
-  const hiddenPaths = ['/', '/dashboard', '/admin'];
-
-  if (hiddenPaths.includes(pathname)) {
+  if (HIDDEN_PATHS.includes(pathname)) {
     return null;
   }
-
-  
 
   function handleBack() {
     if (hasUnsavedChanges) {
       showDialog({
         type: 'warning',
-        title: 'Niet-opgeslagen wijzigingen',
-        message: 'Je hebt wijzigingen aangebracht die nog niet zijn opgeslagen. Weet je zeker dat je deze pagina wilt verlaten?',
-        actionLabel: 'Pagina verlaten',
+        title: t('unsavedChangesTitle'),
+        message: t('unsavedChangesMessage'),
+        actionLabel: t('actionLabel'),
         onAction: () => router.back(),
       });
       return;
@@ -33,18 +31,12 @@ export default function BackButton() {
     router.back();
   }
 
-  const isHidden = hiddenPaths.includes(pathname);
-
   return (
     <button
       type="button"
       onClick={handleBack}
       aria-label={t('label')}
-      disabled={isHidden}
-      tabIndex={isHidden ? -1 : 0}
-      className={`flex items-center justify-center cursor-pointer hover:bg-gray-100 p-2 rounded-full ${
-        isHidden ? 'invisible' : ''
-      }`}  
+      className={`flex items-center justify-center cursor-pointer hover:bg-gray-100 p-2 rounded-full`}  
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

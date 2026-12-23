@@ -9,6 +9,7 @@ type InputProps = {
   required?: boolean;
   step?: number;
   maxLength?: number;
+  autoComplete?: InputHTMLAttributes<HTMLInputElement>['autoComplete'];
 }
 
 export default function Input({
@@ -20,6 +21,7 @@ export default function Input({
   required = false,
   step,
   maxLength,
+  autoComplete,
 }: InputProps) {
   return (
     <div className="relative bg-gray-300 rounded-lg p-2 my-1">
@@ -37,6 +39,7 @@ export default function Input({
         required={required}
         step={step}
         maxLength={maxLength}
+        autoComplete={autoComplete}
       />
     </div>
   );

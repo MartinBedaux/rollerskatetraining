@@ -74,6 +74,7 @@ export default function LoginPage() {
           type="email" 
           value={email} 
           onChange={setEmail} 
+          autoComplete="username"
           required />
 
         <Input 
@@ -81,13 +82,14 @@ export default function LoginPage() {
           label={tUser('password')} 
           type="password" 
           value={password} 
-          onChange={setPassword} 
+          onChange={setPassword}
+          autoComplete="current-password"
           required />
 
         <Button
           label={loading ? '...' : t('title')}
           type="submit"
-          disabled={loading}>
+          loading={loading}>
         </Button>
 
         <p>

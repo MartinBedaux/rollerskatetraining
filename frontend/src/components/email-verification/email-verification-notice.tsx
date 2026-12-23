@@ -12,7 +12,8 @@ interface EmailVerificationNoticeProps {
 }
 
 export default function EmailVerificationNotice({ emailVerified }: EmailVerificationNoticeProps) {
-  const [disabled, setDisabled] = useState(false);
+  const [isDisabled, setIsDisabled] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const { showToast, runWithLoading } = useFeedback();
 
@@ -23,15 +24,17 @@ export default function EmailVerificationNotice({ emailVerified }: EmailVerifica
   }
   
   async function handleClick() {
+    setIsLoading(true);
+
     try {
       const result = await runWithLoading(() => resendVerificationEmail());
 
       if (result.success) {
         showToast({
           type: 'success',
-          message: t('newVerfificationMailSent'),
+          message: t('newVerificationMailSent'),
         });
-        setDisabled(true);
+        setIsDisabled(true);
       } else {
         showToast({
           type: 'error',
@@ -53,17 +56,20 @@ export default function EmailVerificationNotice({ emailVerified }: EmailVerifica
           autoCloseMs: 0,
         });
       }
+    } finally {
+      setIsLoading(false);
     }
   }
 
   return (
     <section className="bg-gray-100 p-4 border border-gray-300">
-      <h2>{t('title')}</h2>
+      <h2 id="email-verification-title">{t('title')}</h2>
       <p>{t('description')}</p>
       <Button 
         label={t('button')}
         onClick={handleClick}
-        disabled={disabled}
+        disabled={isDisabled}
+        loading={isLoading}
       />
     </section>
   );

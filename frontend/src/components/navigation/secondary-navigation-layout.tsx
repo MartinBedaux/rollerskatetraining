@@ -2,16 +2,19 @@ import type { ReactNode } from 'react';
 import PrimaryNavigation, {
   type NavigationItemType,
 } from './primary-navigation';
+import { getTranslations } from 'next-intl/server';
 
 interface SecondaryNavigationLayoutProps {
   children: ReactNode;
   items: NavigationItemType[];
 }
 
-export default function SecondaryNavigationLayout({
+export default async function SecondaryNavigationLayout({
   children,
   items,
 }: SecondaryNavigationLayoutProps) {
+  const tCommonNav = await getTranslations('Common.Navigation');
+  
   return (
     <div className="flex h-full min-h-0 flex-1">
 
@@ -20,6 +23,7 @@ export default function SecondaryNavigationLayout({
         <PrimaryNavigation
           items={items}
           orientation="vertical"
+          label={tCommonNav('secondary')}
         />
       </aside>
 

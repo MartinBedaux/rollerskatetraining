@@ -63,7 +63,10 @@ export default async function MainDashboardLayout({
       <PageContent>
         {children}
       </PageContent>
-      <PrimaryNavigation items={navigationItems} orientation="horizontal" />
+      <PrimaryNavigation
+        items={navigationItems}
+        orientation="horizontal"
+      />
     </>
   );
 }

@@ -47,7 +47,10 @@ export default async function PublicLayout({
       <PageContent>
         {children}
       </PageContent>
-      <PrimaryNavigation items={navigationItems} orientation="horizontal" />
+      <PrimaryNavigation
+        items={navigationItems}
+        orientation="horizontal"
+      />
     </>
   );
 }

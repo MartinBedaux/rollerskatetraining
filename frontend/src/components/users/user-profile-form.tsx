@@ -47,7 +47,6 @@ export default function UserProfileForm({ user }: UserProfileFormProps) {
       });
 
       router.push('/profile');
-      router.refresh();
     } catch {
       showToast({
         type: 'error',

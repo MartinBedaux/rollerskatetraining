@@ -49,13 +49,14 @@ export default function ForgotPasswordPage() {
           type="email"
           value={email}
           onChange={setEmail}
+          autoComplete="email"
           required
         />
         
         <Button
           label={loading ? '...' : t('resetPassword')}
           type="submit"
-          disabled={loading}>
+          loading={loading}>
         </Button>
       </form>  
     </>

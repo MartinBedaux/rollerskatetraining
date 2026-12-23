@@ -8,7 +8,7 @@ interface ToastProps {
 }
 
 export default function Toast({ feedback, onClose }: ToastProps) {
-  const t = useTranslations('Feedback.Toast');
+  const t = useTranslations('Common.Feedback.Toast');
   
   if (!feedback) {
     return null;

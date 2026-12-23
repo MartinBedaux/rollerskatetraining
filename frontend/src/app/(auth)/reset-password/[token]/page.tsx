@@ -105,7 +105,7 @@ export default function ResetPasswordPage() {
         <Button
           label={loading ? '...' : t('resetPassword')}
           type="submit"
-          disabled={loading}>
+          loading={loading}>
         </Button>
       </form>
 

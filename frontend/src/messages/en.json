@@ -6,6 +6,10 @@
     "save": "Save",
     "cancel": "Cancel",
     "loading": "Loading...",
+    "Navigation": {
+      "primary": "Primary navigation",
+      "secondary": "Secondary navigation"
+    },
     "User": {
       "firstName": "First name",
       "lastName": "Last name",
@@ -172,7 +176,7 @@
     "title": "Email verification",
     "description": "Your email address needs to be verified.",
     "button": "Resend verification email",
-    "newVerfificationMailSent": "A new verification email has been sent.",
+    "newVerificationMailSent": "A new verification email has been sent.",
     "somethingWentWrong": "Something went wrong. Please try again.",
     "tooManyRequests": "You have requested a verification email too many times. Please try again in 15 minutes."
   },
@@ -190,7 +194,8 @@
     }
   },
   "LessonsPage": {
-    "title": "Lessons"
+    "title": "Lessons",
+    "noLessonsAvailable": "No lessons available"
   },
   "LessonsList" : {
     "noLessonsFound": "No lessons found"
@@ -251,10 +256,12 @@
     "all": "All",
     "beginner": "Beginner",
     "intermediate": "Intermediate",
-    "advanced": "Advanced"
+    "advanced": "Advanced",
+    "filterByLevel": "Filter by level"
   },
   "Shop": {
     "title": "Shop: Buy credits",
+    "noPackagesAvailable": "No packages available",
     "ShopPackageCommon": {
       "credits": "Credits",
       "price": "Price"

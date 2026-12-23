@@ -98,6 +98,9 @@ export default function RegisterPage() {
       shoeSize: !values.hasOwnSkates ? values.shoeSize : undefined,
       password,
       registrationSourceId: Number(registrationSourceId),
+      registrationSourceOther: isOtherRegistrationSource
+        ? registrationSourceOther.trim()
+        : undefined,
     };
 
     setLoading(true);

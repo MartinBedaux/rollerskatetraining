@@ -111,7 +111,7 @@ export default function ChangePasswordForm() {
       <Button
         label={t('submit')}
         type="submit"
-        disabled={loading}
+        loading={loading}
       />
     </form>
   );

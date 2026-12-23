@@ -95,6 +95,7 @@ export default function UserForm({
         type="text"
         value={firstName}
         onChange={setFirstName}
+        autoComplete="given-name"
         required
       />
 
@@ -104,6 +105,7 @@ export default function UserForm({
         type="text"
         value={lastName}
         onChange={setLastName}
+        autoComplete="family-name"
         required
       />
 
@@ -121,6 +123,7 @@ export default function UserForm({
         type="text"
         value={nickName}
         onChange={setNickName}
+        autoComplete="nickname"
       />
 
       <Input
@@ -129,6 +132,7 @@ export default function UserForm({
         type="email"
         value={email}
         onChange={setEmail}
+        autoComplete="email"
         required
       />
 
@@ -138,6 +142,7 @@ export default function UserForm({
         type="tel"
         value={phoneNumber}
         onChange={setPhoneNumber}
+        autoComplete="tel"
       />
       
       <Input
@@ -178,9 +183,9 @@ export default function UserForm({
       {children}
 
       <Button
-        label={loading ? '...' : submitLabel}
+        label={submitLabel}
         type="submit"
-        disabled={loading}
+        loading={loading}
       />
     </form>
   );

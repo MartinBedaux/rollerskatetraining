@@ -23,6 +23,7 @@ export function LessonButton({
   action: initialAction,
 }: LessonButtonProps) {
   const [action, setAction] = useState<LessonAction>(initialAction);
+  const [isLoading, setIsLoading] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const router = useRouter();
 
@@ -90,6 +91,8 @@ export function LessonButton({
   };
 
   async function handleClick() {
+    setIsLoading(true);
+
     try {
       switch (action) {
         // case in {} to be able to use const result in every case
@@ -243,6 +246,8 @@ export function LessonButton({
         type: 'error',
         message: t('requestFailed'),
       });
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -251,6 +256,7 @@ export function LessonButton({
       label={labels[action]}
       onClick={handleClick}
       disabled={disabled}
+      loading={isLoading}
     /> 
   );
 }

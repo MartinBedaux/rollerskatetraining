@@ -106,7 +106,7 @@ export default function ContactForm() {
       <Button
         label={t('send')}
         type="submit"
-        disabled={loading}
+        loading={loading}
       />
     </form>
   );

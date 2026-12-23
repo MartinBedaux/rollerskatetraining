@@ -1,8 +1,9 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { AdminShopPackage } from '../../../types/admin/admin-shop-package';
 import ShopPackageActiveToggle from './shop-package-active-toggle';
-import { DEFAULT_LOCALE, Locale } from '@i18n/i18n.config';
+import { DEFAULT_LOCALE, type Locale } from '@i18n/i18n.config';
 import AdminCard from '../card/admin-card';
+import { formatDateTime } from '../../../lib/helpers/datetime';
 
 type ShopPackageCardProps = {
   shopPackage: AdminShopPackage;
@@ -30,7 +31,7 @@ export async function ShopPackageCard({
         />
       }
     >
-      <h2>{translation?.title ?? 'Untitled package'}</h2>
+      <h2>{translation?.title ?? t('untitledPackage')}</h2>
 
       {translation?.description && <p>{translation.description}</p>}
 
@@ -61,20 +62,14 @@ export async function ShopPackageCard({
       {shopPackage.startsAt && (
         <p>
           {t('startsAt')}:{' '}
-          {new Date(shopPackage.startsAt).toLocaleString(locale, {
-            dateStyle: 'short',
-            timeStyle: 'short',
-          })}
+          {formatDateTime(shopPackage.startsAt, locale)}
         </p>
       )}
 
       {shopPackage.endsAt && (
         <p>
           {t('endsAt')}:{' '}
-          {new Date(shopPackage.endsAt).toLocaleString(locale, {
-            dateStyle: 'short',
-            timeStyle: 'short',
-          })}
+          {formatDateTime(shopPackage.endsAt, locale)}
         </p>
       )}
     </AdminCard>

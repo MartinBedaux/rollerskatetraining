@@ -1,6 +1,6 @@
 import { getLocale } from 'next-intl/server';
 import type { AdminRegistrationSource } from '../../../types/admin/admin-registration-source';
-import { DEFAULT_LOCALE, Locale } from '@i18n/i18n.config';
+import { DEFAULT_LOCALE, type Locale } from '@i18n/i18n.config';
 import RegistrationSourceActiveToggle from './registration-source-active-toggle';
 import AdminCard from '../card/admin-card';
 

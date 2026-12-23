@@ -46,12 +46,11 @@ export default function CancelLessonButton({
       });
 
       router.refresh();
-    } catch (error) {
+    } catch {
       feedback.showToast({
         type: 'error',
         title: t('errorTitle'),
-        message:
-          error instanceof Error ? error.message : t('error'),
+        message: t('error'),
       });
     } finally {
       setIsPending(false);

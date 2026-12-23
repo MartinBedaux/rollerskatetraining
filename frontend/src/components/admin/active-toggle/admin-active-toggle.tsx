@@ -38,14 +38,11 @@ export default function AdminActiveToggle({
       });
 
       router.refresh();
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : t('errorUpdate');
-
+    } catch {
       showDialog({
         type: 'error',
         title: tForm('error'),
-        message: errorMessage,
+        message: t('errorUpdate'),
       });
     } finally {
       setLoading(false);

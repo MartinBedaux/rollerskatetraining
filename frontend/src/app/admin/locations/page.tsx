@@ -11,14 +11,19 @@ export default async function AdminLocationsPage() {
   return (
     <>
       <h1>{t('title')}</h1>
-      <div className="space-y-4">
-        {locations.map((location) => (
-          <LocationCard
-            key={location.id}
-            location={location}
-          />
-        ))}
-      </div>
+
+      {locations.length === 0 ? (
+        <p>{t('noLocationsAvailable')}</p>
+      ) : (
+        <div className="space-y-4">
+          {locations.map((location) => (
+            <LocationCard
+              key={location.id}
+              location={location}
+            />
+          ))}
+        </div>
+      )}
     </>
   );
 }

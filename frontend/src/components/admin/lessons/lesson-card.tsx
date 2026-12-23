@@ -1,12 +1,10 @@
 import { AdminLesson } from '../../../types/admin/admin-lesson';
-import type { Location } from '../../../types/location';
-import { formatInTimeZone } from 'date-fns-tz';
+import { formatZonedDate } from '../../../lib/helpers/datetime';
 import { UserList } from '../user-list';
 import { getTranslations } from 'next-intl/server';
 import AdminCard from '../card/admin-card';
 import CancelLessonButton from './cancel-lesson-button';
 import { LessonStatus } from '../../../types/lesson';
-import { LESSON_TIMEZONE } from '../../../lib/config';
 
 type LessonCardProps = {
   lesson: AdminLesson;
@@ -17,9 +15,7 @@ export async function LessonCard({
   lesson,
   showActions = true,
 }: LessonCardProps) {
-  const location: Location = lesson.location ;
-
-  const capacity = lesson.capacity ?? location.capacity;
+  const capacity = lesson.capacity ?? lesson.location.capacity;
 
   const t = await getTranslations('LessonCard');
   const tForm = await getTranslations('Common.Form');
@@ -36,32 +32,20 @@ export async function LessonCard({
     >
       <div className="flex *:mr-2">
         <div className="font-semibold">
-          {formatInTimeZone(
-            new Date(lesson.startDateTime),
-            LESSON_TIMEZONE,
-            'dd-MM-yyyy',
-          )}
+          {formatZonedDate(lesson.startDateTime, 'dd-MM-yyyy')}
         </div>
 
         <div>
-          {formatInTimeZone(
-            new Date(lesson.startDateTime),
-            LESSON_TIMEZONE,
-            'HH:mm',
-          )}
+          {formatZonedDate(lesson.startDateTime, 'HH:mm')}
           {' – '}
-          {formatInTimeZone(
-            new Date(lesson.endDateTime),
-            LESSON_TIMEZONE,
-            'HH:mm',
-          )}
+          {formatZonedDate(lesson.endDateTime, 'HH:mm')}
         </div>
       </div>
 
       <div className="flex flex-wrap space-x-2 space-y-2 *:flex-1 [&_h4]:font-bold">
         <div>
           <h4>{t('location')}</h4>
-          <p>{location?.name}</p>
+          <p>{lesson.location?.name}</p>
         </div>
 
         <div>

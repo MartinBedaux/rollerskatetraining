@@ -1,9 +1,8 @@
 import type { Lesson } from '../../types/lesson';
-import { formatInTimeZone } from 'date-fns-tz';
+import { formatZonedDate } from '../../lib/helpers/datetime';
 import { LessonButton } from './lesson-button';
 import { getTranslations } from 'next-intl/server';
 import Card from '../card/card';
-import { LESSON_TIMEZONE } from '../../lib/config';
 
 type LessonCardProps = {
   lesson: Lesson;
@@ -30,25 +29,13 @@ export async function LessonCard({
       {lesson.description && <p className="mb-2 italic">{lesson.description}</p>}
 
       <div className="font-semibold">
-        {formatInTimeZone(
-          new Date(lesson.startDateTime),
-          LESSON_TIMEZONE,
-          'dd-MM-yyyy',
-        )}
+        {formatZonedDate(lesson.startDateTime, 'dd-MM-yyyy')}
       </div>
 
       <div>
-        {formatInTimeZone(
-          new Date(lesson.startDateTime),
-          LESSON_TIMEZONE,
-          'HH:mm',
-        )}
+        {formatZonedDate(lesson.startDateTime, 'HH:mm')}
         {' – '}
-        {formatInTimeZone(
-          new Date(lesson.endDateTime),
-          LESSON_TIMEZONE,
-          'HH:mm',
-        )}
+        {formatZonedDate(lesson.endDateTime, 'HH:mm')}
       </div>
 
       <div className="mt-2">

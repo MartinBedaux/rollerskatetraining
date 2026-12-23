@@ -1,11 +1,36 @@
-export function toDateTimeLocal(date: string | null | undefined): string {
+import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
+import { LESSON_TIMEZONE } from '../config';
+
+export function toDateTimeLocal(
+  date: string | null | undefined,
+): string {
   if (!date) return '';
 
-  const parsedDate = new Date(date);
+  return formatInTimeZone(
+    date,
+    LESSON_TIMEZONE,
+    "yyyy-MM-dd'T'HH:mm",
+  );
+}
 
-  const offset = parsedDate.getTimezoneOffset() * 60000;
+export function dateTimeLocalToISOString(value: string): string {
+  return fromZonedTime(value, LESSON_TIMEZONE).toISOString();
+}
 
-  return new Date(parsedDate.getTime() - offset)
-    .toISOString()
-    .slice(0, 16);
+export function formatDateTime(
+  date: string | Date,
+  locale: string,
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: 'short',
+    timeStyle: 'short',
+    timeZone: LESSON_TIMEZONE,
+  }).format(new Date(date));
+}
+
+export function formatZonedDate(
+  date: string | Date,
+  format: string,
+): string {
+  return formatInTimeZone(date, LESSON_TIMEZONE, format);
 }

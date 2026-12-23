@@ -8,7 +8,7 @@ import { useFeedback } from '../../feedback/use-feedback';
 import { useUnsavedChanges } from '../../feedback/use-unsaved-changes';
 import type { Location } from '../../../types/location';
 import {
-  AdminLocationInput,
+  type AdminLocationInput,
   createAdminLocation,
   updateAdminLocation,
   type CreateAdminLocationInput,
@@ -161,16 +161,11 @@ export default function LocationForm({
 
         setInitialValues(currentValues);
       }
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : tLocationForm('errorSave');
-
+    } catch {
       showDialog({
         type: 'error',
         title: tForm('error'),
-        message: errorMessage,
+        message: tLocationForm('errorSave'),
       });
     } finally {
       setLoading(false);
@@ -206,7 +201,7 @@ export default function LocationForm({
           <Input
             id="number"
             label={`${tLocation('number')} ${tForm('optional')}`}
-            type="number"
+            type="text"
             value={number}
             onChange={setNumber}
           />

@@ -17,8 +17,11 @@ import {
   ShopPackageEligibilityType,
   type ShopPackageTranslation,
 } from '../../../types/shop-package';
-import { AdminShopPackage } from '../../../types/admin/admin-shop-package';
-import { toDateTimeLocal } from '../../../lib/helpers/datetime';
+import type { AdminShopPackage } from '../../../types/admin/admin-shop-package';
+import {
+  dateTimeLocalToISOString,
+  toDateTimeLocal,
+} from '../../../lib/helpers/datetime';
 import { useUnsavedChanges } from '../../feedback/use-unsaved-changes';
 
 type ShopPackageFormProps = | {
@@ -47,7 +50,7 @@ function buildInitialTranslations(
 function buildInitialValues(shopPackage?: AdminShopPackage) {
   return {
     translations: buildInitialTranslations(shopPackage),
-    credits: shopPackage?.credits ?? '10',
+    credits: shopPackage?.credits ?? '',
     price: shopPackage
       ? (shopPackage.priceInCents / 100).toFixed(2)
       : '0.00',
@@ -150,7 +153,7 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
     if (
       startsAt &&
       endsAt &&
-      new Date(startsAt).getTime() > new Date(endsAt).getTime()
+      dateTimeLocalToISOString(startsAt) > dateTimeLocalToISOString(endsAt)
     ) {
       showToast({
         type: 'error',
@@ -183,10 +186,10 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
       eligibilityType,
       isActive,
       startsAt: startsAt
-        ? new Date(startsAt).toISOString()
+        ? dateTimeLocalToISOString(startsAt)
         : null,
       endsAt: endsAt
-        ? new Date(endsAt).toISOString()
+        ? dateTimeLocalToISOString(endsAt)
         : null,
     };
 
@@ -214,7 +217,7 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
       }
 
       setTranslations(buildInitialTranslations());
-      setCredits('0');
+      setCredits('');
       setPrice('0.00');
       setEligibilityType(ShopPackageEligibilityType.REGULAR);
       setIsActive(true);
@@ -225,14 +228,11 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
         ...buildInitialValues(),
         credits: '0',
       });
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : t('errorCreate');
-
+    } catch {
       showDialog({
         type: 'error',
         title: tForm('error'),
-        message: errorMessage,
+        message: t('errorCreate'),
       });
     } finally {
       setLoading(false);

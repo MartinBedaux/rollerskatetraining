@@ -386,6 +386,7 @@
         "editLesson": "Les bewerken",
         "startTime": "Begintijd",
         "endTime": "Eindtijd",
+        "endTimeMustBeAfterStartTime": "De eindtijd moet na de begintijd liggen.",
         "level": "Niveau",
         "location": "Locatie",
         "capacity": "Capaciteit",
@@ -421,7 +422,8 @@
         "capacity": "Capaciteit"
       },
       "AdminLocationsPage": {
-        "title": "Locaties beheren"
+        "title": "Locaties beheren",
+        "noLocationsAvailable": "Er zijn momenteel geen locaties beschikbaar."
       },
       "AdminLocationsAddPage": {
         "title": "Locatie toevoegen"
@@ -444,7 +446,8 @@
         "add": "Pakket toevoegen"
       },
       "AdminShopPage": {
-        "title": "Shop-pakketten"
+        "title": "Shop-pakketten",
+        "noPackagesAvailable": "Er zijn momenteel geen shop-pakketten beschikbaar."
       },
       "ShopPackage": {
         "status": "Status",
@@ -459,7 +462,8 @@
           "stadspas": "Stadspas"
         },
         "startsAt": "Startdatum",
-        "endsAt": "Einddatum"
+        "endsAt": "Einddatum",
+        "untitledPackage": "Naamloos pakket"
       },
       "ShopPackageActiveToggle": {
         "activate": "Activeren",
@@ -489,7 +493,8 @@
     "RegistrationSources": {
       "AdminRegistrationSourcesPage": {
         "title": "Registratieopties",
-        "addRegistrationSource": "Registratieoptie toevoegen"
+        "addRegistrationSource": "Registratieoptie toevoegen",
+        "noRegistrationSourcesAvailable": "Er zijn momenteel geen registratieopties beschikbaar."
       },
       "RegistrationSourceActiveToggle": {
         "activate": "Activeren",

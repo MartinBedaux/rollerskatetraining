@@ -386,6 +386,7 @@
         "editLesson": "Edit lesson",
         "startTime": "Start time",
         "endTime": "End time",
+        "endTimeMustBeAfterStartTime": "The end time must be after the start time.",
         "level": "Level",
         "location": "Location",
         "capacity": "Capacity",
@@ -421,7 +422,8 @@
         "capacity": "Capacity"
       },
       "AdminLocationsPage": {
-        "title": "Locations admin"
+        "title": "Locations admin",
+        "noLocationsAvailable": "No locations available"
       },
       "AdminLocationsAddPage": {
         "title": "Add location"
@@ -444,7 +446,8 @@
         "add": "Add package"
       },
       "AdminShopPage": {
-        "title": "Shop packages"
+        "title": "Shop packages",
+        "noPackagesAvailable": "No packages available"
       },
       "ShopPackage": {
         "status": "Status",
@@ -459,7 +462,8 @@
           "stadspas": "Stadspas"
         },
         "startsAt": "Start date",
-        "endsAt": "End date"
+        "endsAt": "End date",
+        "untitledPackage": "Untitled package"
       },
       "ShopPackageActiveToggle": {
         "activate": "Activate",
@@ -489,7 +493,8 @@
     "RegistrationSources": {
       "AdminRegistrationSourcesPage": {
         "title": "Registration sources",
-        "addRegistrationSource": "Add registration source"
+        "addRegistrationSource": "Add registration source",
+        "noRegistrationSourcesAvailable": "No registration sources available"
       },
       "RegistrationSourceActiveToggle": {
         "activate": "Activate",

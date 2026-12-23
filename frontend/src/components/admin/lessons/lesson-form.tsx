@@ -22,8 +22,7 @@ import { Location } from '../../../types/location';
 import { LessonLevel, type LessonTranslation } from '../../../types/lesson';
 import type { AdminLesson } from '../../../types/admin/admin-lesson';
 import { useUnsavedChanges } from '../../feedback/use-unsaved-changes';
-import { formatInTimeZone } from 'date-fns-tz';
-import { LESSON_TIMEZONE } from '../../../lib/config';
+import { formatZonedDate } from '../../../lib/helpers/datetime';
 
 type LessonFormProps = {
   locations: Location[];
@@ -55,27 +54,15 @@ function buildInitialTranslations(
 function buildInitialValues(lesson?: AdminLesson) {
   return {
     startDate: lesson
-      ? formatInTimeZone(
-          lesson.startDateTime,
-          LESSON_TIMEZONE,
-          'yyyy-MM-dd',
-        )
+      ? formatZonedDate(lesson.startDateTime, 'yyyy-MM-dd')
       : '',
     repeatWeekly: false,
     repeatUntil: '',
     startTime: lesson
-      ? formatInTimeZone(
-          lesson.startDateTime,
-          LESSON_TIMEZONE,
-          'HH:mm',
-        )
+      ? formatZonedDate(lesson.startDateTime, 'HH:mm')
       : '',
     endTime: lesson
-      ? formatInTimeZone(
-          lesson.endDateTime,
-          LESSON_TIMEZONE,
-          'HH:mm',
-        )
+      ? formatZonedDate(lesson.startDateTime, 'HH:mm')
       : '',
     level: lesson?.level ?? LessonLevel.BEGINNER,
     locationId: String(lesson?.location.id ?? ''),
@@ -178,6 +165,11 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
       return;
     }
 
+    if (endTime <= startTime) {
+      showToast({ type: 'error', message: t('endTimeMustBeAfterStartTime') });
+      return;
+    }
+
     if (mode === 'create') {
       if (repeatWeekly && !repeatUntil) {
         showToast({ type: 'error', message: t('noRepeatUntil') });
@@ -232,16 +224,11 @@ export default function LessonForm({ locations, mode, lesson }: LessonFormProps)
 
         setInitialValues(currentValues);
       }
-    } catch (error) {
-      const errorMessage = 
-        error instanceof Error
-          ? error.message 
-          : t('errorSave');
-        
+    } catch {
       showDialog({
         type: 'error',
         title: tForm('error'),
-        message: errorMessage 
+        message: t('errorSave'),
       });
     } finally {
       setLoading(false);

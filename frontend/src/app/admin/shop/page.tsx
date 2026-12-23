@@ -11,17 +11,21 @@ export default async function AdminShopPage() {
     <>
       <h1>{t('title')}</h1>
 
-       <ShopPackageList
-        packages={packages.map((shopPackage) => ({
-          id: shopPackage.id,
-          card: (
-            <ShopPackageCard
-              key={shopPackage.id}
-              shopPackage={shopPackage}
-            />
-          ),
-        }))}
-      />
+      {packages.length === 0 ? (
+        <p>{t('noPackagesAvailable')}</p>
+      ) : (
+        <ShopPackageList
+          packages={packages.map((shopPackage) => ({
+            id: shopPackage.id,
+            card: (
+              <ShopPackageCard
+                key={shopPackage.id}
+                shopPackage={shopPackage}
+              />
+            ),
+          }))}
+        />
+      )}
     </>
   );
 }

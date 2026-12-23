@@ -1,6 +1,6 @@
 import 'server-only';
 import { apiServer } from '../server';
-import { Location } from '../../../types/location';
+import type { Location } from '../../../types/location';
 
 export async function getLocations(): Promise<Location[]> {
   const response = await apiServer('/location', {

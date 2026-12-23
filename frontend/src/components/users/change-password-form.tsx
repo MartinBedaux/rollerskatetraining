@@ -27,6 +27,7 @@ export default function ChangePasswordForm() {
       showToast({
         type: 'error',
         message: tUser('passwordsDoNotMatch'),
+        autoCloseMs: 0,
       });
       return;
     }
@@ -65,6 +66,7 @@ export default function ChangePasswordForm() {
       showToast({
         type: 'error',
         message: t('failed'),
+        autoCloseMs: 0,
       });
     } finally {
       setLoading(false);

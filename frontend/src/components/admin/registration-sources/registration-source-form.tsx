@@ -93,6 +93,7 @@ export default function RegistrationSourceForm({
       showToast({
         type: 'error',
         message: t('defaultTranslationRequired'),
+        autoCloseMs: 0,
       });
       return;
     }
@@ -145,6 +146,7 @@ export default function RegistrationSourceForm({
       showToast({
         type: 'error',
         message: mode === 'create' ? t('errorCreate') : t('errorUpdate'),
+        autoCloseMs: 0,
       });
     } finally {
       setLoading(false);

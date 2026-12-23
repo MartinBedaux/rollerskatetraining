@@ -57,12 +57,20 @@ export default function UserForm({
     event.preventDefault();
 
     if (hasOwnSkates === null) {
-      showToast({ type: 'error', message: tUser('confirmHasOwnSkates') });
+      showToast({ 
+        type: 'error',
+        message: tUser('confirmHasOwnSkates'),
+        autoCloseMs: 0
+      });
       return;
     }
 
     if (!hasOwnSkates && !shoeSize) {
-      showToast({ type: 'error', message: tUser('selectShoeSize') });
+      showToast({
+        type: 'error',
+        message: tUser('selectShoeSize'),
+        autoCloseMs: 0,
+      });
       return;
     }
 

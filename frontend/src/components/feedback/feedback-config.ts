@@ -1,1 +1,1 @@
-export const DEFAULT_TOAST_AUTO_CLOSE_MS = 3000;
+export const DEFAULT_TOAST_AUTO_CLOSE_MS = 5000;

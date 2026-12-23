@@ -121,12 +121,20 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
     const parsedPrice = Number(price.toString().replace(',', '.'));
 
     if (!Number.isInteger(parsedCredits) || parsedCredits < 1) {
-      showToast({ type: 'error', message: t('creditsMustBePositive') });
+      showToast({
+        type: 'error',
+        message: t('creditsMustBePositive'),
+        autoCloseMs: 0,
+      });
       return;
     }
 
     if (!Number.isFinite(parsedPrice) || parsedPrice < 0 || !/^\d+([.,]\d{1,2})?$/.test(price.toString())) {
-      showToast({ type: 'error', message: t('invalidPrice') });
+      showToast({
+        type: 'error',
+        message: t('invalidPrice'),
+        autoCloseMs: 0,
+      });
       return;
     }
 
@@ -134,6 +142,7 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
       showToast({
         type: 'error',
         message: t('defaultTranslationRequired'),
+        autoCloseMs: 0,
       });
       return;
     }
@@ -143,7 +152,11 @@ export default function ShopPackageForm({ mode, shopPackage }: ShopPackageFormPr
       endsAt &&
       new Date(startsAt).getTime() > new Date(endsAt).getTime()
     ) {
-      showToast({ type: 'error', message: t('endBeforeStart') });
+      showToast({
+        type: 'error',
+        message: t('endBeforeStart'),
+        autoCloseMs: 0,
+      });
       return;
     }
 

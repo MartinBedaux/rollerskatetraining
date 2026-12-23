@@ -52,6 +52,7 @@ export default function UserProfileForm({ user }: UserProfileFormProps) {
       showToast({
         type: 'error',
         message: t('updateFailed'),
+        autoCloseMs: 0,
       });
     } finally {
       setLoading(false);

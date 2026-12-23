@@ -1,5 +1,6 @@
 import type { FeedbackOptions } from "./feedback-context";
 import { DEFAULT_TOAST_AUTO_CLOSE_MS } from './feedback-config';
+import { useTranslations } from 'next-intl';
 
 interface ToastProps {
   feedback: FeedbackOptions | null;
@@ -7,6 +8,8 @@ interface ToastProps {
 }
 
 export default function Toast({ feedback, onClose }: ToastProps) {
+  const t = useTranslations('Feedback.Toast');
+  
   if (!feedback) {
     return null;
   }
@@ -25,7 +28,7 @@ export default function Toast({ feedback, onClose }: ToastProps) {
         type="button"
         className="feedback-toast__close"
         onClick={onClose}
-        aria-label="Close notification"
+        aria-label={t('close')}
       >
         ×
       </button>

@@ -105,6 +105,7 @@ export default function LocationForm({
       showToast({
         type: 'error',
         message: tForm('missingRequiredFields'),
+        autoCloseMs: 0,
       });
       return;
     }
@@ -119,6 +120,7 @@ export default function LocationForm({
       showToast({
         type: 'error',
         message: tLocationForm('capacityMustBePositive'),
+        autoCloseMs: 0,
       });
       return;
     }

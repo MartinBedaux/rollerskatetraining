@@ -57,6 +57,7 @@ export default function RegisterPage() {
         showToast({
           type: 'error',
           message: t('registrationSourcesLoadFailed'),
+          autoCloseMs: 0,
         });
       } finally {
         setRegistrationSourcesLoading(false);
@@ -68,7 +69,11 @@ export default function RegisterPage() {
 
   async function handleSubmit(values: UserFormValues) {
     if (password !== passwordConfirmation) {
-      showToast({ type: 'error', message: tUser('passwordsDoNotMatch') });
+      showToast({
+        type: 'error',
+        message: tUser('passwordsDoNotMatch'),
+        autoCloseMs: 0
+      });
       return;
     }
 
@@ -76,6 +81,7 @@ export default function RegisterPage() {
       showToast({
         type: 'error',
         message: t('registrationSourceRequired'),
+        autoCloseMs: 0
       });
       return;
     }
@@ -103,6 +109,7 @@ export default function RegisterPage() {
         showToast({
           type: 'error',
           message: tUserErrors('PHONE_NUMBER_ALREADY_EXISTS'),
+          autoCloseMs: 0
         });
         return;
       }
@@ -114,6 +121,7 @@ export default function RegisterPage() {
           showToast({
             type: 'error',
             message: tPasswordErrors(error.code),
+            autoCloseMs: 0,
           });
           return;
         } catch {
@@ -121,7 +129,11 @@ export default function RegisterPage() {
         }
       }
 
-      showToast({ type: 'error', message: t('registrationFailed') });
+      showToast({
+        type: 'error',
+        message: t('registrationFailed'),
+        autoCloseMs: 0
+      });
     } finally {
       setLoading(false);
     }

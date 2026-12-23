@@ -90,152 +90,159 @@ export function LessonButton({
   };
 
   async function handleClick() {
-    switch (action) {
-      // case in {} to be able to use const result in every case
-      case 'attend': {
-        const result = await runWithLoading(() => attendLesson(lessonId));
+    try {
+      switch (action) {
+        // case in {} to be able to use const result in every case
+        case 'attend': {
+          const result = await runWithLoading(() => attendLesson(lessonId));
 
-        switch (result) {
-          case AddAttendeeResult.ADDED:
-          case AddAttendeeResult.ALREADY_ATTENDING:
-            setAction('cancel');
-            showToast({
-              type: result === AddAttendeeResult.ADDED ? 'success' : 'info',
-              message: attendMessages[result],
-            });
-            break;
+          switch (result) {
+            case AddAttendeeResult.ADDED:
+            case AddAttendeeResult.ALREADY_ATTENDING:
+              setAction('cancel');
+              showToast({
+                type: result === AddAttendeeResult.ADDED ? 'success' : 'info',
+                message: attendMessages[result],
+              });
+              break;
 
-          case AddAttendeeResult.LESSON_FULL:
-            setAction('waiting-list');
-            showToast({
-              type: 'info',
-              message: attendMessages[result],
-            })            
-            break;
+            case AddAttendeeResult.LESSON_FULL:
+              setAction('waiting-list');
+              showToast({
+                type: 'info',
+                message: attendMessages[result],
+              })            
+              break;
 
-          case AddAttendeeResult.LESSON_STARTED:
-            setDisabled(true);
-            showToast({
-              type: 'error',
-              message: attendMessages[result],
-            })
-            break;
+            case AddAttendeeResult.LESSON_STARTED:
+              setDisabled(true);
+              showToast({
+                type: 'error',
+                message: attendMessages[result],
+              })
+              break;
 
-          case AddAttendeeResult.INSUFFICIENT_CREDITS:
-            showDialog({
-              type: 'warning',
-              title: t('dialogs.insufficientCredits.title'),
-              message: attendMessages[result],
-              actionLabel: t('dialogs.insufficientCredits.actionLabel'),
-              onAction: () => {
-                router.push('/shop');
-              },
-            });
-            break;
+            case AddAttendeeResult.INSUFFICIENT_CREDITS:
+              showDialog({
+                type: 'warning',
+                title: t('dialogs.insufficientCredits.title'),
+                message: attendMessages[result],
+                actionLabel: t('dialogs.insufficientCredits.actionLabel'),
+                onAction: () => {
+                  router.push('/shop');
+                },
+              });
+              break;
+          }
         }
-      }
-      break;
+        break;
 
-      case 'cancel': {
-        const result = await runWithLoading(() => cancelAttendee(lessonId));
+        case 'cancel': {
+          const result = await runWithLoading(() => cancelAttendee(lessonId));
 
-        switch (result) {
-          case CancelAttendeeResult.CANCELLED:
-            setAction('attend');
-            showToast({
-              type: 'success',
-              message: cancelMessages[result],
-            })
-            break;
+          switch (result) {
+            case CancelAttendeeResult.CANCELLED:
+              setAction('attend');
+              showToast({
+                type: 'success',
+                message: cancelMessages[result],
+              })
+              break;
 
-          case CancelAttendeeResult.CANCELLATION_DEADLINE_PASSED:
-            setDisabled(true);
-            showToast({
-              type: 'warning',
-              message: cancelMessages[result],
-            })
-            break;
+            case CancelAttendeeResult.CANCELLATION_DEADLINE_PASSED:
+              setDisabled(true);
+              showToast({
+                type: 'warning',
+                message: cancelMessages[result],
+              })
+              break;
 
-          case CancelAttendeeResult.ATTENDEE_NOT_FOUND:
-            showToast({
-              type: 'info',
-              message: cancelMessages[result],
-            })
-            break;
+            case CancelAttendeeResult.ATTENDEE_NOT_FOUND:
+              showToast({
+                type: 'info',
+                message: cancelMessages[result],
+              })
+              break;
+          }
         }
-      }
-      break;
+        break;
 
-      case 'waiting-list': {
-        const result = await runWithLoading(() => addToWaitingList(lessonId));
-        
-        switch (result) {
-          case AddToWaitingListResult.ADDED:
-            setAction('cancel-waiting-list');
-            showToast({
-              type: 'success',
-              message: addToWaitingListMessages[result],
-            })
-            break;
+        case 'waiting-list': {
+          const result = await runWithLoading(() => addToWaitingList(lessonId));
+          
+          switch (result) {
+            case AddToWaitingListResult.ADDED:
+              setAction('cancel-waiting-list');
+              showToast({
+                type: 'success',
+                message: addToWaitingListMessages[result],
+              })
+              break;
 
-          case AddToWaitingListResult.ALREADY_ON_WAITING_LIST:
-            setAction('cancel-waiting-list');
-            showToast({
-              type: 'info',
-              message: addToWaitingListMessages[result],
-            })
-            break;
+            case AddToWaitingListResult.ALREADY_ON_WAITING_LIST:
+              setAction('cancel-waiting-list');
+              showToast({
+                type: 'info',
+                message: addToWaitingListMessages[result],
+              })
+              break;
 
-          case AddToWaitingListResult.LESSON_STARTED:
-            setDisabled(true);
-            showToast({
-              type: 'error',
-              message: addToWaitingListMessages[result],
-            })
-            break;
+            case AddToWaitingListResult.LESSON_STARTED:
+              setDisabled(true);
+              showToast({
+                type: 'error',
+                message: addToWaitingListMessages[result],
+              })
+              break;
 
-          case AddToWaitingListResult.SPOT_AVAILABLE:
-            setAction('attend');
-            showToast({
-              type: 'success',
-              message: addToWaitingListMessages[result],
-            })
-            break;
+            case AddToWaitingListResult.SPOT_AVAILABLE:
+              setAction('attend');
+              showToast({
+                type: 'success',
+                message: addToWaitingListMessages[result],
+              })
+              break;
+          }
         }
-      }
-      break;
+        break;
 
-      case 'cancel-waiting-list': {
-        const result = await runWithLoading(() => cancelWaitingList(lessonId));
+        case 'cancel-waiting-list': {
+          const result = await runWithLoading(() => cancelWaitingList(lessonId));
 
-        switch (result) {
-          case CancelWaitingListResult.CANCELLED:
-            setAction('waiting-list');
-            showToast({
-              type: 'success',
-              message: cancelWaitingListMessages[result],
-            })
-            break;
+          switch (result) {
+            case CancelWaitingListResult.CANCELLED:
+              setAction('waiting-list');
+              showToast({
+                type: 'success',
+                message: cancelWaitingListMessages[result],
+              })
+              break;
 
-          case CancelWaitingListResult.ALREADY_CANCELLED:
-          case CancelWaitingListResult.NOT_ON_WAITING_LIST:
-            setAction('waiting-list');
-            showToast({
-              type: 'info',
-              message: cancelWaitingListMessages[result],
-            })
-            break;
+            case CancelWaitingListResult.ALREADY_CANCELLED:
+            case CancelWaitingListResult.NOT_ON_WAITING_LIST:
+              setAction('waiting-list');
+              showToast({
+                type: 'info',
+                message: cancelWaitingListMessages[result],
+              })
+              break;
 
-          case CancelWaitingListResult.SPOT_AVAILABLE:
-            setAction('attend');
-            showToast({
-              type: 'success',
-              message: cancelWaitingListMessages[result],
-            })
-            break;
+            case CancelWaitingListResult.SPOT_AVAILABLE:
+              setAction('attend');
+              showToast({
+                type: 'success',
+                message: cancelWaitingListMessages[result],
+              })
+              break;
+          }
         }
+        break;
       }
-      break;
+    } catch {
+      showToast({
+        type: 'error',
+        message: t('requestFailed'),
+      });
     }
   }
 

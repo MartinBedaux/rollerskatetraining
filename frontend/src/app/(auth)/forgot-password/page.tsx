@@ -30,7 +30,8 @@ export default function ForgotPasswordPage() {
     } catch {
       showToast({
         type: 'error',
-        message: t('passwordResetFailed')
+        message: t('passwordResetFailed'),
+        autoCloseMs: 0,
       })
     } finally {
       setLoading(false);

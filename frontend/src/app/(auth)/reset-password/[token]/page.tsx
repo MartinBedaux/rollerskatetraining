@@ -28,7 +28,11 @@ export default function ResetPasswordPage() {
     event.preventDefault();
     
     if (password !== passwordConfirmation) {
-      showToast({ type: 'error', message: tUser('passwordsDoNotMatch') });
+      showToast({
+        type: 'error',
+        message: tUser('passwordsDoNotMatch'),
+        autoCloseMs: 0
+      });
       return;
     }
 
@@ -38,7 +42,11 @@ export default function ResetPasswordPage() {
       const response = await runWithLoading(() => resetPassword(token, password));
 
       if (!response.success) {
-        showToast({ type: 'error', message: t('invalidResetToken') });
+        showToast({ 
+          type: 'error',
+          message: t('invalidResetToken'),
+          autoCloseMs: 0
+        });
         return;
       }
 
@@ -49,6 +57,7 @@ export default function ResetPasswordPage() {
           showToast({
             type: 'error',
             message: tPasswordErrors(error.code),
+            autoCloseMs: 0,
           });
           return;
         } catch {
@@ -59,6 +68,7 @@ export default function ResetPasswordPage() {
       showToast({
         type: 'error',
         message: t('passwordResetFailed'),
+        autoCloseMs: 0,
       });
     } finally {
       setLoading(false);

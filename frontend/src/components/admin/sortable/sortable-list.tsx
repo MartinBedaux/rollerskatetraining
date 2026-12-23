@@ -67,6 +67,7 @@ export default function SortableList({
       showToast({
         type: 'error',
         message: t('errorSave'),
+        autoCloseMs: 0,
       });
     }
   }

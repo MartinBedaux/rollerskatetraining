@@ -36,6 +36,7 @@ export default function EmailVerificationNotice({ emailVerified }: EmailVerifica
         showToast({
           type: 'error',
           message: t('somethingWentWrong'),
+          autoCloseMs: 0,
         });
       }
     } catch (error) {
@@ -43,11 +44,13 @@ export default function EmailVerificationNotice({ emailVerified }: EmailVerifica
         showToast({
           type: 'error',
           message: t('tooManyRequests'),
+          autoCloseMs: 0,
         });
       } else {
         showToast({
           type: 'error',
           message: t('somethingWentWrong'),
+          autoCloseMs: 0,
         });
       }
     }

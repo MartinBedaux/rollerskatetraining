@@ -41,11 +41,13 @@ export default function LoginPage() {
         showToast({
           type: 'error',
           message: t('accountTemporarilyLocked'),
+          autoCloseMs: 0,
         });
       } else {
         showToast({
           type: 'error',
           message: t('loginFailed'),
+          autoCloseMs: 0,
         });
       }
     } finally {

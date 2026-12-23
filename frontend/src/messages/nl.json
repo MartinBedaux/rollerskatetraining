@@ -33,6 +33,14 @@
       "optional": "(optioneel)",
       "selectAnOption": "Selecteer een optie",
       "missingRequiredFields": "Vul alle verplichte velden in."
+    },
+    "Feedback": {
+      "FeedbackDialog": {
+        "close": "Dialoogvenster sluiten"
+      },
+      "Toast": {
+        "close": "Notificatie sluiten"
+      }
     }
   },
   "Navigation": {
@@ -199,6 +207,7 @@
     "attendees": "Deelnemers"
   },
   "LessonButton": {
+    "requestFailed": "De actie kon niet worden uitgevoerd. Probeer het opnieuw.",
     "actions": {
       "attend": "Deelnemen aan les",
       "cancel": "Deelname annuleren",

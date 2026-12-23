@@ -1,6 +1,6 @@
-
 import type { FeedbackOptions } from './feedback-context';
 import { useEffect, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface FeedbackDialogProps {
   feedback: FeedbackOptions | null;
@@ -13,53 +13,71 @@ export default function FeedbackDialog({
 }: FeedbackDialogProps) {
   const dialogRef = useRef<HTMLElement>(null);
 
+  const t = useTranslations('Feedback.FeedbackDialog');
+
+
   useEffect(() => {
-    if (!feedback) {
+    if (!feedback || !dialogRef.current) {
       return;
     }
 
-    dialogRef.current?.focus();
+    const dialog = dialogRef.current
 
-    
-  function handleKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Escape') {
-      onClose();
-      return;
+    const getFocusableElements = () =>
+      Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.offsetParent !== null);
+
+    dialog.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab') {
+        return;
+      }
+
+      const focusableElements = getFocusableElements();
+
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === lastElement
+      ) {
+        event.preventDefault();
+        firstElement.focus();
+      }
     }
 
-    if (event.key !== 'Tab' || !dialogRef.current) {
-      return;
+    function handleFocusIn(event: FocusEvent) {
+      if (event.target instanceof Node && !dialog.contains(event.target)) {
+        const focusableElements = getFocusableElements();
+        (focusableElements[0] ?? dialog).focus();
+      }
     }
-
-    const focusableElements = dialogRef.current.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
-
-    if (focusableElements.length === 0) {
-      event.preventDefault();
-      dialogRef.current.focus();
-      return;
-    }
-
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements[focusableElements.length - 1];
-
-    if (event.shiftKey && document.activeElement === firstElement) {
-      event.preventDefault();
-      lastElement.focus();
-    } else if (
-      !event.shiftKey &&
-      document.activeElement === lastElement
-    ) {
-      event.preventDefault();
-      firstElement.focus();
-    }
-  }
 
     window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('focusin', handleFocusIn);
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('focusin', handleFocusIn);
     };
   }, [feedback, onClose]);
 
@@ -81,15 +99,15 @@ export default function FeedbackDialog({
         tabIndex={-1}
         className={`feedback-modal feedback-modal--${feedback.type}`}
         role="dialog"
-        aria-modal="true"
-        aria-labelledby="feedback-modal-title"
+        aria-labelledby={feedback.title ? 'feedback-modal-title' : undefined}
+        aria-label={feedback.title ? undefined : feedback.message}
         aria-describedby="feedback-modal-message"
       >
         <button
           type="button"
           className="feedback-modal__close"
           onClick={onClose}
-          aria-label="Close dialog"
+          aria-label={t('close')}
         >
           ×
         </button>

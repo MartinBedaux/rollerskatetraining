@@ -18,10 +18,9 @@ export default function LoadingOverlay({ visible }: LoadingOverlayProps) {
     <div 
       className="loading-overlay"
       role="status"
-      aria-label="loading"
     >
       <div className="loading-spinner"/>
-      <p>{t('loading')}...</p>
+      <p>{t('loading')}</p>
     </div>
   );
 }

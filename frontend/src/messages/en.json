@@ -33,6 +33,14 @@
       "optional": "(optional)",
       "selectAnOption": "Select an option",
       "missingRequiredFields": "Please fill in all required fields."
+    },
+    "Feedback": {
+      "FeedbackDialog": {
+        "close": "Close dialog"
+      },
+      "Toast": {
+        "close": "Close notification"
+      }
     }
   },
   "Navigation": {
@@ -67,7 +75,7 @@
     "title": "Welcome skaters!"
   },
   "ContactPage": {
-  "title": "Contact",
+    "title": "Contact",
     "form": {
       "name": "Name",
       "email": "Email address",
@@ -199,6 +207,7 @@
     "attendees": "Attendees"
   },
   "LessonButton": {
+    "requestFailed": "The action could not be completed. Please try again.",
     "actions": {
       "attend": "Attend lesson",
       "cancel": "Cancel lesson",

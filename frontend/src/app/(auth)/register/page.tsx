@@ -117,6 +117,15 @@ export default function RegisterPage() {
         return;
       }
 
+      if (!response.success) {
+        showToast({
+          type: 'error',
+          message: t('registrationFailed'),
+          autoCloseMs: 0,
+        });
+        return;
+      }
+
       router.push('/login?registrationSuccess=true');
     } catch (error) {
       if (error instanceof ApiError && error.code) {

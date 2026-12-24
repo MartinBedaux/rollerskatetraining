@@ -22,10 +22,20 @@ export default function ForgotPasswordPage() {
     setLoading(true);
 
     try {
-      await runWithLoading(() => forgotPassword(email));
+      const response = await runWithLoading(() => forgotPassword(email));
+
+      if (!response.success) {
+        showToast({
+          type: 'error',
+          message: t('passwordResetFailed'),
+          autoCloseMs: 0,
+        });
+        return;
+      }
+
       showToast({
         type: 'success',
-        message: t('passwordResetSent')
+        message: t('passwordResetSent'),
       });
     } catch {
       showToast({
@@ -54,7 +64,7 @@ export default function ForgotPasswordPage() {
         />
         
         <Button
-          label={loading ? '...' : t('resetPassword')}
+          label={t('resetPassword')}
           type="submit"
           loading={loading}>
         </Button>

@@ -30,8 +30,14 @@ type FieldsetProps<T extends string> =
 export default function Fieldset<T extends string>(fieldsetProps: FieldsetProps<T>) {
   const { id, label, options, required = false } = fieldsetProps;
   return (
-    <fieldset className="rounded-lg bg-gray-300 p-2 my-1">
-      <label className="block mb-1 text-sm font-medium text-gray-900">
+    <fieldset
+      aria-labelledby={`${id}-label`}
+      className="rounded-lg bg-gray-300 p-2 my-1"
+    >
+      <label
+        id={`${id}-label`}
+        className="block mb-1 text-sm font-medium text-gray-900"
+      >
         {label}
       </label>
 

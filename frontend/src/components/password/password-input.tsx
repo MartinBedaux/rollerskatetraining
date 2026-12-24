@@ -88,11 +88,12 @@ export default function PasswordInput({
 
       <div className="relative">
         <input
-          className="peer w-full rounded-md border bg-gray-100 border-none p-2 pr-11 text-sm outline-2 placeholder:text-gray-500"
+          className="w-full rounded-md border border-none bg-gray-100 p-2 pr-11 text-sm outline-none focus-visible:outline-2 focus-visible:outline-sky-700 focus-visible:outline-offset-1 placeholder:text-gray-500"
           id={id}
           type={visible ? 'text' : 'password'}
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          maxLength={128}
           required={required}
           autoComplete={autoComplete}
         />
@@ -100,7 +101,7 @@ export default function PasswordInput({
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-600 hover:text-gray-900"
+          className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-600 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-sky-700 focus-visible:outline-offset-2"
           aria-label={visible ? t('hidePassword') : t('showPassword')}
           aria-pressed={visible}
         >

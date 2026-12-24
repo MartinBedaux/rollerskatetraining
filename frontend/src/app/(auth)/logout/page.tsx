@@ -21,7 +21,17 @@ export default function LogoutPage() {
     setLoading(true);
 
     try {
-      await runWithLoading(() => logout());
+      const response = await runWithLoading(() => logout());
+
+      if (!response.success) {
+        showToast({
+          type: 'error',
+          message: t('logoutFailed'),
+          autoCloseMs: 0,
+        });
+        return;
+      }
+
       router.push('/');  
     } catch {
       showToast({

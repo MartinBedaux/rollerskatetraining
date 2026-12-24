@@ -60,11 +60,11 @@ export default function LoginPage() {
       <h1>{t('title')}</h1>
 
       {searchParams.get('passwordReset') === 'true' && (
-        <p>{t('passwordResetSuccess')}</p>
+        <p role="status">{t('passwordResetSuccess')}</p>
       )}
 
       {searchParams.get('registrationSuccess') === 'true' && (
-        <p>{t('registrationSuccess')}</p>
+        <p role="status">{t('registrationSuccess')}</p>
       )}
 
       <form onSubmit={handleSubmit}>
@@ -87,7 +87,7 @@ export default function LoginPage() {
           required />
 
         <Button
-          label={loading ? '...' : t('title')}
+          label={t('title')}
           type="submit"
           loading={loading}>
         </Button>

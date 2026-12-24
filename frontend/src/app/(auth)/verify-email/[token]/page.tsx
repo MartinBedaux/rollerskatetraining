@@ -23,9 +23,13 @@ export default async function VerifyEmailPage({ params }: VerifyEmailPageProps) 
   try {
     const response = await verifyEmail(token);
 
-    message = response.code
-      ? messages[response.code] ?? t('somethingWentWrong')
-      : t('somethingWentWrong');
+    if (response.success) {
+      message = messages.email_verified;
+    } else if (response.code) {
+      message = messages[response.code] ?? t('somethingWentWrong');
+    } else {
+      message = t('somethingWentWrong');
+    }
   } catch (error) {
     const code = error instanceof ApiError ? error.code : undefined;
 

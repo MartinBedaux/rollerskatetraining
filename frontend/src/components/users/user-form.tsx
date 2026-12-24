@@ -133,6 +133,7 @@ export default function UserForm({
         value={email}
         onChange={setEmail}
         autoComplete="email"
+        maxLength={254}
         required
       />
 

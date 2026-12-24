@@ -72,6 +72,7 @@ export default function ContactForm() {
         onChange={setName}
         required
         maxLength={100}
+        autoComplete="name"
       />
 
       <Input
@@ -82,6 +83,7 @@ export default function ContactForm() {
         onChange={setEmail}
         required
         maxLength={254}
+        autoComplete="email"
       />
 
       <Input

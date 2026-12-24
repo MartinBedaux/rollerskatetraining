@@ -309,6 +309,7 @@
     "personalDetails": "Personal details",
     "editProfile": "Edit profile",
     "editPassword": "Change password",
+    "contact": "Contact",
     "logout": "Logout",
     "EditProfilePage": {
       "title": "Edit profile",

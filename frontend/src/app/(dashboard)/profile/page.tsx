@@ -43,6 +43,7 @@ export default async function ProfilePage() {
         editLabel={t('editProfile')}
         editPasswordLabel={t('editPassword')}
         logoutLabel={t('logout')}
+        contactLabel={t('contact')}
       />
     </>
   );

@@ -4,15 +4,8 @@ import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import Header from "../../components/header/header";
 import PrimaryNavigation from '../../components/navigation/primary-navigation';
-
-import {
-  LayoutDashboard,
-  BookOpen,
-  GraduationCap,
-  ShoppingBag,
-  User,
-} from 'lucide-react';
 import PageContent from "../../components/page-content/page-content";
+import { getDashboardNavigationItems } from '../../lib/navigation/navigation-items';
 
 interface MainDashboardLayoutProps {
   children: ReactNode
@@ -22,40 +15,13 @@ export default async function MainDashboardLayout({
   children,
 }: MainDashboardLayoutProps) {
   const user = await getAuthenticatedUser();
-  const t = await getTranslations('Navigation');
-  const tApp = await getTranslations('App');
-
-  const navigationItems = [
-    {
-      href: '/dashboard',
-      label: t('dashboard'),
-      icon: LayoutDashboard,
-    },
-    {
-      href: '/lessons',
-      label: t('lessons'),
-      icon: BookOpen,
-    },
-    {
-      href: '/tutorials',
-      label: t('tutorials'),
-      icon: GraduationCap,
-    },
-    {
-      href: '/shop',
-      label: t('shop'),
-      icon: ShoppingBag,
-    },
-    {
-      href: '/profile',
-      label: t('profile'),
-      icon: User,
-    },
-  ];
-
+  
   if (!user) {
     redirect('/login');
   }
+
+  const navigationItems = await getDashboardNavigationItems();
+  const tApp = await getTranslations('App');
 
   return (
     <>

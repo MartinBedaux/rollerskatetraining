@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Pencil, LogOut } from 'lucide-react';
+import { Pencil, LogOut, Mail } from 'lucide-react';
 import { logout } from '../../lib/api/client/users';
 import { useTranslations } from 'next-intl';
 import { useFeedback } from '../feedback/use-feedback';
@@ -12,12 +12,14 @@ interface ProfileActionsProps {
   editLabel: string;
   editPasswordLabel: string;
   logoutLabel: string;
+  contactLabel: string;
 }
 
 export default function ProfileActions({
   editLabel,
   editPasswordLabel,
   logoutLabel,
+  contactLabel,
 }: ProfileActionsProps) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -53,6 +55,14 @@ export default function ProfileActions({
       >
         <Pencil size={20} />
         {editPasswordLabel}
+      </Link>
+
+      <Link
+        href="/contact"
+        className="flex items-center gap-2 rounded-md border px-4 py-2"
+      >
+        <Mail size={20} />
+        {contactLabel}
       </Link>
 
       <button

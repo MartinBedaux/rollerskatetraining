@@ -24,7 +24,10 @@ export default async function ContactLayout({
 
   return (
     <>
-      <Header title={tApp('title')} />
+      <Header
+        title={tApp('title')}
+        fallbackHref={user ? '/dashboard' : '/'}
+      />
       <PageContent>
         {children}
       </PageContent>

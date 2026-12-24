@@ -27,7 +27,7 @@ export default function Textarea({
       </label>
 
       <textarea
-        className="peer w-full rounded-md border bg-gray-100 border-none p-2 text-sm outline-2 placeholder:text-gray-500 resize-y"
+        className="w-full rounded-md border border-none bg-gray-100 p-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-sky-700 focus-visible:outline-offset-1 placeholder:text-gray-500 resize-y"
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}

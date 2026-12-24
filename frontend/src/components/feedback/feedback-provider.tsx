@@ -90,10 +90,16 @@ export function FeedbackProvider({ children }: FeedbackProviderProps) {
 
   const closeFeedback = useCallback(() => {
     setModal(null);
-
-    previouslyFocusedElement.current?.focus();
-    previouslyFocusedElement.current = null;
   }, []);
+
+  useEffect(() => {
+    if (modal !== null || !previouslyFocusedElement.current) {
+      return;
+    }
+
+    previouslyFocusedElement.current.focus();
+    previouslyFocusedElement.current = null;
+  }, [modal]);
 
   const setUnsavedChanges = useCallback(
     (id: string, hasChanges: boolean) => {

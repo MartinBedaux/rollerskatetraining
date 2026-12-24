@@ -30,6 +30,9 @@ export default function NavigationItem({
       className={`
         flex flex-col items-center justify-center gap-1 p-2
         hover:bg-gray-100
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-sky-700
         ${
           isActive
             ? 'text-sky-600 font-semibold'

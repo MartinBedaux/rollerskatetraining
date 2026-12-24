@@ -25,7 +25,7 @@ export default async function MainDashboardLayout({
 
   return (
     <>
-      <Header title={tApp('title')} />
+      <Header title={tApp('title')} fallbackHref="/dashboard" />
       <PageContent>
         {children}
       </PageContent>

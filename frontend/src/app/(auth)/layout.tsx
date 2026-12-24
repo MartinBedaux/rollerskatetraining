@@ -7,7 +7,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   
   return (
     <>
-      <Header title={tApp('title')} />
+      <Header title={tApp('title')} fallbackHref="/" />
       <PageContent>
         <div className="flex justify-center">
           <div className="max-w-72">

@@ -14,7 +14,7 @@ export default async function PublicLayout({
 
   return (
     <>
-      <Header title={tApp('title')} />
+      <Header title={tApp('title')} fallbackHref="/" />
       <PageContent>
         {children}
       </PageContent>

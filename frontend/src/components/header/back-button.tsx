@@ -1,19 +1,43 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useFeedback } from '../feedback/use-feedback';
 import { useTranslations } from 'next-intl';
 
 const HIDDEN_PATHS = ['/', '/dashboard', '/admin'];
 
-export default function BackButton() {
+interface BackButtonProps {
+  fallbackHref: string;
+}
+
+export default function BackButton({ fallbackHref }: BackButtonProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { hasUnsavedChanges, showDialog } = useFeedback();
   const t = useTranslations('BackButton');
 
+  const currentPathRef = useRef<string | null>(null);
+  const previousPathRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (currentPathRef.current !== null && currentPathRef.current !== pathname) {
+      previousPathRef.current = currentPathRef.current;
+    }
+
+    currentPathRef.current = pathname;
+  }, [pathname]);
+
   if (HIDDEN_PATHS.includes(pathname)) {
     return null;
+  }
+
+  function navigateBack() {
+    if (previousPathRef.current) {
+      router.back();
+    } else {
+      router.push(fallbackHref);
+    }
   }
 
   function handleBack() {
@@ -23,12 +47,12 @@ export default function BackButton() {
         title: t('unsavedChangesTitle'),
         message: t('unsavedChangesMessage'),
         actionLabel: t('actionLabel'),
-        onAction: () => router.back(),
+        onAction: navigateBack,
       });
       return;
     }
 
-    router.back();
+    navigateBack();
   }
 
   return (

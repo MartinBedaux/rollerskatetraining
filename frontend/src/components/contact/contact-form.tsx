@@ -2,7 +2,7 @@
 
 import { useState, type SubmitEvent } from 'react';
 import { useTranslations } from 'next-intl';
-
+import { useUnsavedChanges } from '../feedback/use-unsaved-changes';
 import Input from '../input';
 import Textarea from '../textarea';
 import Button from '../button';
@@ -19,9 +19,18 @@ export default function ContactForm() {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const hasChanges = Boolean(
+    name.trim() ||
+    email.trim() ||
+    subject.trim() ||
+    message.trim(),
+  );
+
+  useUnsavedChanges(hasChanges);
+
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-
+    
     setLoading(true);
 
     try {

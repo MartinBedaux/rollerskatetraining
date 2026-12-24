@@ -99,6 +99,7 @@ export default function FeedbackDialog({
         tabIndex={-1}
         className={`feedback-modal feedback-modal--${feedback.type}`}
         role="dialog"
+        aria-modal="true"
         aria-labelledby={feedback.title ? 'feedback-modal-title' : undefined}
         aria-label={feedback.title ? undefined : feedback.message}
         aria-describedby="feedback-modal-message"

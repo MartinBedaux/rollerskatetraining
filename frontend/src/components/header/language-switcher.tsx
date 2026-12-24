@@ -78,8 +78,9 @@ export default function LanguageSwitcher() {
   }
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <button
+        ref={buttonRef}
         type="button"
         aria-label={`${t('label')}: ${LOCALE_NAMES[locale]}`}
         aria-controls="language-options"

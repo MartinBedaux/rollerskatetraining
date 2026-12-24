@@ -78,7 +78,7 @@ export default async function AdminLayout({
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <Header title={tApp('title')} />
+      <Header title={tApp('title')} fallbackHref="/admin" />
       
       {/* Content + desktop navigatie */}
       <div className="flex min-h-0 flex-1">

@@ -41,6 +41,7 @@ jobs:
       PAYMENT_PROVIDER: mock
       FRONTEND_URL: http://localhost:3000
       LESSON_TIMEZONE: Europe/Amsterdam
+      APP_NAME: Roller Skate Training
 
     steps:
       - name: Checkout repository

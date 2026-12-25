@@ -40,7 +40,7 @@ export default function Select({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         required={required}
-        className="peer w-full rounded-md border border-none bg-gray-100 p-2 text-sm text-gray-900 outline-2"
+        className="w-full rounded-md border border-none bg-gray-100 p-2 text-sm text-gray-900 outline-none focus-visible:outline-2 focus-visible:outline-sky-700 focus-visible:outline-offset-1"
       >
         <option value="">{t('selectAnOption')}</option>
 

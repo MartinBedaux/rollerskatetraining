@@ -78,6 +78,16 @@
   "HomePage": {
     "title": "Welcome skaters!"
   },
+  "ErrorPage": {
+    "title": "Something went wrong",
+    "message": "An unexpected error occurred. Please try again.",
+    "retry": "Try again"
+  },
+  "NotFoundPage": {
+    "title": "Page not found",
+    "message": "The page you're looking for doesn't exist or has been moved.",
+    "home": "Go to homepage"
+  },
   "ContactPage": {
     "title": "Contact",
     "form": {
@@ -355,7 +365,8 @@
       },
       "UserList": {
         "name": "Name",
-        "needsSkates": "Needs skates"
+        "needsSkates": "Needs skates",
+        "empty": "No participants"
       },
       "AdminLessonsPage": {
         "title": "Lessons admin"

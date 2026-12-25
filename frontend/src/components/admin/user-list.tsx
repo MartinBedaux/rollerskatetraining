@@ -13,25 +13,31 @@ export async function UserList({ title, users }: UserListProps) {
     <div>
       <h4 className="font-bold">{title}</h4>
       <ul>
-        <li key="header">
-          <div className="flex space-x-2 justify-between font-bold italic">
-            <div>{t('name')}</div>
-            <div>{t('needsSkates')}?</div>
-          </div>
-        </li>
-        {users.map((user) => (
-          <li key={user.id}>
-            <div className="flex space-x-2 justify-between">
-              <div>
-                {/* filter out null values and add spaces */}
-                {[user.firstName, user.middleName, user.lastName]
-                  .filter(Boolean)
-                  .join(" ")}
+        {users.length === 0 ? (
+          <li>{t('empty')}</li>
+        ) : (
+          <>
+            <li key="header">
+              <div className="flex space-x-2 justify-between font-bold italic">
+                <div>{t('name')}</div>
+                <div>{t('needsSkates')}?</div>
               </div>
-              <div>{user.hasOwnSkates ? '-' : user.shoeSize}</div>
-            </div>
-          </li>
-        ))}
+            </li>
+            {users.map((user) => (
+              <li key={user.id}>
+                <div className="flex space-x-2 justify-between">
+                  <div>
+                    {/* filter out null values and add spaces */}
+                    {[user.firstName, user.middleName, user.lastName]
+                      .filter(Boolean)
+                      .join(' ')}
+                  </div>
+                  <div>{user.hasOwnSkates ? '-' : user.shoeSize}</div>
+                </div>
+              </li>
+            ))}
+          </>
+        )}
       </ul>
     </div>
   );

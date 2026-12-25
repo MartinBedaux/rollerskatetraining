@@ -78,8 +78,18 @@
   "HomePage": {
     "title": "Welkom skaters!"
   },
+  "ErrorPage": {
+    "title": "Er is iets misgegaan",
+    "message": "Er is een onverwachte fout opgetreden. Probeer het opnieuw.",
+    "retry": "Opnieuw proberen"
+  },
+  "NotFoundPage": {
+    "title": "Pagina niet gevonden",
+    "message": "De pagina die je zoekt bestaat niet of is verplaatst.",
+    "home": "Naar de homepage"
+  },
   "ContactPage": {
-  "title": "Contact",
+    "title": "Contact",
     "form": {
       "name": "Naam",
       "email": "E-mailadres",
@@ -355,7 +365,8 @@
       },
       "UserList": {
         "name": "Naam",
-        "needsSkates": "Skates nodig"
+        "needsSkates": "Skates nodig",
+        "empty": "Geen deelnemers"
       },
       "AdminLessonsPage": {
         "title": "Lessen beheren"
